@@ -29,6 +29,16 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
     private TelemetryBridge localTelemetry;
 
     private boolean okLongPressHandled = false;
+    private boolean appsDirtyOnResume = false;
+    private long lastLongPressAtMs = 0;
+    private final android.os.Handler keyHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable okLongPressTask = () -> {
+        okLongPressHandled = true;
+        lastLongPressAtMs = android.os.SystemClock.uptimeMillis();
+        if (webView != null) {
+            webView.evaluateJavascript("if(window.openAppMenu) window.openAppMenu();", null);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -83,7 +93,12 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
         HomeOSDaemonService.setUiListener(this);
         if (webView != null) {
             webView.requestFocus();
-            webView.evaluateJavascript("if(window.refreshHome) window.refreshHome(); if(window.refreshNowPlaying) window.refreshNowPlaying();", null);
+            if (appsDirtyOnResume) {
+                appsDirtyOnResume = false;
+                webView.evaluateJavascript("if(window.refreshHome) window.refreshHome(); if(window.refreshNowPlaying) window.refreshNowPlaying();", null);
+            } else {
+                webView.evaluateJavascript("if(window.onHomeResume) window.onHomeResume(); if(window.refreshNowPlaying) window.refreshNowPlaying();", null);
+            }
         }
     }
 
@@ -244,21 +259,28 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
             }
         }
 
+        // Proper Short-Press vs Long-Press OK (never launches app on hold or release bounce!)
         if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER) {
+            long nowMs = android.os.SystemClock.uptimeMillis();
+            if (nowMs - lastLongPressAtMs < 380) {
+                return true; // Absorb release/bounce right after long-press opened the options sheet
+            }
             if (action == KeyEvent.ACTION_DOWN) {
                 if (event.getRepeatCount() == 0) {
                     okLongPressHandled = false;
-                } else if (event.getRepeatCount() == 3 && !okLongPressHandled) {
-                    okLongPressHandled = true;
-                    webView.evaluateJavascript("if(window.openAppMenu) window.openAppMenu();", null);
-                    return true;
-                } else if (okLongPressHandled) {
-                    return true;
+                    keyHandler.removeCallbacks(okLongPressTask);
+                    keyHandler.postDelayed(okLongPressTask, 450);
                 }
-            } else if (action == KeyEvent.ACTION_UP && okLongPressHandled) {
+                return true;
+            } else if (action == KeyEvent.ACTION_UP) {
+                keyHandler.removeCallbacks(okLongPressTask);
+                if (!okLongPressHandled && webView != null) {
+                    webView.evaluateJavascript("if(window.handleShortOk) window.handleShortOk();", null);
+                }
                 okLongPressHandled = false;
                 return true;
             }
+            return true;
         }
 
         return super.dispatchKeyEvent(event);
@@ -337,6 +359,10 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
         @JavascriptInterface public boolean toggleHidden(String pkg) { return appMgr().toggleHidden(pkg); }
         @JavascriptInterface public int unhideAllApps() { return appMgr().unhideAllApps(); }
         @JavascriptInterface public void openAppInfo(String pkg) { runOnUiThread(() -> appMgr().openAppDetails(pkg)); }
+        @JavascriptInterface public void uninstallApp(String pkg) {
+            appsDirtyOnResume = true;
+            runOnUiThread(() -> appMgr().uninstallApp(pkg));
+        }
         @JavascriptInterface public void openSettings() { runOnUiThread(() -> appMgr().openSystemSettings()); }
         @JavascriptInterface public String getQuickStats() { return getQuickStatsJson(); }
         @JavascriptInterface public String getBoardJson() { return store().getBoardJson(HomeServer.getLocalIpAddress(), HomeServer.PORT); }
