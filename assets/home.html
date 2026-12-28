@@ -133,13 +133,11 @@
     flex-direction: column;
     gap: 12px;
     transform-origin: center 60%;
-    will-change: transform, opacity, filter;
-    transition: transform 880ms cubic-bezier(0.16, 1, 0.3, 1), opacity 720ms ease, filter 720ms ease;
+    transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1), opacity 520ms ease;
   }
   body.ambient-active .shell {
     transform: perspective(1400px) translate3d(0, 28px, -175px) rotateX(9deg) scale(0.85);
     opacity: 0;
-    filter: blur(14px);
     pointer-events: none;
   }
 
@@ -381,7 +379,7 @@
     inset: -20px;
     background-size: cover;
     background-position: center;
-    filter: blur(28px) saturate(1.15);
+    filter: blur(8px) saturate(1.15);
     opacity: 0;
     transform: scale(1.08);
     transition: opacity 400ms ease;
@@ -1242,8 +1240,8 @@
   /* Phase 4: System & Home Wi-Fi Diagnostics */
   .info-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
     flex-shrink: 0;
   }
 
@@ -1615,7 +1613,7 @@
   .ambient-bg.kb-a { animation: kenBurnsA 32s ease-in-out infinite alternate; }
   .ambient-bg.kb-b { animation: kenBurnsB 32s ease-in-out infinite alternate; }
   .ambient.music-stage .ambient-bg.show {
-    filter: blur(76px) saturate(1.35) brightness(0.45);
+    filter: blur(18px) saturate(1.3) brightness(0.42);
     transform: scale(1.25);
     animation: none;
     opacity: 0.72;
@@ -2122,7 +2120,8 @@
   .app-tile, .wx-stat, .wx-day, .board-item, .quake-row, .action-tile, .cc-tile, .src-item {
     contain: layout style paint;
   }
-  .app-tile { will-change: transform; }
+  .app-tile.focused { will-change: transform; }
+  body.pause-bg .cinema-photo-layer { animation-play-state: paused !important; }
 
   /* Footer */
   .footer {
@@ -2448,6 +2447,11 @@
             <div id="sysPingVal" class="card-val">-- ms</div>
             <div id="sysSpeedVal" class="card-sub" style="color:var(--accent);font-weight:600;">Speed Test: Ready</div>
             <div id="sysPingSub" class="card-sub">Google DNS · Cloudflare</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Total Connected</div>
+            <div id="sysDevVal" class="card-val accent">--</div>
+            <div id="sysDevSub" class="card-sub">Scanning home Wi-Fi...</div>
           </div>
         </div>
 
@@ -4130,6 +4134,7 @@
     activeTabIdx = nextIdx;
     tabBtns.forEach((b, i) => b.classList.toggle('active', i === activeTabIdx));
     const tabName = tabBtns[activeTabIdx].dataset.tab;
+    document.body.classList.toggle('pause-bg', tabName !== 'apps');
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabName));
     const appsPanel = document.getElementById('panel-apps');
     if (appsPanel) appsPanel.scrollTop = 0;
@@ -4583,6 +4588,14 @@
     const devs = (r && Array.isArray(r.devices)) ? r.devices : [];
     meta.textContent = devs.length + ' active · ' + (r.subnet || '');
     list.innerHTML = '';
+    const devValEl = document.getElementById('sysDevVal');
+    const devSubEl = document.getElementById('sysDevSub');
+    if (devValEl) devValEl.textContent = devs.length + (devs.length === 1 ? ' Device' : ' Devices');
+    if (devSubEl) {
+      const unk = devs.filter(x => x.unknown).length;
+      const named = devs.length - unk;
+      devSubEl.textContent = devs.length > 0 ? (named + ' named · ' + unk + ' unnamed') : 'Tap Scan Wi-Fi';
+    }
     if (devs.length === 0) {
       list.innerHTML = '<div class="empty-state">No active devices responded. Ensure TV is connected to Wi-Fi and try again.</div>';
       return;
