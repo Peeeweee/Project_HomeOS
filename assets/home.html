@@ -1,0 +1,4769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>HomeOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="qrcode.js"></script>
+<style>
+  /* HomeOS Brand Design System — Plus Jakarta Sans + JetBrains Mono + Adaptive Reactive Palettes */
+  :root {
+    --font-sans: "Plus Jakarta Sans", "Segoe UI", "Roboto", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --bg: #080B0A;
+    --bg-glow: #12261F;
+    --surface: rgba(255, 255, 255, 0.042);
+    --surface-focus: rgba(255, 255, 255, 0.12);
+    --border: rgba(255, 255, 255, 0.085);
+    --text: #F4F7F6;
+    --muted: #8E9B96;
+    --accent: #10B981;
+    --accent-soft: rgba(16, 185, 129, 0.16);
+    --cc-bg: rgba(15, 20, 19, 0.94);
+    --amb-tint: #0E1F19;
+    --danger: #EF4444;
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  svg { shape-rendering: geometricPrecision; }
+  img { image-rendering: -webkit-optimize-contrast; }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  /* v6.1 Apple TV Aerial 4K/HD Animated Ken Burns Living Backdrop */
+  @keyframes kenBurnsA {
+    0%   { transform: scale(1.03) translate3d(0%, 0%, 0); }
+    100% { transform: scale(1.14) translate3d(-2.2%, -1.4%, 0); }
+  }
+  @keyframes kenBurnsB {
+    0%   { transform: scale(1.13) translate3d(-1.8%, 1.2%, 0); }
+    100% { transform: scale(1.04) translate3d(1.5%, -0.8%, 0); }
+  }
+  .cinema-photo-layer {
+    position: fixed;
+    inset: -24px;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    transition: opacity 2.2s ease;
+  }
+  .cinema-photo-layer.show { opacity: 0.68; }
+  .cinema-photo-layer.kb-a { animation: kenBurnsA 38s ease-in-out infinite alternate; }
+  .cinema-photo-layer.kb-b { animation: kenBurnsB 38s ease-in-out infinite alternate; }
+
+  .cinema-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 75% 65% at 78% 18%, var(--spot-a, var(--bg-glow)) 0%, transparent 62%),
+      radial-gradient(ellipse 65% 55% at 18% 82%, var(--spot-b, rgba(16, 185, 129, 0.14)) 0%, transparent 62%),
+      linear-gradient(160deg, rgba(8, 10, 15, 0.38) 0%, rgba(5, 7, 10, 0.60) 100%);
+    transition: opacity 450ms ease;
+  }
+  .cinema-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 90% 82% at 50% 45%, transparent 40%, rgba(3, 4, 7, 0.54) 100%);
+  }
+
+  /* Jiggicons-style spring-physics duotone icon animations on D-Pad focus */
+  @keyframes jiggPop {
+    0%   { transform: scale(1) rotate(0deg); }
+    35%  { transform: scale(1.22) rotate(-8deg); }
+    65%  { transform: scale(0.95) rotate(5deg); }
+    100% { transform: scale(1.06) rotate(0deg); }
+  }
+  @keyframes livePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.45; transform: scale(0.82); }
+  }
+  .j-ico {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    display: inline-block;
+    transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .j-ico-sm { width: 13px; height: 13px; flex-shrink: 0; }
+  .tab-btn.focused .j-ico,
+  .action-tile.focused .j-ico,
+  .layer-btn.focused .j-ico,
+  .np-btn.focused svg {
+    animation: jiggPop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--accent);
+    display: inline-block;
+    animation: livePulse 2.2s ease-in-out infinite;
+  }
+
+  /* Official Android TV 5% Overscan Safe Area + Lush 900ms 3D Spatial Depth Transition */
+  .shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    padding: max(27px, 5vh) max(48px, 5vw);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform-origin: center 60%;
+    will-change: transform, opacity, filter;
+    transition: transform 880ms cubic-bezier(0.16, 1, 0.3, 1), opacity 720ms ease, filter 720ms ease;
+  }
+  body.ambient-active .shell {
+    transform: perspective(1400px) translate3d(0, 28px, -175px) rotateX(9deg) scale(0.85);
+    opacity: 0;
+    filter: blur(14px);
+    pointer-events: none;
+  }
+
+  /* v5.0 Apple tvOS Floating Top Navigation */
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding-bottom: 4px;
+    border-bottom: none;
+    flex-shrink: 0;
+  }
+
+  .nav-left {
+    display: contents;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-self: start;
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+  }
+  .bm-a { background: var(--accent); border-radius: 3px; }
+  .bm-b { background: rgba(255,255,255,0.16); border-radius: 3px; }
+  .bm-c { background: var(--text); border-radius: 3px; }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .tabs {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .tab-btn {
+    height: 30px;
+    padding: 0 16px;
+    border-radius: 99px;
+    background: transparent;
+    border: 2px solid transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    gap: 6px;
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+
+  .tab-btn.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.13);
+  }
+
+  .tab-btn.focused {
+    color: #0B0D11;
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+    transform: scale(1.06);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+  .tab-btn.focused .tab-count { color: #0B0D11; }
+
+  /* Always-Visible Modern Tech Telemetry Ribbon (fits cleanly inside 864dp TV safe width, zero overlap!) */
+  .tech-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .tech-chips {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .tech-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .tech-chip .tc-val {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .tech-chip .tc-val.ok { color: var(--accent); }
+  .tech-divider {
+    width: 1px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* v6.0 PS5 / Apple TV 4K Hero Spotlight Stage (Left: Focused App Spotlight · Right: Docked Play Card OR Clock) */
+  .hero-stage {
+    position: relative;
+    border-radius: 22px;
+    background: linear-gradient(125deg, rgba(255, 255, 255, 0.065) 0%, rgba(14, 17, 24, 0.72) 60%, rgba(10, 12, 17, 0.88) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 18px 44px rgba(0, 0, 0, 0.45);
+    padding: 18px 26px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    flex-shrink: 0;
+    min-height: 144px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+  }
+  .hero-spot-glow {
+    position: absolute;
+    inset: -30px;
+    background: radial-gradient(ellipse 55% 85% at 15% 50%, var(--spot-a, var(--accent-soft)) 0%, transparent 72%);
+    opacity: 0.62;
+    pointer-events: none;
+    transition: opacity 350ms ease;
+  }
+  .hero-spotlight {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .spot-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--spot-accent, var(--accent));
+  }
+  .spot-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.8px;
+    line-height: 1.08;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .spot-desc {
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.68);
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .spot-cues {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.52);
+  }
+  .spot-pill {
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+  }
+  .hero-right-dock {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  .hero-idle {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    gap: 4px;
+  }
+  .hero-playing {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(10, 12, 18, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 26px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hero-stage.playing-mode .hero-idle { display: none; }
+  .hero-stage:not(.playing-mode) .hero-playing { display: none; }
+
+  .hero-art-wash {
+    position: absolute;
+    inset: -20px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(28px) saturate(1.15);
+    opacity: 0;
+    transform: scale(1.08);
+    transition: opacity 400ms ease;
+    pointer-events: none;
+  }
+  .hero-stage.playing-mode .hero-art-wash { opacity: 0.24; }
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(12, 14, 18, 0.86) 0%, rgba(12, 14, 18, 0.68) 60%, rgba(12, 14, 18, 0.88) 100%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .hero-stage.playing-mode .hero-scrim { opacity: 1; }
+
+  .hero-idle, .hero-playing {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .hero-stage.playing-mode .hero-idle { display: none; }
+  .hero-stage:not(.playing-mode) .hero-playing { display: none; }
+
+  .hero-left-idle { display: flex; align-items: baseline; gap: 18px; }
+  .hero-clock {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .hero-meta-col { display: flex; flex-direction: column; gap: 3px; }
+  .hero-greet { font-size: 14px; font-weight: 600; color: var(--text); }
+  .hero-date { font-size: 11.5px; color: var(--muted); }
+
+  .hero-glance-grid {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: nowrap;
+  }
+  .hg-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    padding-left: 14px;
+    border-left: 1px solid var(--border);
+  }
+  .hg-pill:first-child { border-left: none; padding-left: 0; }
+  .hg-k { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .hg-v { font-size: 12.5px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .hg-v.ok { color: var(--accent); }
+
+  /* Live Now Playing Play Card */
+  .np-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    flex: 1;
+  }
+  .np-art-wrap {
+    width: 58px;
+    height: 58px;
+    border-radius: 11px;
+    background: #1C202B;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  }
+  .np-art-wrap img { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .np-art-wrap img.has-art { display: block; }
+  .np-art-fallback { width: 32px; height: 32px; color: var(--muted); }
+  .np-art-wrap img.has-art + .np-art-fallback { display: none; }
+
+  .np-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+  .np-badge-row { display: flex; align-items: center; gap: 8px; }
+  .np-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--accent);
+  }
+  .np-dot.paused { background: var(--muted); }
+  .np-source {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .np-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.2px;
+  }
+  .np-artist {
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .np-prog-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 3px;
+  }
+  .np-track {
+    flex: 1;
+    max-width: 260px;
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+  .np-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 300ms linear;
+  }
+  .np-time {
+    font-size: 10.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .np-controls {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .np-btn {
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid transparent;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 150ms ease, background-color 150ms ease;
+  }
+  .np-btn.primary { background: rgba(255, 255, 255, 0.13); }
+  .np-btn.focused {
+    color: #0B0D11;
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+    transform: scale(1.08);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  }
+  .np-btn svg { width: 15px; height: 15px; fill: currentColor; }
+
+  .tab-count {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-right {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weather { font-size: 13px; font-weight: 600; color: var(--accent); }
+  .ram-mini { font-size: 12px; color: var(--muted); }
+  .clock { font-size: 14px; font-weight: 600; color: var(--text); }
+
+  /* TV-Native Viewport Container — zero desktop scrollbars on any page */
+  .content {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 6px 10px 6px 10px;
+    margin: -4px -10px 0 -10px;
+  }
+
+  .panel {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .panel.active { display: flex; }
+
+  /* Adaptive, reactive 4px scrollbars — generous focus breathing room so lifted cards never clip edges */
+  #panel-apps {
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 8px 16px 24px 16px;
+    margin: -6px -16px 0 -16px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.22) transparent;
+  }
+  .board-list, .quake-list, .lan-list, .sys-actions, .manual-body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.22) transparent;
+  }
+  #panel-apps::-webkit-scrollbar,
+  .board-list::-webkit-scrollbar,
+  .quake-list::-webkit-scrollbar,
+  .lan-list::-webkit-scrollbar,
+  .sys-actions::-webkit-scrollbar,
+  .manual-body::-webkit-scrollbar {
+    width: 4px;
+  }
+  #panel-apps::-webkit-scrollbar-track,
+  .board-list::-webkit-scrollbar-track,
+  .quake-list::-webkit-scrollbar-track,
+  .lan-list::-webkit-scrollbar-track,
+  .sys-actions::-webkit-scrollbar-track,
+  .manual-body::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  #panel-apps::-webkit-scrollbar-thumb,
+  .board-list::-webkit-scrollbar-thumb,
+  .quake-list::-webkit-scrollbar-thumb,
+  .lan-list::-webkit-scrollbar-thumb,
+  .sys-actions::-webkit-scrollbar-thumb,
+  .manual-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 99px;
+  }
+  #panel-apps:hover::-webkit-scrollbar-thumb,
+  .board-list:hover::-webkit-scrollbar-thumb,
+  .quake-list:hover::-webkit-scrollbar-thumb,
+  .lan-list:hover::-webkit-scrollbar-thumb,
+  .sys-actions:hover::-webkit-scrollbar-thumb,
+  .manual-body:hover::-webkit-scrollbar-thumb {
+    background: var(--accent);
+  }
+
+  .sec-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .sec-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+  }
+
+  .sec-hint {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* v6.0 PS5 / Apple TV 4K Wide 16:9 Branded Cinema Cards */
+  @keyframes sheenSweep {
+    0%   { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+    30%  { opacity: 0.35; }
+    100% { transform: translateX(240%) skewX(-22deg); opacity: 0; }
+  }
+  .apps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .app-tile {
+    position: relative;
+    height: 98px;
+    padding: 13px 15px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--card-c1, rgba(255,255,255,0.065)) 0%, var(--card-c2, rgba(16,19,26,0.92)) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 13px;
+    overflow: hidden;
+    will-change: transform;
+    transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 150ms ease, box-shadow 180ms ease;
+  }
+  .app-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: translateX(-140%) skewX(-22deg);
+    pointer-events: none;
+  }
+
+  .app-tile.focused {
+    border-color: #FFFFFF;
+    transform: scale(1.045) translateY(-2px);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.3);
+    z-index: 3;
+  }
+  .app-tile.focused::after {
+    animation: sheenSweep 680ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  .app-tile img {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    object-fit: cover;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+  }
+
+  .app-tile-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .app-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.2px;
+  }
+
+  .app-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.58);
+  }
+
+  /* Unified v5.0 tvOS Surface Treatment across Family, Radar & System pages */
+  .card, .qr-card, .radar-frame-wrap, .quake-row, .grocery-row, .cd-row, .note-item, .lan-row, .action-tile {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border-radius: 14px !important;
+  }
+  .grocery-row.focused, .lan-row.focused, .action-tile.focused, .layer-btn.focused {
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: #FFFFFF !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .app-tile img {
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
+    object-fit: cover;
+  }
+
+  .app-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    text-align: center;
+  }
+
+  /* Family Board Layout — adaptive inside 5% overscan */
+  .board-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) minmax(174px, 194px);
+    gap: 16px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .board-col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 12px;
+  }
+
+  .board-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .grocery-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    border: 2px solid transparent;
+  }
+
+  .grocery-row.focused {
+    background: var(--surface-focus);
+    border-color: var(--accent);
+  }
+
+  .check-box {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 2px solid var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0B1210;
+  }
+
+  .grocery-row.done .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .grocery-text {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .grocery-row.done .grocery-text {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .grocery-by {
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .countdown-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cd-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 13px;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .cd-title { font-size: 13.5px; font-weight: 600; color: var(--text); }
+  .cd-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .cd-days {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    margin-left: 12px;
+  }
+
+  /* Highlighted Living Room Notes + Focusable Remove on TV */
+  .note-item {
+    cursor: pointer;
+    padding: 13px 15px;
+    border-radius: 14px !important;
+    background: linear-gradient(135deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.05) 100%) !important;
+    border: 2px solid rgba(255, 255, 255, 0.1) !important;
+    border-left: 3.5px solid var(--accent) !important;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 140ms ease, box-shadow 150ms ease;
+  }
+  .cd-row {
+    cursor: pointer;
+    border: 2px solid rgba(255, 255, 255, 0.08) !important;
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 140ms ease, box-shadow 150ms ease;
+  }
+  .note-item.focused, .cd-row.focused {
+    border-color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.13) !important;
+    transform: scale(1.02);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+    z-index: 2;
+  }
+  .del-cue {
+    display: none;
+    font-size: 10px;
+    font-weight: 700;
+    color: #FCA5A5;
+    background: rgba(239, 68, 68, 0.18);
+    padding: 2px 7px;
+    border-radius: 99px;
+    margin-left: 8px;
+  }
+  .note-item.focused .del-cue, .cd-row.focused .del-cue { display: inline-block; }
+
+  .note-body {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .note-meta {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .empty-state {
+    padding: 18px 14px;
+    border-radius: var(--r-sm);
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  /* QR Companion Rail */
+  .qr-rail {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    align-self: start;
+  }
+
+  .qr-frame {
+    width: 138px;
+    height: 138px;
+    background: #FFFFFF;
+    border-radius: 8px;
+    padding: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qr-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .qr-title { font-size: 13px; font-weight: 600; color: var(--text); text-align: center; }
+  .qr-url {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 11px;
+    color: var(--accent);
+    text-align: center;
+    word-break: break-all;
+  }
+  .qr-sub {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.35;
+  }
+
+  .srv-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .srv-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .srv-dot.off { background: var(--danger); }
+
+  /* Phase 3: Radar, Upcoming Davao Forecast & PH Earthquake Monitor */
+  .radar-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.28fr);
+    gap: 16px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .radar-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .radar-controls {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .wx-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .wx-stat {
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .wx-k { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+  .wx-v { font-size: 16px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+  .wx-sub { font-size: 10px; color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .wx-forecast {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .wx-day {
+    padding: 8px 6px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .wx-d-name { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #FFFFFF; }
+  .wx-d-date { font-size: 9.5px; font-weight: 500; color: var(--muted); margin-top: -2px; }
+  .wx-d-ico { width: 18px; height: 18px; color: var(--accent); }
+  .wx-d-temp { font-size: 11.5px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+  .wx-d-temp span { color: var(--muted); font-weight: 500; }
+  .wx-d-rain { font-size: 10px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+  .layer-btn {
+    height: 32px;
+    padding: 0 5px;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .layer-btn.active { color: var(--text); border-color: #3E4656; }
+  .layer-btn.focused { background: var(--surface-focus); border-color: var(--accent); color: #fff; }
+
+  .radar-frame-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .radar-timeline {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 9px;
+    background: rgba(8, 11, 16, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+  }
+  .rt-pill {
+    padding: 3px 4px;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.56);
+    background: rgba(255, 255, 255, 0.04);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  .rt-pill.active {
+    background: var(--accent);
+    color: #05120D;
+  }
+  .radar-hud {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 5;
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: rgba(11, 14, 20, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    pointer-events: none;
+    backdrop-filter: blur(8px);
+  }
+  .wx-day.active-day {
+    border-color: var(--accent) !important;
+    background: var(--accent-soft) !important;
+  }
+
+  .radar-frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #111317;
+  }
+
+  .radar-right {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 6px 10px 16px 8px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.22) transparent;
+  }
+  .radar-right::-webkit-scrollbar { width: 4px; }
+  .radar-right::-webkit-scrollbar-track { background: transparent; }
+  .radar-right::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 99px; }
+
+  .wx-stat, .wx-day, .quake-row {
+    cursor: pointer;
+    border: 2px solid rgba(255, 255, 255, 0.08) !important;
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 140ms ease, background-color 140ms ease, box-shadow 150ms ease;
+  }
+  .wx-stat:hover, .wx-day:hover, .quake-row:hover,
+  .wx-stat.focused, .wx-day.focused, .quake-row.focused {
+    background: rgba(255, 255, 255, 0.13) !important;
+    border-color: #FFFFFF !important;
+    transform: scale(1.015);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.42);
+    z-index: 2;
+  }
+
+  .quake-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .quake-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .q-mag {
+    min-width: 48px;
+    height: 28px;
+    border-radius: 6px;
+    background: #232833;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .q-mag.mod { background: rgba(245, 158, 11, 0.18); color: #FBBF24; }
+  .q-mag.high { background: rgba(239, 68, 68, 0.2); color: #F87171; }
+
+  .q-info { flex: 1; min-width: 0; }
+  .q-place {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .q-meta { font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* Phase 4: System & Home Wi-Fi Diagnostics */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .card {
+    padding: 11px 13px;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .card-title { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+  .card-val { font-size: 17px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .card-val.accent { color: var(--accent); }
+  .card-sub { font-size: 11px; color: var(--muted); line-height: 1.3; font-variant-numeric: tabular-nums; }
+
+  .bar-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 3px;
+    background: #252B36;
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+  }
+
+  .spark-svg {
+    width: 100%;
+    height: 24px;
+    display: block;
+    margin-top: 2px;
+  }
+  .spark-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sys-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) 225px;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .lan-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .lan-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-y: auto;
+    padding-right: 4px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .lan-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 13px;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    border: 2px solid var(--border);
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .lan-row.focused {
+    background: var(--surface-focus);
+    border-color: var(--accent);
+  }
+
+  .lan-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .lan-ip {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 112px;
+  }
+  .lan-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lan-ms {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    margin-left: 12px;
+  }
+
+  .lan-unknown {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #FBBF24;
+    background: rgba(245, 158, 11, 0.14);
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-left: 8px;
+    flex-shrink: 0;
+  }
+
+  .sys-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    padding: 2px 4px;
+    min-height: 0;
+  }
+
+  .action-tile {
+    height: 31px;
+    padding: 0 13px;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 150ms ease, background-color 150ms ease;
+  }
+  .action-tile.focused {
+    background: var(--surface-focus);
+    border-color: var(--accent);
+    transform: scale(1.03);
+  }
+  .action-sub { font-size: 11px; color: var(--accent); font-weight: 600; }
+
+  /* Reactive Bottom-Right Toast Pill (inside 5% overscan safe zone, never stacks at top) */
+  .alert-banner {
+    position: fixed;
+    bottom: max(36px, 6vh);
+    right: max(54px, 5.5vw);
+    transform: translateY(20px) scale(0.97);
+    opacity: 0;
+    pointer-events: none;
+    width: fit-content;
+    min-width: 240px;
+    max-width: 420px;
+    background: rgba(22, 25, 32, 0.96);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 12px 18px 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 80;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease;
+  }
+  .alert-banner.show { transform: translateY(0) scale(1); opacity: 1; }
+  .alert-bar {
+    width: 3px;
+    align-self: stretch;
+    border-radius: 3px;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .alert-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .alert-from {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .alert-msg {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+  .alert-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 100%;
+    background: var(--accent);
+    opacity: 0.65;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  /* In-App Alexa Manual & Setup Drawer */
+  .manual-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 13, 17, 0.92);
+    z-index: 85;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: max(28px, 5vh) max(48px, 5vw);
+  }
+  .manual-overlay.open { display: flex; }
+  .manual-sheet {
+    width: 100%;
+    max-width: 820px;
+    height: 100%;
+    max-height: 455px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .manual-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .manual-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .manual-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .manual-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .manual-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 20px 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .manual-sec-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .manual-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .manual-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 8px 12px;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text);
+  }
+  .manual-item-k {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .manual-item-v {
+    color: var(--muted);
+    font-size: 11.5px;
+    text-align: right;
+  }
+  .manual-step {
+    padding: 8px 12px;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .manual-step b { color: var(--accent); font-weight: 600; }
+  .manual-foot {
+    padding: 9px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  /* v5.7 Pure OLED StandBy & Apple TV Music Ambient Wall (Zero boxes, zero grids, zero clutter) */
+  /* v6.3 Choreographed 2-Stage 3D Cinema Ambient Transition (940ms backdrop + staggered 3D content float) */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 75% 65% at 50% 45%, var(--amb-tint) 0%, #040507 78%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(48px, 8vh) max(72px, 8vw);
+    z-index: 70;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transform: perspective(1400px) translate3d(0, -18px, 140px) rotateX(-7deg) scale(1.14);
+    will-change: transform, opacity;
+    transition: transform 940ms cubic-bezier(0.16, 1, 0.3, 1), opacity 760ms ease, visibility 940ms ease;
+  }
+  .ambient.open {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+    transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+  .ambient .ambient-inner,
+  .ambient .amb-music {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale(0.94);
+    transition: transform 780ms cubic-bezier(0.16, 1, 0.3, 1) 180ms, opacity 620ms ease 180ms;
+  }
+  .ambient.open .ambient-inner,
+  .ambient.open .amb-music {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  .ambient-bg {
+    position: absolute;
+    inset: -36px;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    filter: saturate(1.1) brightness(0.84);
+    will-change: transform, opacity;
+    transition: opacity 2.2s ease, filter 700ms ease;
+    pointer-events: none;
+  }
+  .ambient-bg.show { opacity: 0.78; }
+  .ambient-bg.kb-a { animation: kenBurnsA 32s ease-in-out infinite alternate; }
+  .ambient-bg.kb-b { animation: kenBurnsB 32s ease-in-out infinite alternate; }
+  .ambient.music-stage .ambient-bg.show {
+    filter: blur(76px) saturate(1.35) brightness(0.45);
+    transform: scale(1.25);
+    animation: none;
+    opacity: 0.72;
+  }
+  .amb-caption {
+    position: absolute;
+    bottom: max(30px, 5vh);
+    left: max(54px, 5.5vw);
+    z-index: 2;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.52);
+  }
+  .ambient.music-stage .amb-caption { display: none; }
+  .ambient-scrim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 85% 80% at 50% 50%, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.82) 100%);
+    pointer-events: none;
+  }
+  .amb-corner-clock {
+    position: absolute;
+    top: max(32px, 5.5vh);
+    right: max(54px, 5.5vw);
+    z-index: 2;
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.42);
+    font-variant-numeric: tabular-nums;
+    display: none;
+  }
+  .ambient.music-stage .amb-corner-clock { display: block; }
+
+  /* Standby Mode: Pure Centered OLED Typography */
+  .ambient-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: transform 1.4s ease;
+  }
+  .amb-clock {
+    font-size: 132px;
+    font-weight: 200;
+    letter-spacing: -5px;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.94);
+  }
+  .amb-meta-line {
+    margin-top: 18px;
+    font-size: 16px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.56);
+    letter-spacing: 0.02em;
+  }
+  .amb-cd {
+    margin-top: 8px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.36);
+  }
+
+  /* Music Mode: Pure Apple TV Full-Bleed Cover Art Stage */
+  .amb-music {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 780px;
+    display: none;
+    align-items: center;
+    gap: 48px;
+  }
+  .ambient.music-stage .ambient-inner { display: none; }
+  .ambient.music-stage .amb-music { display: flex; }
+  .amb-m-art {
+    width: 244px;
+    height: 244px;
+    border-radius: 18px;
+    object-fit: cover;
+    background: #12141A;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72);
+    flex-shrink: 0;
+  }
+  .amb-m-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .amb-m-title {
+    font-size: 38px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.1;
+    letter-spacing: -0.9px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .amb-m-artist {
+    font-size: 20px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.62);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .amb-m-prog-wrap {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .amb-m-track {
+    width: 100%;
+    height: 3.5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+  }
+  .amb-m-fill {
+    height: 100%;
+    width: 0%;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 99px;
+    transition: width 350ms linear;
+  }
+  .amb-m-times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.45);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Blackout Sleep Screen (triggered by Sleep Timer or Phone Sleep TV) */
+  .blackout {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    display: none;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 36px 52px;
+    z-index: 95;
+  }
+  .blackout.open { display: flex; }
+  .blackout-hint { font-size: 12px; color: #333A46; }
+
+  /* HomeOS Branded Floating Volume & Mute HUD (Apple tvOS / PS5 Style) */
+  .vol-hud {
+    position: fixed;
+    right: max(30px, 3.2vw);
+    top: 50%;
+    transform: translateY(-50%) translateX(28px) scale(0.94);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 120;
+    width: 60px;
+    padding: 14px 10px 12px;
+    border-radius: 30px;
+    background: rgba(11, 14, 20, 0.90);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    transition: opacity 180ms ease, transform 240ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+  .vol-hud.show {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) scale(1);
+  }
+  .vol-hud-ico {
+    width: 22px;
+    height: 22px;
+    color: #FFFFFF;
+    flex-shrink: 0;
+  }
+  .vol-hud.muted .vol-hud-ico { color: #F87171; }
+  .vol-hud-track {
+    width: 8px;
+    height: 118px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.14);
+    position: relative;
+    overflow: hidden;
+  }
+  .vol-hud-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0%;
+    border-radius: 99px;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent-soft);
+    transition: height 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 160ms ease;
+  }
+  .vol-hud.muted .vol-hud-fill { background: #EF4444; }
+  .vol-hud-val {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+  }
+  .vol-hud.muted .vol-hud-val { color: #FCA5A5; font-size: 9.5px; }
+
+  /* HomeOS Branded HDMI / Source Switcher Drawer */
+  .src-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: rgba(4, 6, 10, 0.62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: flex-start;
+    padding: max(27px, 5vh) max(48px, 5vw);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+  }
+  .src-overlay.open { opacity: 1; pointer-events: auto; }
+  .src-drawer {
+    width: 336px;
+    max-height: 100%;
+    padding: 20px;
+    border-radius: 22px;
+    background: linear-gradient(165deg, rgba(16, 20, 28, 0.96) 0%, rgba(9, 12, 17, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform: translateX(-28px);
+    transition: transform 260ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+  .src-overlay.open .src-drawer { transform: translateX(0); }
+  .src-head { display: flex; align-items: center; justify-content: space-between; }
+  .src-kicker { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); }
+  .src-title { font-size: 20px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em; margin-top: 2px; }
+  .src-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .src-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 13px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
+  }
+  .src-item.focused, .src-item:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+  .src-ico-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .src-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .src-name { font-size: 14px; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .src-sub { font-size: 11px; color: var(--muted); }
+  .src-pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .src-pill.on { background: var(--accent-soft); color: var(--accent); }
+
+  /* App Context Modal (Long-press OK or INFO button) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 11, 15, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-sheet {
+    width: 340px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-head img { width: 34px; height: 34px; border-radius: 8px; }
+  .modal-app-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .modal-app-pkg { font-size: 11px; color: var(--muted); }
+
+  .modal-btn {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: var(--r-sm);
+    background: #14171D;
+    border: 2px solid transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+  }
+  .modal-btn.focused {
+    background: var(--surface-focus);
+    border-color: var(--accent);
+  }
+
+  /* v5.7 True Apple tvOS 17/18 Modular Icon-Tile Control Center */
+  .cc-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 88;
+    display: none;
+    justify-content: flex-end;
+    align-items: center;
+    padding: max(27px, 5vh) max(48px, 5vw);
+  }
+  .cc-overlay.open { display: flex; }
+  .cc-drawer {
+    width: 324px;
+    background: var(--cc-bg);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    border-radius: 26px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cc-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 2px 4px;
+  }
+  .cc-time { font-size: 20px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+  .cc-wx { font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, 0.58); }
+  .cc-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .cc-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .cc-tile {
+    cursor: pointer;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid transparent;
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 8px;
+    transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease, color 140ms ease, box-shadow 160ms ease, border-color 140ms ease;
+  }
+  .cc-tile:hover { background: rgba(255, 255, 255, 0.16); border-color: var(--accent); }
+  .cc-tile.tall { height: 86px; }
+  .cc-tile.med { height: 74px; }
+  .cc-tile.flat {
+    height: 46px;
+    flex-direction: row;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .cc-tile svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .cc-tile.flat svg { width: 16px; height: 16px; }
+  .cc-t-lbl { font-size: 12.5px; font-weight: 600; line-height: 1.1; }
+  .cc-t-sub { font-size: 10.5px; color: rgba(255, 255, 255, 0.55); font-variant-numeric: tabular-nums; }
+  .cc-tile.focused {
+    background: #FFFFFF;
+    color: #0B0D11;
+    transform: scale(1.06);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  }
+  .cc-tile.focused .cc-t-sub { color: rgba(11, 13, 17, 0.62); }
+  .cc-vol-strip {
+    display: grid;
+    grid-template-columns: 52px 1fr 52px;
+    gap: 8px;
+  }
+  .cc-vol-strip .cc-tile { height: 48px; padding: 0; flex-direction: row; gap: 7px; }
+
+  /* Anti-AI-Slop Detail Inspector & Universal Confirmation Warning Modal */
+  .dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 11, 0.78);
+    z-index: 92;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 220ms ease, visibility 220ms ease;
+  }
+  .dialog-backdrop.open { opacity: 1; pointer-events: auto; visibility: visible; }
+  .dialog-card {
+    width: 460px;
+    max-width: 86vw;
+    background: var(--cc-bg);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    border-radius: 22px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transform: scale(0.94) translateY(10px);
+    transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .dialog-backdrop.open .dialog-card { transform: scale(1) translateY(0); }
+  .dlg-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .dlg-kicker.warn { color: #F87171; }
+  .dlg-title { font-size: 20px; font-weight: 700; color: #FFFFFF; line-height: 1.25; letter-spacing: -0.3px; }
+  .dlg-desc {
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.5;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    word-break: break-word;
+  }
+  .dlg-meta { font-size: 11.5px; color: var(--muted); }
+  .dlg-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .dlg-btn {
+    flex: 1;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid transparent;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 140ms ease, color 140ms ease;
+  }
+  .dlg-btn.danger { color: #FCA5A5; background: rgba(239, 68, 68, 0.14); }
+  .dlg-btn.focused {
+    background: #FFFFFF;
+    color: #0B0D11;
+    transform: scale(1.04);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  }
+  .dlg-btn.danger.focused {
+    background: #EF4444;
+    color: #FFFFFF;
+  }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+  <div id="bgPhotoA" class="cinema-photo-layer kb-a"></div>
+  <div id="bgPhotoB" class="cinema-photo-layer kb-b"></div>
+  <div id="cinemaBg" class="cinema-bg"></div>
+  <div class="cinema-vignette"></div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="nav-left">
+        <div class="brand">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+            <path d="M7.5 16V8.5L12 6l4.5 2.5V16" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="13" r="1.8" fill="var(--accent)"/>
+          </svg>
+          <span class="brand-title" style="letter-spacing:-0.04em;font-weight:800;">Home<span style="color:var(--accent);font-weight:600;">OS</span></span>
+        </div>
+        <nav class="tabs" id="tabBar">
+          <div class="tab-btn active" data-tab="apps">
+            <svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.2"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor" fill-opacity="0.2"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            Apps
+          </div>
+          <div class="tab-btn" data-tab="family">
+            <svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" fill="currentColor" fill-opacity="0.12"/></svg>
+            Family <span id="familyBadge" class="tab-count"></span>
+          </div>
+          <div class="tab-btn" data-tab="radar">
+            <svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5-5"/></svg>
+            Radar
+          </div>
+          <div class="tab-btn" data-tab="system">
+            <svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" fill-opacity="0.12"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+            System
+          </div>
+          <div class="tab-btn" data-tab="control" id="tabControlBtn">
+            <svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            Control
+          </div>
+        </nav>
+      </div>
+      <div class="status-right">
+        <span id="sleepBadge" class="weather" style="display:none;"></span>
+        <span id="weatherText" class="weather">Davao · --°C</span>
+        <span id="clockText" class="clock">12:00 AM</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- TAB 1: APPS LAUNCHER (v6.0 PS5 / Apple TV 4K Cinema Hero Spotlight + 16:9 Branded Cards) -->
+      <section id="panel-apps" class="panel active">
+        <div id="heroStage" class="hero-stage">
+          <div id="heroArtWash" class="hero-art-wash"></div>
+          <div class="hero-scrim"></div>
+          <div class="hero-spot-glow"></div>
+
+          <!-- Left: Dynamic Focused App Spotlight (updates live as you browse!) -->
+          <div class="hero-spotlight">
+            <div class="spot-kicker"><span class="live-dot"></span><span id="spotKicker">HOMEOS CINEMA</span></div>
+            <div id="spotTitle" class="spot-title">Welcome Home</div>
+            <div id="spotDesc" class="spot-desc">Select any app below to launch in full HD · Hold OK to Pin or Hide</div>
+            <div class="spot-cues">
+              <span class="spot-pill">OK Launch</span>
+              <span>Hold OK · Options</span>
+              <span>Control · Quick Menu</span>
+            </div>
+          </div>
+
+          <!-- Right: Docked Live Now Playing Card OR Clean Living-Room Clock -->
+          <div class="hero-right-dock">
+            <div class="hero-idle">
+              <div id="heroClock" class="hero-clock" style="font-size:44px;">12:00 AM</div>
+              <div id="heroGreet" class="hero-greet">Good morning</div>
+              <div id="heroDate" class="hero-date">Davao City</div>
+            </div>
+
+            <div class="hero-playing">
+              <div class="np-left">
+                <div class="np-art-wrap">
+                  <img id="npArt" alt="" />
+                  <svg class="np-art-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                  </svg>
+                </div>
+                <div class="np-info">
+                  <div class="np-badge-row">
+                    <span id="npDot" class="np-dot"></span>
+                    <span id="npSource" class="np-source">NOW PLAYING</span>
+                  </div>
+                  <div id="npTitle" class="np-title">--</div>
+                  <div id="npArtist" class="np-artist">--</div>
+                  <div id="npProgRow" class="np-prog-row">
+                    <div class="np-track"><div id="npFill" class="np-fill"></div></div>
+                    <span id="npTime" class="np-time">0:00 / 0:00</span>
+                  </div>
+                </div>
+              </div>
+              <div id="npControls" class="np-controls">
+                <div class="np-btn" data-media="prev" title="Previous">
+                  <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                </div>
+                <div id="npPlayBtn" class="np-btn primary" data-media="playpause" title="Play / Pause">
+                  <svg id="npPlayIcon" viewBox="0 0 24 24"><path d="M6 19h4V5H6zm8-14v14h4V5z"/></svg>
+                </div>
+                <div class="np-btn" data-media="next" title="Next">
+                  <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </div>
+                <div class="np-btn" data-media="open">Open</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Always-Visible Modern Tech Telemetry Ribbon (NEVER hides when Play Card is active!) -->
+        <div class="tech-bar">
+          <div class="tech-chips">
+            <span class="tech-chip">
+              <svg class="j-ico-sm" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25" fill="var(--accent)" fill-opacity="0.14"/></svg>
+              Rain <span id="rain6hVal" class="tc-val">--</span>
+            </span>
+            <span class="tech-divider"></span>
+            <span class="tech-chip">
+              <svg class="j-ico-sm" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--accent)" fill-opacity="0.14"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2 5 1.5 5 4a2.5 2.5 0 0 1-5 0M12 6v12"/></svg>
+              USD <span id="fxVal" class="tc-val">--</span>
+            </span>
+            <span class="tech-divider"></span>
+            <span class="tech-chip">
+              <svg class="j-ico-sm" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="var(--accent)" fill-opacity="0.14"/></svg>
+              DNS <span id="dnsVal" class="tc-val ok">--</span>
+            </span>
+            <span class="tech-divider"></span>
+            <span class="tech-chip">
+              <span class="live-dot"></span>
+              Alexa <span id="alexaVal" class="tc-val ok">Ready</span>
+            </span>
+            <span class="tech-divider"></span>
+            <span class="tech-chip">
+              <svg class="j-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2" fill="currentColor" fill-opacity="0.12"/><path d="M7 12h4M15 12h2"/></svg>
+              <span id="ramText" class="tc-val">-- MB</span>
+            </span>
+          </div>
+          <span class="tech-chip">
+            <svg class="j-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="dropCountHint" class="tc-val">:3850</span>
+          </span>
+        </div>
+
+        <div id="favSection" style="display:none;">
+          <div class="sec-row">
+            <span class="sec-label">Top Shelf · Pinned</span>
+            <span class="sec-hint">Hold OK or press INFO to Pin, Hide, or inspect App Info</span>
+          </div>
+          <div id="favGrid" class="apps-grid"></div>
+        </div>
+        <div id="streamSection" style="display:none;">
+          <div class="sec-row">
+            <span class="sec-label">Streaming &amp; Anime</span>
+            <span class="sec-hint">Movies, series &amp; anime</span>
+          </div>
+          <div id="streamGrid" class="apps-grid"></div>
+        </div>
+        <div id="mediaSection" style="display:none;">
+          <div class="sec-row">
+            <span class="sec-label">Video, Music &amp; Live TV</span>
+            <span class="sec-hint">Playback &amp; channels</span>
+          </div>
+          <div id="mediaGrid" class="apps-grid"></div>
+        </div>
+        <div>
+          <div class="sec-row">
+            <span class="sec-label">Web &amp; Utilities</span>
+            <span id="hiddenNote" class="sec-hint"></span>
+          </div>
+          <div id="allGrid" class="apps-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: FAMILY COMMAND BOARD (PHASE 2 LIVE) -->
+      <section id="panel-family" class="panel">
+        <div class="board-layout">
+          <!-- Column 1: Groceries & Errands -->
+          <div class="board-col">
+            <div class="sec-row">
+              <span class="sec-label">Groceries &amp; Errands</span>
+              <span id="groceryCount" class="sec-hint">0 open</span>
+            </div>
+            <div id="groceryList" class="board-list"></div>
+            <div id="clearDoneBtn" class="action-tile" style="display:none;">Clear Checked Items</div>
+          </div>
+
+          <!-- Column 2: Countdowns + Sticky Notes -->
+          <div class="board-col">
+            <div>
+              <div class="sec-row">
+                <span class="sec-label">Upcoming Countdowns</span>
+                <span class="sec-hint">Days remaining</span>
+              </div>
+              <div id="countdownList" class="countdown-strip"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;min-height:0;flex:1;">
+              <div class="sec-row">
+                <span class="sec-label">Living Room Notes</span>
+                <span id="noteCount" class="sec-hint">0 notes</span>
+              </div>
+              <div id="noteList" class="board-list"></div>
+            </div>
+          </div>
+
+          <!-- Column 3: Phone Companion QR -->
+          <aside class="qr-rail">
+            <div class="qr-title">Phone Companion</div>
+            <div id="qrBox" class="qr-frame"></div>
+            <div id="qrUrl" class="qr-url">Connecting Wi-Fi...</div>
+            <div class="qr-sub">Scan with any iPhone or Android on your Wi-Fi to update this board live.</div>
+            <div class="srv-state">
+              <span id="srvDot" class="srv-dot"></span>
+              <span id="srvLabel">Port 3850</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 3: RADAR (PHASE 3 LIVE) -->
+      <section id="panel-radar" class="panel">
+        <div class="radar-layout">
+          <div class="radar-left">
+            <div class="radar-controls" id="radarControls">
+              <div class="layer-btn active" data-layer="rain"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 13v8M8 13v8M12 15v8M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25" fill="currentColor" fill-opacity="0.14"/></svg> Rain</div>
+              <div class="layer-btn" data-layer="wind"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg> Wind</div>
+              <div class="layer-btn" data-layer="satellite"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.12"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> Sat</div>
+              <div id="btnPlayRadar" class="layer-btn" data-layer="play5d"><svg class="j-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Play 5d</div>
+              <div id="btnRefreshRadar" class="layer-btn" data-layer="refresh"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Refresh</div>
+            </div>
+            <div class="radar-frame-wrap">
+              <div id="radarHud" class="radar-hud"><span class="live-dot"></span><span id="radarHudText">Live · Today · Rain</span></div>
+              <iframe id="windyFrame" title="Windy Davao Radar" loading="lazy"></iframe>
+              <div id="radarTimeline" class="radar-timeline"></div>
+            </div>
+          </div>
+
+          <div class="radar-right">
+            <div class="wx-strip">
+              <div class="wx-stat">
+                <div class="wx-k">Davao Temp</div>
+                <div id="wxTemp" class="wx-v">--°C</div>
+                <div id="wxFeels" class="wx-sub">Feels --°C</div>
+              </div>
+              <div class="wx-stat">
+                <div class="wx-k">Condition</div>
+                <div id="wxCond" class="wx-v" style="font-size:13.5px;">--</div>
+                <div id="wxRainNow" class="wx-sub">Rain --%</div>
+              </div>
+              <div class="wx-stat">
+                <div class="wx-k">Wind &amp; UV</div>
+                <div id="wxWind" class="wx-v">-- km/h</div>
+                <div id="wxUv" class="wx-sub">UV --</div>
+              </div>
+              <div class="wx-stat">
+                <div class="wx-k">Humidity</div>
+                <div id="wxHum" class="wx-v">--%</div>
+                <div id="wxPress" class="wx-sub">-- hPa</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="sec-row" style="margin-bottom:6px;">
+                <span class="sec-label">Upcoming 5-Day Davao Forecast</span>
+                <span class="sec-hint">High / Low · Rain %</span>
+              </div>
+              <div id="wxForecastRow" class="wx-forecast"></div>
+            </div>
+
+            <div class="sec-row" style="margin-bottom:0;">
+              <span class="sec-label">Philippines Earthquakes (M3.5+)</span>
+              <span id="quakeUpdated" class="sec-hint">USGS Live</span>
+            </div>
+            <div id="quakeList" class="quake-list">
+              <div class="empty-state">Loading recent Philippines seismic activity...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SYSTEM, TELEMETRY & HOME WI-FI RADAR (v3.0) -->
+      <section id="panel-system" class="panel">
+        <div class="info-grid">
+          <div class="card">
+            <div class="card-title">Memory Free</div>
+            <div id="sysRamVal" class="card-val">-- MB</div>
+            <svg class="spark-svg" viewBox="0 0 120 24" preserveAspectRatio="none"><polyline id="sparkRam" class="spark-line" points="0,20 120,20"/></svg>
+            <div id="sysStorSub" class="card-sub">Storage: -- GB free</div>
+          </div>
+          <div class="card">
+            <div class="card-title">CPU Clock</div>
+            <div id="sysCpuVal" class="card-val">-- MHz</div>
+            <svg class="spark-svg" viewBox="0 0 120 24" preserveAspectRatio="none"><polyline id="sparkCpu" class="spark-line" points="0,20 120,20"/></svg>
+            <div id="sysCpuSub" class="card-sub">4-Core ARM · Live Load</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Live Traffic &amp; Wi-Fi</div>
+            <div id="sysWifiVal" class="card-val accent">--</div>
+            <svg class="spark-svg" viewBox="0 0 120 24" preserveAspectRatio="none"><polyline id="sparkNet" class="spark-line" points="0,22 120,22"/></svg>
+            <div id="sysWifiSub" class="card-sub">Checking signal...</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Speed, Ping &amp; DNS</div>
+            <div id="sysPingVal" class="card-val">-- ms</div>
+            <div id="sysSpeedVal" class="card-sub" style="color:var(--accent);font-weight:600;">Speed Test: Ready</div>
+            <div id="sysPingSub" class="card-sub">Google DNS · Cloudflare</div>
+          </div>
+        </div>
+
+        <div class="sys-split">
+          <div class="lan-col">
+            <div class="sec-row" style="margin-bottom:0;">
+              <span class="sec-label">Home Wi-Fi Devices</span>
+              <span id="lanMeta" class="sec-hint">Ready to scan</span>
+            </div>
+            <div id="lanList" class="lan-list">
+              <div class="empty-state">Select "Scan Wi-Fi Devices" to discover active phones, laptops, and routers on your network.</div>
+            </div>
+          </div>
+
+          <div class="sys-actions">
+            <div class="sec-label" style="margin-bottom:2px;">Quick Actions</div>
+            <div id="btnAlexaManual" class="action-tile" data-sys="alexa-manual"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" fill="var(--accent)" fill-opacity="0.18"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>Alexa Manual</span><span id="alexaManualSub" class="action-sub">23 cmds</span></div>
+            <div id="btnSpeed" class="action-tile" data-sys="speed"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12l4-4M21 12a9 9 0 1 0-18 0" fill="currentColor" fill-opacity="0.1"/></svg>Speed Test</span><span id="speedBtnSub" class="action-sub">Mbps</span></div>
+            <div id="btnBoost" class="action-tile" data-sys="boost"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" fill-opacity="0.14"/></svg>Boost RAM</span><span id="boostLabel" class="action-sub"></span></div>
+            <div id="btnAmbient" class="action-tile" data-sys="ambient"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor" fill-opacity="0.12"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Ambient Wall</span><span id="photoCountSub" class="action-sub"></span></div>
+            <div id="btnTheme" class="action-tile" data-sys="theme"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--accent)" fill-opacity="0.18"/><circle cx="12" cy="12" r="3"/></svg>Accent Theme</span><span id="themeLabel" class="action-sub">Emerald</span></div>
+            <div id="btnScanLan" class="action-tile" data-sys="scan"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>Scan Wi-Fi</span></div>
+            <div id="btnPing" class="action-tile" data-sys="ping"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Run Ping Test</span></div>
+            <div class="action-tile" data-sys="settings"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity="0.18"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>TV Settings</span></div>
+            <div id="unhideSysBtn" class="action-tile" data-sys="unhide" style="display:none;">Restore Hidden Apps</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="footerHint">▲ ▼ ◀ ▶ Navigate · OK Launch · Hold OK Pin/Hide · BACK Top Bar</span>
+      <span>HomeOS v6.0</span>
+    </footer>
+  </div>
+
+  <!-- Blackout Sleep Overlay -->
+  <div id="blackoutOverlay" class="blackout">
+    <span class="blackout-hint">Sleep Mode · Press any key to wake</span>
+  </div>
+
+  <!-- Reactive Bottom-Right Toast Pill -->
+  <div id="alertBanner" class="alert-banner">
+    <div class="alert-bar"></div>
+    <div class="alert-body">
+      <span id="alertFrom" class="alert-from"></span>
+      <span id="alertMsg" class="alert-msg"></span>
+    </div>
+    <div id="alertProgress" class="alert-progress"></div>
+  </div>
+
+  <!-- In-App Alexa Manual & Setup Drawer -->
+  <div id="manualOverlay" class="manual-overlay">
+    <div class="manual-sheet">
+      <div class="manual-head">
+        <div>
+          <div class="manual-title">HomeOS TV — Alexa Manual &amp; Setup Guide</div>
+          <div id="manualSetupUrl" class="manual-sub">Configure keys on your phone: http://192.168.100.4:3850 → Wi-Fi tab</div>
+        </div>
+        <span id="manualStatusBadge" class="manual-badge">Sinric Live</span>
+      </div>
+      <div id="manualBody" class="manual-body">
+        <div>
+          <div class="manual-sec-title">1. How Alexa Connects to Your TV (Architecture)</div>
+          <div class="manual-list">
+            <div class="manual-step"><b>Why not local Port 80 Hue?</b> Modern Echo Dots force Philips Hue API calls onto Port 80, which Android TV 11 blocks for non-root apps (ports &lt; 1024 are OS-reserved).</div>
+            <div class="manual-step"><b>24/7 Encrypted Tunnel:</b> HomeOSDaemonService holds an always-open TLS WebSocket to <b>wss://ws.sinric.pro:443</b> directly on the TV — no Windows PC needed.</div>
+            <div class="manual-step"><b>Instant Signed Receipts:</b> Echo Dot → Amazon Alexa → Sinric Pro Skill → TV. HomeOS executes the action and replies with an <b>HMAC-SHA256</b> signed receipt echoing <b>clientId</b> so Alexa replies "OK".</div>
+            <div class="manual-step"><b>Setup / Reconnect:</b> Create a free TV device at <b>portal.sinric.pro</b> → paste App Key, App Secret &amp; TV Device ID in <b>:3850 → Wi-Fi</b> → enable the <b>Sinric Pro</b> skill in the Alexa app.</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="manual-sec-title">2. Core Voice Controls (Natural Speech)</div>
+          <div class="manual-list">
+            <div class="manual-item"><span>"Alexa, set Living Room TV volume to 25"</span><span class="manual-item-k">0–100% Volume</span></div>
+            <div class="manual-item"><span>"Alexa, mute / unmute Living Room TV"</span><span class="manual-item-k">Audio Mute</span></div>
+            <div class="manual-item"><span>"Alexa, pause / play / next / previous on Living Room TV"</span><span class="manual-item-k">Global Media Keys</span></div>
+            <div class="manual-item"><span>"Alexa, turn off / turn on Living Room TV"</span><span class="manual-item-k">Blackout Sleep / Wake</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="manual-sec-title">3. Installed TV Apps (Say "change channel to #" or bind in Alexa Routines)</div>
+          <div class="manual-list">
+            <div class="manual-item"><span class="manual-item-k">Ch 1 · HDMI 1</span><span>Netflix</span><span class="manual-item-v">com.netflix.ninja</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 2 · HDMI 2</span><span>YouTube</span><span class="manual-item-v">youtube.tv</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 3 · HDMI 3</span><span>Brave TV</span><span class="manual-item-v">com.bravetv.apple</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 4 · HDMI 4</span><span>Spotify</span><span class="manual-item-v">spotify.tv.android</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 5 · HDMI 5</span><span>Disney+</span><span class="manual-item-v">com.disneyplus.ph</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 6 · HDMI 6</span><span>Max / HBO</span><span class="manual-item-v">com.wbd.stream</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 7 · HDMI 7</span><span>Apple TV</span><span class="manual-item-v">appletv</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 8 · HDMI 8</span><span>Crunchyroll</span><span class="manual-item-v">crunchyroid</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 9 · HDMI 9</span><span>iQIYI</span><span class="manual-item-v">iqiyi.i18n.tv</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 10 · HDMI 10</span><span>WeTV</span><span class="manual-item-v">tencent.qqlivei18n</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 11 · AUX 1</span><span>YouTube Kids</span><span class="manual-item-v">youtube.tvkids</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 12 · AUX 2</span><span>VLC Media Player</span><span class="manual-item-v">org.videolan.vlc</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 13 · Home</span><span>HomeOS Home Screen</span><span class="manual-item-v">com.homeos.tv</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 23 · TV</span><span>Live TV (TCL Tuner / Cable)</span><span class="manual-item-v">com.tcl.tv</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="manual-sec-title">4. Smart Routines, System Tools &amp; Family Alerts</div>
+          <div class="manual-list">
+            <div class="manual-item"><span class="manual-item-k">Ch 14 · AUX 3</span><span>Ambient Wall</span><span class="manual-item-v">Living-room photo frame</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 15 · AUX 4</span><span>Movie Night Routine</span><span class="manual-item-v">Boost RAM · Vol 40% · Netflix</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 16 · AUX 5</span><span>Bedtime Routine</span><span class="manual-item-v">Vol 15% · 15m timer · Sleep</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 17 · AUX 6</span><span>Boost TV RAM</span><span class="manual-item-v">Frees background memory</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 18 · AUX 7</span><span>30-Min Sleep Timer</span><span class="manual-item-v">Auto-pause &amp; sleep</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 19</span><span>60-Min Sleep Timer</span><span class="manual-item-v">Auto-pause &amp; sleep</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 20</span><span>Family Alert: "Dinner is ready!"</span><span class="manual-item-v">TV-wide toast</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 21</span><span>Cancel Sleep Timer</span><span class="manual-item-v">Clears countdown</span></div>
+            <div class="manual-item"><span class="manual-item-k">Ch 22</span><span>Morning Routine</span><span class="manual-item-v">Wakes TV &amp; HomeOS</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="manual-sec-title">5. Teach Alexa Custom Phrases (Alexa Routines)</div>
+          <div class="manual-list">
+            <div class="manual-step">In the <b>Alexa App</b> → <b>More → Routines → +</b> → <b>When this happens: Voice</b> (e.g. <i>"open Netflix"</i> or <i>"open Live TV"</i>) → <b>Action: Smart Home → Living Room TV</b> → pick the matching <b>Input</b> or <b>Channel #</b> above.</div>
+          </div>
+        </div>
+      </div>
+      <div class="manual-foot">
+        <span>▲ ▼ Scroll Manual · BACK or OK Close</span>
+        <span>Full file saved in Project_HomeOSTV/ALEXA_MANUAL.md</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Living-Room Wall (v6.1 Animated 4K Aerial Gallery OR Apple TV Music Stage) -->
+  <div id="ambientOverlay" class="ambient">
+    <div id="ambBg" class="ambient-bg kb-a"></div>
+    <div id="ambBgB" class="ambient-bg kb-b"></div>
+    <div class="ambient-scrim"></div>
+    <div id="ambMClock" class="amb-corner-clock">12:00 AM</div>
+    <div id="ambCaption" class="amb-caption"></div>
+
+    <div id="ambInner" class="ambient-inner">
+      <div id="ambClock" class="amb-clock">12:00</div>
+      <div id="ambMetaLine" class="amb-meta-line">Davao City</div>
+      <div id="ambCd" class="amb-cd"></div>
+    </div>
+
+    <div id="ambMusic" class="amb-music">
+      <img id="ambMArt" class="amb-m-art" alt="" />
+      <div class="amb-m-meta">
+        <div id="ambMTitle" class="amb-m-title">--</div>
+        <div id="ambMArtist" class="amb-m-artist">--</div>
+        <div class="amb-m-prog-wrap">
+          <div class="amb-m-track"><div id="ambMFill" class="amb-m-fill"></div></div>
+          <div class="amb-m-times"><span id="ambMElapsed">0:00</span><span id="ambMTotal">0:00</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v5.7 True Apple tvOS 17/18 Modular Icon-Tile Control Center -->
+  <div id="ccOverlay" class="cc-overlay">
+    <div class="cc-drawer">
+      <div class="cc-head">
+        <span id="ccClock" class="cc-time">12:00</span>
+        <span id="ccWx" class="cc-wx">Davao · --°C</span>
+      </div>
+
+      <div id="ccRow0" class="cc-grid-2">
+        <div class="cc-tile tall" data-cc="blackout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+          <span class="cc-t-lbl">Sleep TV</span>
+          <span class="cc-t-sub">Blackout</span>
+        </div>
+        <div class="cc-tile tall" data-cc="ambient">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span class="cc-t-lbl">Ambient</span>
+          <span class="cc-t-sub">StandBy Wall</span>
+        </div>
+      </div>
+
+      <div id="ccRow1" class="cc-vol-strip">
+        <div class="cc-tile" data-cc="vol-down">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div class="cc-tile" data-cc="vol-mute">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span id="ccVolVal" class="cc-t-lbl">--%</span>
+        </div>
+        <div class="cc-tile" data-cc="vol-up">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+      </div>
+
+      <div id="ccRow2" class="cc-grid-3">
+        <div class="cc-tile med" data-cc="routine-movie">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+          <span class="cc-t-lbl">Movie</span>
+        </div>
+        <div class="cc-tile med" data-cc="sleep-cycle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          <span class="cc-t-lbl">Timer</span>
+          <span id="ccTimerVal" class="cc-t-sub">Off</span>
+        </div>
+        <div class="cc-tile med" data-cc="routine-bedtime">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span class="cc-t-lbl">Bedtime</span>
+        </div>
+      </div>
+
+      <div id="ccRow3" class="cc-grid-2">
+        <div class="cc-tile flat" data-cc="theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+          <span id="ccThemeVal" class="cc-t-lbl">Theme</span>
+        </div>
+        <div class="cc-tile flat" data-cc="sound">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span id="ccSoundBtn" class="cc-t-lbl">Clicks: On</span>
+        </div>
+      </div>
+
+      <div id="ccRow4" class="cc-grid-2">
+        <div class="cc-tile flat" data-cc="sources">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M6 11h12M8 15h8"/></svg>
+          <span class="cc-t-lbl">Sources</span>
+        </div>
+        <div class="cc-tile flat" data-cc="tv-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="cc-t-lbl">TV Settings</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HomeOS Branded HDMI & Input Source Switcher -->
+  <div id="sourceOverlay" class="src-overlay">
+    <div class="src-drawer">
+      <div class="src-head">
+        <div>
+          <div class="src-kicker">HOMEOS INPUTS</div>
+          <div class="src-title">TV Sources</div>
+        </div>
+        <span style="font-size:11px;color:var(--muted);">BACK to close</span>
+      </div>
+      <div id="sourceList" class="src-list"></div>
+    </div>
+  </div>
+
+  <!-- HomeOS Branded Floating Volume & Mute HUD -->
+  <div id="volHud" class="vol-hud">
+    <svg id="volHudIco" class="vol-hud-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    <div class="vol-hud-track"><div id="volHudFill" class="vol-hud-fill"></div></div>
+    <div id="volHudVal" class="vol-hud-val">--%</div>
+  </div>
+
+  <!-- Family Detail Inspector Card (Expand to view full Description & Separate Actions) -->
+  <div id="detailModal" class="dialog-backdrop">
+    <div class="dialog-card">
+      <div id="detailKicker" class="dlg-kicker">LIVING ROOM NOTE</div>
+      <div id="detailTitle" class="dlg-title">--</div>
+      <div id="detailDesc" class="dlg-desc">--</div>
+      <div id="detailMeta" class="dlg-meta">--</div>
+      <div id="detailActions" class="dlg-actions">
+        <div id="detailPrimaryBtn" class="dlg-btn" style="display:none;">Toggle Done</div>
+        <div id="detailDeleteBtn" class="dlg-btn danger">Delete</div>
+        <div id="detailCloseBtn" class="dlg-btn">Close</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Universal Anti-AI-Slop Warning Confirmation Modal (Protects all destructive actions) -->
+  <div id="confirmModal" class="dialog-backdrop" style="z-index:96;">
+    <div class="dialog-card">
+      <div class="dlg-kicker warn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Confirm Action</span>
+      </div>
+      <div id="confirmTitle" class="dlg-title">Are you sure?</div>
+      <div id="confirmDesc" class="dlg-desc">--</div>
+      <div class="dlg-actions">
+        <div id="confirmCancelBtn" class="dlg-btn">Cancel</div>
+        <div id="confirmOkBtn" class="dlg-btn danger">Confirm Delete</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Context Action Sheet -->
+  <div id="appModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <img id="modalIcon" src="" alt="" />
+        <div>
+          <div id="modalTitle" class="modal-app-title">App</div>
+          <div id="modalPkg" class="modal-app-pkg"></div>
+        </div>
+      </div>
+      <div id="btnPin" class="modal-btn" data-act="pin">Pin to Favorites</div>
+      <div id="btnHide" class="modal-btn" data-act="hide">Hide from Grid</div>
+      <div id="btnInfo" class="modal-btn" data-act="info">Android App Info</div>
+      <div id="btnCancel" class="modal-btn" data-act="cancel">Cancel</div>
+    </div>
+  </div>
+
+<script>
+  const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+  const favSection = document.getElementById('favSection');
+  const favGrid = document.getElementById('favGrid');
+  const streamSection = document.getElementById('streamSection');
+  const streamGrid = document.getElementById('streamGrid');
+  const mediaSection = document.getElementById('mediaSection');
+  const mediaGrid = document.getElementById('mediaGrid');
+  const allGrid = document.getElementById('allGrid');
+  const groceryList = document.getElementById('groceryList');
+  const clearDoneBtn = document.getElementById('clearDoneBtn');
+  const countdownList = document.getElementById('countdownList');
+  const noteList = document.getElementById('noteList');
+  const appModal = document.getElementById('appModal');
+  const modalBtns = Array.from(appModal.querySelectorAll('.modal-btn'));
+
+  let activeTabIdx = 0;
+  let inTabBar = false;
+  let gridRows = [];
+  let rowIdx = 0;
+  let colIdx = 0;
+  let allAppsCache = [];
+  let lastQrUrl = '';
+
+  let modalOpen = false;
+  let modalApp = null;
+  let modalFocusIdx = 0;
+
+  const ACCENTS = {
+    emerald: { hex: '#10B981', name: 'Emerald' },
+    ocean:   { hex: '#38BDF8', name: 'Ocean' },
+    amber:   { hex: '#F59E0B', name: 'Amber' },
+    mono:    { hex: '#E2E8F0', name: 'Mono' }
+  };
+  const ACCENT_ORDER = ['emerald', 'ocean', 'amber', 'mono'];
+  let currentAccent = 'emerald';
+  let ambientPhotos = [];
+  let ambientOpen = false;
+  let ambientPhotoIdx = 0;
+  let ambientTimer = null;
+  let idleTimer = null;
+  let nextCountdownText = '';
+
+  const PALETTES = {
+    emerald: { name: 'Emerald', hex: '#10B981', soft: 'rgba(16,185,129,0.16)', bg: '#080B0A', glow: '#122820', cc: 'rgba(14,20,18,0.95)', amb: '#0E201A' },
+    ocean:   { name: 'Ocean',   hex: '#38BDF8', soft: 'rgba(56,189,248,0.16)', bg: '#070B11', glow: '#11243B', cc: 'rgba(13,19,28,0.95)', amb: '#0D1C2E' },
+    amber:   { name: 'Amber',   hex: '#F59E0B', soft: 'rgba(245,158,11,0.16)', bg: '#0D0A07', glow: '#2B1D0D', cc: 'rgba(22,18,14,0.95)', amb: '#21160A' },
+    mono:    { name: 'Mono',    hex: '#F1F5F9', soft: 'rgba(241,245,249,0.14)', bg: '#08090C', glow: '#1B1F28', cc: 'rgba(18,20,25,0.95)', amb: '#14171E' }
+  };
+
+  let mediaReactiveGlow = null;
+
+  function applyAccent(key) {
+    const k = PALETTES[key] ? key : 'emerald';
+    currentAccent = k;
+    const p = PALETTES[k];
+    const r = document.documentElement.style;
+    r.setProperty('--accent', p.hex);
+    r.setProperty('--accent-soft', p.soft);
+    r.setProperty('--bg', p.bg);
+    r.setProperty('--bg-glow', mediaReactiveGlow || p.glow);
+    r.setProperty('--cc-bg', p.cc);
+    r.setProperty('--amb-tint', mediaReactiveGlow || p.amb);
+    const tl = document.getElementById('themeLabel');
+    if (tl) tl.textContent = p.name;
+    const ct = document.getElementById('ccThemeVal');
+    if (ct) ct.textContent = p.name;
+  }
+
+  function sampleAlbumGlow(dataUrl) {
+    if (!dataUrl) {
+      mediaReactiveGlow = null;
+      applyAccent(currentAccent);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 12; c.height = 12;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, 12, 12);
+        const px = ctx.getImageData(0, 0, 12, 12).data;
+        let rSum = 0, gSum = 0, bSum = 0, n = 0;
+        for (let i = 0; i < px.length; i += 4) {
+          rSum += px[i]; gSum += px[i + 1]; bSum += px[i + 2]; n++;
+        }
+        if (n > 0) {
+          // Muted cinema tint (28% luminance) so text contrast stays razor-sharp
+          const rr = Math.round((rSum / n) * 0.28);
+          const gg = Math.round((gSum / n) * 0.28);
+          const bb = Math.round((bSum / n) * 0.28);
+          mediaReactiveGlow = 'rgb(' + rr + ',' + gg + ',' + bb + ')';
+          document.documentElement.style.setProperty('--bg-glow', mediaReactiveGlow);
+          document.documentElement.style.setProperty('--amb-tint', mediaReactiveGlow);
+        }
+      } catch (e) {}
+    };
+    img.src = dataUrl;
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const hr = now.getHours();
+    const greet = hr < 12 ? 'Good morning' : (hr < 18 ? 'Good afternoon' : 'Good evening');
+    const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    const tStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const gt = document.getElementById('greetText');
+    if (gt) gt.textContent = greet;
+    document.getElementById('clockText').textContent = tStr;
+    const ambClk = document.getElementById('ambClock');
+    if (ambClk) ambClk.textContent = tStr.replace(/\s?(AM|PM)$/i, '');
+    const ambMeta = document.getElementById('ambMetaLine');
+    if (ambMeta) ambMeta.textContent = dateStr + '  ·  ' + document.getElementById('weatherText').textContent;
+    const ccClk = document.getElementById('ccClock');
+    if (ccClk) ccClk.textContent = tStr;
+    const hc = document.getElementById('heroClock');
+    const hg = document.getElementById('heroGreet');
+    const hd = document.getElementById('heroDate');
+    if (hc) hc.textContent = tStr;
+    if (hg) hg.textContent = greet;
+    if (hd) hd.textContent = dateStr + ' · Davao City';
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  function playAlertChime(sender) {
+    try {
+      const ctx = ensureUiAudio();
+      const s = (sender || '').toLowerCase();
+      let notes = [587.33, 880.0]; // Crisp D5-A5 doorbell for Family Alerts
+      let step = 0.14;
+      if (s.startsWith('note')) {
+        notes = [523.25, 659.25, 783.99]; // Warm C5-E5-G5 marimba chord for Living Room Notes
+        step = 0.11;
+      } else if (s.startsWith('list') || s.startsWith('board')) {
+        notes = [698.46, 880.0]; // Soft F5-A5 pluck for Grocery / Countdown
+        step = 0.12;
+      }
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const t0 = ctx.currentTime + i * step;
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.15, t0 + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.34);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.36);
+      });
+    } catch (e) {}
+  }
+
+  let alertTimeout = null;
+  window.showFamilyAlert = function (msg, from) {
+    if (ambientOpen) closeAmbient();
+    const el = document.getElementById('alertBanner');
+    const prog = document.getElementById('alertProgress');
+    const sender = (from || 'Family').trim();
+    const isQuick = sender.toLowerCase() === 'alexa' || sender.toLowerCase() === 'routine';
+    const durationMs = isQuick ? 4200 : 7500;
+
+    document.getElementById('alertMsg').textContent = msg;
+    document.getElementById('alertFrom').textContent = sender;
+
+    el.classList.remove('show');
+    if (prog) {
+      prog.style.transition = 'none';
+      prog.style.transform = 'scaleX(1)';
+    }
+    void el.offsetWidth;
+    el.classList.add('show');
+    if (prog) {
+      prog.style.transition = 'transform ' + durationMs + 'ms linear';
+      prog.style.transform = 'scaleX(0)';
+    }
+    // Audio chime is played natively via HomeOSDaemonService (STREAM_MUSIC) so it works everywhere without WebView gesture lock
+    clearTimeout(alertTimeout);
+    alertTimeout = setTimeout(() => el.classList.remove('show'), durationMs);
+  };
+
+  let manualOpen = false;
+  function openAlexaManual() {
+    manualOpen = true;
+    const body = document.getElementById('manualBody');
+    if (body) body.scrollTop = 0;
+    const axVal = document.getElementById('alexaVal');
+    const badge = document.getElementById('manualStatusBadge');
+    if (badge && axVal) badge.textContent = 'Alexa: ' + axVal.textContent;
+    document.getElementById('manualOverlay').classList.add('open');
+  }
+  function closeAlexaManual() {
+    manualOpen = false;
+    document.getElementById('manualOverlay').classList.remove('open');
+    renderFocus();
+  }
+
+  // Procedural Tactile UI Sound Engine (inspired by rexa-developer/tiks & PS5/tvOS acoustic ticks)
+  let uiSoundsOn = localStorage.getItem('homeos_ui_sounds') !== 'off';
+  let uiAudioCtx = null;
+  let noiseBuf = null;
+
+  function ensureUiAudio() {
+    if (!uiAudioCtx) {
+      uiAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const len = Math.floor(uiAudioCtx.sampleRate * 0.03);
+      noiseBuf = uiAudioCtx.createBuffer(1, len, uiAudioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+    }
+    if (uiAudioCtx.state === 'suspended') {
+      uiAudioCtx.resume().catch(() => {});
+    }
+    return uiAudioCtx;
+  }
+
+  function playUiTick(kind) {
+    if (!uiSoundsOn) return;
+    try {
+      const ctx = ensureUiAudio();
+      const now = ctx.currentTime;
+
+      if (kind === 'move') {
+        // Crisp 12ms tactile mechanical "tik" (bandpass impulse + micro body pop)
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(2600, now);
+        bp.Q.setValueAtTime(3.8, now);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.16, now);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.016);
+        src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+        src.start(now); src.stop(now + 0.02);
+
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1050, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.014);
+        og.gain.setValueAtTime(0.075, now);
+        og.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+        osc.connect(og); og.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.02);
+      } else if (kind === 'select') {
+        // Sleek tactile "tock-chime" on OK / Launch
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1900, now);
+        bp.Q.setValueAtTime(2.5, now);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.18, now);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+        src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+        src.start(now); src.stop(now + 0.025);
+
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(1140, now + 0.042);
+        og.gain.setValueAtTime(0.095, now);
+        og.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+        osc.connect(og); og.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.06);
+      } else if (kind === 'back') {
+        // Soft descending "thock" on Back / Close
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.038);
+        og.gain.setValueAtTime(0.085, now);
+        og.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        osc.connect(og); og.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.05);
+      } else {
+        // Smooth airy rise on Control Center / Drawer open
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.065);
+        og.gain.setValueAtTime(0.08, now);
+        og.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+        osc.connect(og); og.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.08);
+      }
+    } catch (e) {}
+  }
+
+  let ccOpen = false;
+  let ccRow = 0;
+  let ccCol = 0;
+  let ccSleepStep = 0;
+  const ccSleepSteps = [0, 15, 30, 60];
+  const ccRows = [
+    Array.from(document.querySelectorAll('#ccRow0 .cc-tile')),
+    Array.from(document.querySelectorAll('#ccRow1 .cc-tile')),
+    Array.from(document.querySelectorAll('#ccRow2 .cc-tile')),
+    Array.from(document.querySelectorAll('#ccRow3 .cc-tile')),
+    Array.from(document.querySelectorAll('#ccRow4 .cc-tile'))
+  ];
+  // Sync mouse/air-mouse hover with Control Center focus & allow backdrop click to close
+  ccRows.forEach((row, rIdx) => row.forEach((tile, cIdx) => {
+    tile.addEventListener('mouseenter', () => { ccRow = rIdx; ccCol = cIdx; renderFocus(); });
+  }));
+  document.getElementById('ccOverlay').addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'ccOverlay') closeControlCenter();
+  });
+
+  function refreshControlCenterState() {
+    const sndBtn = document.getElementById('ccSoundBtn');
+    if (sndBtn) sndBtn.textContent = 'Clicks: ' + (uiSoundsOn ? 'On' : 'Off');
+    const thVal = document.getElementById('ccThemeVal');
+    if (thVal) thVal.textContent = currentAccent.charAt(0).toUpperCase() + currentAccent.slice(1);
+    const wxEl = document.getElementById('ccWx');
+    if (wxEl) wxEl.textContent = document.getElementById('weatherText').textContent;
+    const clkEl = document.getElementById('ccClock');
+    if (clkEl) clkEl.textContent = document.getElementById('clockText').textContent;
+    if (window.HomeOSBridge && HomeOSBridge.controlVolume) {
+      try {
+        const v = JSON.parse(HomeOSBridge.controlVolume('get'));
+        document.getElementById('ccVolVal').textContent = v.muted ? 'Muted' : (v.percent + '%');
+      } catch (e) {}
+    }
+  }
+
+  function openControlCenter() {
+    ccOpen = true;
+    ccRow = 0;
+    ccCol = 0;
+    refreshControlCenterState();
+    document.getElementById('ccOverlay').classList.add('open');
+    playUiTick('open');
+    renderFocus();
+  }
+
+  function closeControlCenter() {
+    ccOpen = false;
+    document.getElementById('ccOverlay').classList.remove('open');
+    renderFocus();
+  }
+
+  function runControlAction(act) {
+    playUiTick('select');
+    if (act === 'sound') {
+      uiSoundsOn = !uiSoundsOn;
+      localStorage.setItem('homeos_ui_sounds', uiSoundsOn ? 'on' : 'off');
+      refreshControlCenterState();
+      return;
+    }
+    if (act === 'ambient') { closeControlCenter(); openAmbient(); return; }
+    if (act === 'blackout') { closeControlCenter(); window.setBlackoutSleep(true); return; }
+    if (act === 'sources') { closeControlCenter(); openSourceOverlay(); return; }
+    if (act === 'tv-settings') { closeControlCenter(); if (window.HomeOSBridge) HomeOSBridge.openSettings(); return; }
+    if (!window.HomeOSBridge) return;
+    if (act === 'vol-down') window.showVolumeHud(JSON.parse(HomeOSBridge.controlVolume('down')));
+    else if (act === 'vol-up') window.showVolumeHud(JSON.parse(HomeOSBridge.controlVolume('up')));
+    else if (act === 'vol-mute') window.showVolumeHud(JSON.parse(HomeOSBridge.controlVolume('mute')));
+    else if (act === 'sleep-cycle') {
+      ccSleepStep = (ccSleepStep + 1) % ccSleepSteps.length;
+      const mins = ccSleepSteps[ccSleepStep];
+      HomeOSBridge.setSleepTimer(mins);
+      const tv = document.getElementById('ccTimerVal');
+      if (tv) tv.textContent = mins > 0 ? (mins + ' min') : 'Off';
+    }
+    else if (act.startsWith('routine-')) { HomeOSBridge.runRoutine(act.substring(8)); closeControlCenter(); return; }
+    else if (act === 'theme') {
+      const next = ACCENT_ORDER[(ACCENT_ORDER.indexOf(currentAccent) + 1) % ACCENT_ORDER.length];
+      applyAccent(HomeOSBridge.setAccent(next));
+    }
+    refreshControlCenterState();
+  }
+  document.querySelectorAll('#ccOverlay .cc-tile').forEach(b => b.addEventListener('click', () => runControlAction(b.dataset.cc)));
+
+  // HomeOS Branded Volume & Mute HUD
+  let volHudTimer = null;
+  window.showVolumeHud = function (v) {
+    if (!v) return;
+    const hud = document.getElementById('volHud');
+    const fill = document.getElementById('volHudFill');
+    const val = document.getElementById('volHudVal');
+    const ico = document.getElementById('volHudIco');
+    if (!hud) return;
+    const pct = Math.max(0, Math.min(100, Number(v.percent) || 0));
+    const muted = !!v.muted || pct === 0;
+    hud.classList.toggle('muted', muted);
+    if (fill) fill.style.height = (muted ? 0 : pct) + '%';
+    if (val) val.textContent = muted ? 'MUTE' : (pct + '%');
+    if (ico) {
+      ico.innerHTML = muted
+        ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
+        : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+    }
+    hud.classList.add('show');
+    clearTimeout(volHudTimer);
+    volHudTimer = setTimeout(() => hud.classList.remove('show'), 2200);
+    if (ccOpen) refreshControlCenterState();
+  };
+
+  window.toggleControlCenterFromRemote = function () {
+    if (sourceOpen) closeSourceOverlay();
+    if (ccOpen) closeControlCenter();
+    else openControlCenter();
+  };
+
+  // HomeOS Branded Source / HDMI Input Switcher
+  let sourceOpen = false;
+  let sourceItems = [];
+  let sourceFocusIdx = 0;
+
+  function renderSourceList() {
+    const list = document.getElementById('sourceList');
+    if (!list) return;
+    let inputs = [];
+    if (window.HomeOSBridge && HomeOSBridge.getTvInputsJson) {
+      try { inputs = JSON.parse(HomeOSBridge.getTvInputsJson()); } catch (e) {}
+    }
+    if (!Array.isArray(inputs) || inputs.length === 0) {
+      inputs = [
+        { id: '', label: 'Live TV', kind: 'tv', passthrough: false, connected: true, state: 'Tuner' }
+      ];
+    }
+    inputs.push({ id: '__settings__', label: 'Android TV Settings', kind: 'settings', passthrough: false, connected: false, state: 'System' });
+    list.innerHTML = '';
+    sourceItems = [];
+    inputs.forEach((inp, idx) => {
+      const row = document.createElement('div');
+      row.className = 'src-item';
+      const icoSvg = inp.kind === 'hdmi'
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h10"/></svg>'
+        : (inp.kind === 'tv'
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>'
+          : (inp.kind === 'settings'
+            ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+            : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/></svg>'));
+      row.innerHTML =
+        '<div class="src-ico-box">' + icoSvg + '</div>'
+        + '<div class="src-meta"><div class="src-name"></div><div class="src-sub"></div></div>'
+        + '<span class="src-pill' + (inp.connected ? ' on' : '') + '"></span>';
+      row.querySelector('.src-name').textContent = inp.label;
+      row.querySelector('.src-sub').textContent = inp.kind === 'hdmi' ? 'HDMI Hardware Port' : (inp.kind === 'tv' ? 'Broadcast / Cable Tuner' : (inp.kind === 'settings' ? 'Device & Display Settings' : 'Analog / AV Input'));
+      row.querySelector('.src-pill').textContent = inp.state || 'Ready';
+      row.addEventListener('mouseenter', () => { sourceFocusIdx = idx; renderFocus(); });
+      row.addEventListener('click', () => {
+        playUiTick('select');
+        closeSourceOverlay();
+        if (!window.HomeOSBridge) return;
+        if (inp.id === '__settings__') HomeOSBridge.openSettings();
+        else HomeOSBridge.switchTvInput(inp.id || '', !!inp.passthrough);
+      });
+      list.appendChild(row);
+      sourceItems.push(row);
+    });
+  }
+
+  function openSourceOverlay() {
+    if (ccOpen) closeControlCenter();
+    sourceOpen = true;
+    sourceFocusIdx = 0;
+    renderSourceList();
+    document.getElementById('sourceOverlay').classList.add('open');
+    playUiTick('open');
+    renderFocus();
+  }
+
+  function closeSourceOverlay() {
+    sourceOpen = false;
+    document.getElementById('sourceOverlay').classList.remove('open');
+    renderFocus();
+  }
+
+  window.toggleSourceOverlay = function () {
+    if (sourceOpen) closeSourceOverlay();
+    else openSourceOverlay();
+  };
+  document.getElementById('sourceOverlay').addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'sourceOverlay') closeSourceOverlay();
+  });
+
+  // v6.1 Curated 4K/HD Aerial Scenic Gallery (Ken Burns animated on BOTH HomeOS & Ambient Wall)
+  const AERIAL_SCENES = [
+    { url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=85', label: 'Swiss Alps · Starlight Ridge' },
+    { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85', label: 'Yosemite · Alpine Valley' },
+    { url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=85', label: 'Misty Highlands · Dawn' },
+    { url: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1920&q=85', label: 'Deep Ocean · Dusk Swell' },
+    { url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=85', label: 'Dolomites · Cloud Peak' },
+    { url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1920&q=85', label: 'Metropolitan · Twilight Skyline' },
+    { url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1920&q=85', label: 'Nordic Sky · Aurora' },
+    { url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=85', label: 'Pacific Coast · Golden Tide' }
+  ];
+
+  let homeBgIdx = Math.floor(Math.random() * AERIAL_SCENES.length);
+  let homeBgUseA = true;
+  let ambBgUseA = true;
+
+  function getActivePhotoPool() {
+    const custom = (ambientPhotos || []).map(p => ({ url: 'http://127.0.0.1:3850' + p.url, label: 'Living Room Gallery' }));
+    return custom.length > 0 ? custom.concat(AERIAL_SCENES) : AERIAL_SCENES;
+  }
+
+  function crossfadeLayer(elA, elB, useA, url, onReady) {
+    const loader = new Image();
+    loader.onload = () => {
+      const nextEl = useA ? elA : elB;
+      const prevEl = useA ? elB : elA;
+      if (nextEl) {
+        nextEl.style.backgroundImage = 'url("' + url + '")';
+        nextEl.classList.add('show');
+      }
+      if (prevEl) prevEl.classList.remove('show');
+      if (onReady) onReady();
+    };
+    loader.src = url;
+  }
+
+  function advanceHomeBackdrop() {
+    const pool = getActivePhotoPool();
+    const item = pool[homeBgIdx % pool.length];
+    homeBgIdx = (homeBgIdx + 1) % pool.length;
+    crossfadeLayer(document.getElementById('bgPhotoA'), document.getElementById('bgPhotoB'), homeBgUseA, item.url);
+    homeBgUseA = !homeBgUseA;
+  }
+  advanceHomeBackdrop();
+  setInterval(advanceHomeBackdrop, 35000);
+
+  function updateAmbientMusicStage() {
+    const ov = document.getElementById('ambientOverlay');
+    if (!ov) return;
+    const mc = document.getElementById('ambMClock');
+    if (mc) mc.textContent = document.getElementById('clockText').textContent;
+
+    if (npState && npState.active) {
+      ov.classList.add('music-stage');
+      document.getElementById('ambMTitle').textContent = npState.title || 'Active Media';
+      document.getElementById('ambMArtist').textContent = npState.artist || npState.appName || '';
+      const art = document.getElementById('ambMArt');
+      if (npState.art) {
+        art.src = npState.art;
+        art.style.display = 'block';
+        const bgA = document.getElementById('ambBg');
+        const bgB = document.getElementById('ambBgB');
+        bgA.style.backgroundImage = 'url("' + npState.art + '")';
+        bgA.classList.add('show');
+        if (bgB) bgB.classList.remove('show');
+      } else {
+        art.style.display = 'none';
+      }
+    } else {
+      ov.classList.remove('music-stage');
+    }
+  }
+
+  function updateAmbientSlide() {
+    updateAmbientMusicStage();
+    if (npState && npState.active && npState.art) return;
+    const pool = getActivePhotoPool();
+    const item = pool[ambientPhotoIdx % pool.length];
+    ambientPhotoIdx = (ambientPhotoIdx + 1) % pool.length;
+    crossfadeLayer(document.getElementById('ambBg'), document.getElementById('ambBgB'), ambBgUseA, item.url, () => {
+      const cap = document.getElementById('ambCaption');
+      if (cap) cap.textContent = item.label || '';
+    });
+    ambBgUseA = !ambBgUseA;
+    const sx = Math.round((Math.random() - 0.5) * 14);
+    const sy = Math.round((Math.random() - 0.5) * 10);
+    document.getElementById('ambInner').style.transform = 'translate(' + sx + 'px,' + sy + 'px)';
+  }
+
+  function openAmbient() {
+    ambientOpen = true;
+    updateClock();
+    const ambCdEl = document.getElementById('ambCd');
+    if (ambCdEl) ambCdEl.textContent = nextCountdownText || '';
+    document.body.classList.add('ambient-active');
+    document.getElementById('ambientOverlay').classList.add('open');
+    playUiTick('open');
+    updateAmbientSlide();
+    clearInterval(ambientTimer);
+    ambientTimer = setInterval(updateAmbientSlide, 18000);
+  }
+  window.openAmbientWall = openAmbient;
+
+  let blackoutOpen = false;
+  window.setBlackoutSleep = function (active) {
+    blackoutOpen = !!active;
+    if (blackoutOpen && ambientOpen) closeAmbient();
+    document.getElementById('blackoutOverlay').classList.toggle('open', blackoutOpen);
+  };
+
+  window.onSleepTimerUpdate = function (mins) {
+    const el = document.getElementById('sleepBadge');
+    if (mins > 0) {
+      el.style.display = 'inline';
+      el.textContent = 'Sleep ' + mins + 'm';
+    } else {
+      el.style.display = 'none';
+    }
+  };
+
+  function closeAmbient() {
+    ambientOpen = false;
+    document.body.classList.remove('ambient-active');
+    document.getElementById('ambientOverlay').classList.remove('open');
+    playUiTick('back');
+    clearInterval(ambientTimer);
+    resetIdleTimer();
+  }
+
+  function resetIdleTimer() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      if (!ambientOpen && !modalOpen && tabBtns[activeTabIdx].dataset.tab !== 'radar') {
+        openAmbient();
+      }
+    }, 180000); // 3 minutes idle -> Ambient Wall
+  }
+  resetIdleTimer();
+
+  function decodeWmoWeather(code) {
+    if (code === 0) return { label: 'Clear Sky', icon: 'sun' };
+    if (code <= 3) return { label: 'Partly Cloudy', icon: 'cloud' };
+    if (code <= 48) return { label: 'Misty', icon: 'cloud' };
+    if (code <= 67 || (code >= 80 && code <= 82)) return { label: 'Showers', icon: 'rain' };
+    if (code >= 95) return { label: 'Thunderstorm', icon: 'storm' };
+    return { label: 'Cloudy', icon: 'cloud' };
+  }
+
+  function wxIconSvg(kind) {
+    if (kind === 'sun') return '<svg class="wx-d-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    if (kind === 'rain') return '<svg class="wx-d-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25" fill="currentColor" fill-opacity="0.14"/><path d="M8 15v5M12 17v5M16 15v5"/></svg>';
+    if (kind === 'storm') return '<svg class="wx-d-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9" fill="currentColor" fill-opacity="0.14"/><polyline points="13 11 9 17 15 17 11 23"/></svg>';
+    return '<svg class="wx-d-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" fill="currentColor" fill-opacity="0.14"/></svg>';
+  }
+
+  function fetchDavaoWeather() {
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=7.1907&longitude=125.4553&timezone=Asia%2FManila&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,surface_pressure&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&forecast_days=5')
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.current) {
+          if (typeof d.current.temperature_2m === 'number') {
+            const t = Math.round(d.current.temperature_2m) + '°C';
+            document.getElementById('weatherText').textContent = 'Davao · ' + t;
+            document.getElementById('wxTemp').textContent = t;
+          }
+          if (typeof d.current.apparent_temperature === 'number') {
+            const fl = document.getElementById('wxFeels');
+            if (fl) fl.textContent = 'Feels ' + Math.round(d.current.apparent_temperature) + '°C';
+          }
+          if (typeof d.current.weather_code === 'number') {
+            const w = decodeWmoWeather(d.current.weather_code);
+            const ce = document.getElementById('wxCond');
+            if (ce) ce.textContent = w.label;
+          }
+          if (typeof d.current.wind_speed_10m === 'number') {
+            document.getElementById('wxWind').textContent = Math.round(d.current.wind_speed_10m) + ' km/h';
+          }
+          if (typeof d.current.relative_humidity_2m === 'number') {
+            document.getElementById('wxHum').textContent = Math.round(d.current.relative_humidity_2m) + '%';
+          }
+          if (typeof d.current.surface_pressure === 'number') {
+            const pr = document.getElementById('wxPress');
+            if (pr) pr.textContent = Math.round(d.current.surface_pressure) + ' hPa';
+          }
+        }
+        if (d && d.hourly && Array.isArray(d.hourly.precipitation_probability)) {
+          const probs = d.hourly.precipitation_probability.slice(0, 6).filter(v => typeof v === 'number');
+          if (probs.length > 0) {
+            const maxP = Math.max.apply(null, probs);
+            document.getElementById('rain6hVal').textContent = maxP + '%';
+            const rn = document.getElementById('wxRainNow');
+            if (rn) rn.textContent = '6h Rain ' + maxP + '%';
+          }
+        }
+        if (d && d.daily && Array.isArray(d.daily.time)) {
+          if (Array.isArray(d.daily.uv_index_max) && typeof d.daily.uv_index_max[0] === 'number') {
+            const uv = Math.round(d.daily.uv_index_max[0]);
+            const uvEl = document.getElementById('wxUv');
+            if (uvEl) uvEl.textContent = 'UV ' + uv + (uv >= 8 ? ' High' : (uv >= 5 ? ' Mod' : ' Low'));
+          }
+          const row = document.getElementById('wxForecastRow');
+          if (row) {
+            row.innerHTML = '';
+            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const monNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            forecastDaysCache = [];
+            for (let i = 0; i < Math.min(5, d.daily.time.length); i++) {
+              const dt = new Date(d.daily.time[i] + 'T12:00:00');
+              const label = i === 0 ? 'Today' : dayNames[dt.getDay()];
+              const dateTag = monNames[dt.getMonth()] + ' ' + dt.getDate();
+              const hi = Math.round(d.daily.temperature_2m_max[i] || 0);
+              const lo = Math.round(d.daily.temperature_2m_min[i] || 0);
+              const rp = Math.round(d.daily.precipitation_probability_max[i] || 0);
+              const w = decodeWmoWeather(d.daily.weather_code[i] || 0);
+              forecastDaysCache.push({ idx: i, label, dateTag, hi, lo, rp, cond: w.label });
+              const card = document.createElement('div');
+              card.className = 'wx-day' + (i === radarDayIdx ? ' active-day' : '');
+              card.dataset.dayIdx = String(i);
+              card.innerHTML = '<div class="wx-d-name">' + label + '</div>'
+                + '<div class="wx-d-date">' + dateTag + '</div>'
+                + wxIconSvg(w.icon)
+                + '<div class="wx-d-temp">' + hi + '° <span>' + lo + '°</span></div>'
+                + '<div class="wx-d-rain">' + rp + '%</div>';
+              card.addEventListener('click', () => {
+                stopRadarPlayback();
+                selectRadarForecastDay(i);
+              });
+              row.appendChild(card);
+            }
+            if (tabBtns[activeTabIdx] && tabBtns[activeTabIdx].dataset.tab === 'radar') {
+              buildNavRowsForActiveTab();
+              renderFocus();
+            }
+          }
+        }
+      })
+      .catch(() => {});
+  }
+  fetchDavaoWeather();
+  setInterval(fetchDavaoWeather, 900000);
+
+  function fetchUsdPhp() {
+    fetch('https://open.er-api.com/v6/latest/USD')
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.rates && typeof d.rates.PHP === 'number') {
+          document.getElementById('fxVal').textContent = '₱' + d.rates.PHP.toFixed(2);
+        }
+      })
+      .catch(() => {});
+  }
+  fetchUsdPhp();
+  setInterval(fetchUsdPhp, 3600000);
+
+  let currentRadarLayer = 'rain';
+  let radarLoaded = false;
+  let radarDayIdx = 0;
+  let radarPlaying = false;
+  let radarPlayTimer = null;
+  let forecastDaysCache = [];
+
+  function updateRadarHud() {
+    const hud = document.getElementById('radarHudText');
+    if (!hud) return;
+    const layerLabel = currentRadarLayer === 'wind' ? 'Wind' : (currentRadarLayer === 'satellite' ? 'Satellite' : 'Rain');
+    const day = forecastDaysCache[radarDayIdx];
+    const prefix = radarPlaying ? 'Playing 5d · ' : '';
+    if (day) {
+      hud.textContent = prefix + day.label + ' (' + day.dateTag + ') · ' + layerLabel + ' · ' + day.hi + '°/' + day.lo + '° · ' + day.rp + '%';
+    } else {
+      hud.textContent = prefix + (radarDayIdx === 0 ? 'Live Today' : ('Day +' + radarDayIdx)) + ' · ' + layerLabel;
+    }
+    document.querySelectorAll('#wxForecastRow .wx-day').forEach((el, idx) => {
+      el.classList.toggle('active-day', idx === radarDayIdx);
+    });
+    const tl = document.getElementById('radarTimeline');
+    if (tl) {
+      let html = '';
+      for (let i = 0; i < 5; i++) {
+        const d = forecastDaysCache[i];
+        const lbl = d ? (i === 0 ? 'Today' : (d.label + ' ' + d.dateTag.split(' ')[1])) : (i === 0 ? 'Today' : ('+' + i + 'd'));
+        html += '<div class="rt-pill' + (i === radarDayIdx ? ' active' : '') + '">' + lbl + '</div>';
+      }
+      tl.innerHTML = html;
+    }
+  }
+
+  function loadWindyLayer(layer, dayOffset) {
+    currentRadarLayer = layer;
+    if (typeof dayOffset === 'number') radarDayIdx = dayOffset;
+    document.querySelectorAll('#radarControls .layer-btn').forEach(b => {
+      if (b.dataset.layer !== 'play5d' && b.dataset.layer !== 'refresh') {
+        b.classList.toggle('active', b.dataset.layer === layer);
+      }
+    });
+    const frame = document.getElementById('windyFrame');
+    const calParam = radarDayIdx <= 0 ? 'now' : String(radarDayIdx * 24);
+    // Clean full-bleed radar map (detail=false hides Windy's bulky white forecast table)
+    const url = 'https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km/h&zoom=6&overlay='
+      + encodeURIComponent(layer)
+      + '&product=ecmwf&level=surface&lat=7.191&lon=125.455&detail=false&marker=true&message=false&calendar='
+      + calParam;
+    frame.src = url;
+    radarLoaded = true;
+    updateRadarHud();
+  }
+
+  function selectRadarForecastDay(idx) {
+    radarDayIdx = Math.max(0, Math.min(4, idx));
+    loadWindyLayer(currentRadarLayer, radarDayIdx);
+  }
+
+  function stopRadarPlayback() {
+    radarPlaying = false;
+    clearInterval(radarPlayTimer);
+    radarPlayTimer = null;
+    const btn = document.getElementById('btnPlayRadar');
+    if (btn) {
+      btn.classList.remove('active');
+      btn.innerHTML = '<svg class="j-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Play 5d';
+    }
+    updateRadarHud();
+  }
+
+  function toggleRadarPlayback() {
+    if (radarPlaying) {
+      stopRadarPlayback();
+      return;
+    }
+    radarPlaying = true;
+    const btn = document.getElementById('btnPlayRadar');
+    if (btn) {
+      btn.classList.add('active');
+      btn.innerHTML = '<svg class="j-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6zm8-14v14h4V5z"/></svg> Pause';
+    }
+    selectRadarForecastDay((radarDayIdx + 1) % 5);
+    clearInterval(radarPlayTimer);
+    radarPlayTimer = setInterval(() => {
+      if (!radarPlaying || tabBtns[activeTabIdx].dataset.tab !== 'radar') {
+        stopRadarPlayback();
+        return;
+      }
+      selectRadarForecastDay((radarDayIdx + 1) % 5);
+    }, 4200);
+  }
+
+  function fetchPhEarthquakes() {
+    const qList = document.getElementById('quakeList');
+    const qUpd = document.getElementById('quakeUpdated');
+    qUpd.textContent = 'Updating...';
+    const url = 'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=4.5&maxlatitude=21.5&minlongitude=116.0&maxlongitude=127.5&minmagnitude=3.5&limit=12&orderby=time';
+    fetch(url)
+      .then(r => r.json())
+      .then(data => {
+        const feats = (data && Array.isArray(data.features)) ? data.features : [];
+        qList.innerHTML = '';
+        if (feats.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'No M3.5+ earthquakes recorded in the Philippines recently.';
+          qList.appendChild(empty);
+        } else {
+          feats.forEach(f => {
+            const p = f.properties || {};
+            const coords = (f.geometry && Array.isArray(f.geometry.coordinates)) ? f.geometry.coordinates : [0, 0, 0];
+            const mag = typeof p.mag === 'number' ? p.mag : 0;
+            const depth = typeof coords[2] === 'number' ? Math.round(coords[2]) : 0;
+
+            const row = document.createElement('div');
+            row.className = 'quake-row';
+
+            const badge = document.createElement('div');
+            badge.className = 'q-mag' + (mag >= 5.5 ? ' high' : (mag >= 4.5 ? ' mod' : ''));
+            badge.textContent = 'M ' + mag.toFixed(1);
+
+            const info = document.createElement('div');
+            info.className = 'q-info';
+            const place = document.createElement('div');
+            place.className = 'q-place';
+            place.textContent = p.place || 'Philippines Region';
+            const meta = document.createElement('div');
+            meta.className = 'q-meta';
+            meta.textContent = 'Depth ' + depth + ' km · ' + timeAgo(p.time);
+
+            info.appendChild(place);
+            info.appendChild(meta);
+            row.appendChild(badge);
+            row.appendChild(info);
+            qList.appendChild(row);
+          });
+        }
+        qUpd.textContent = 'USGS · ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        if (tabBtns[activeTabIdx] && tabBtns[activeTabIdx].dataset.tab === 'radar') {
+          buildNavRowsForActiveTab();
+          renderFocus();
+        }
+      })
+      .catch(() => {
+        qList.innerHTML = '<div class="empty-state">Unable to reach USGS seismic feed. Press Refresh Feed to retry.</div>';
+        qUpd.textContent = 'Offline';
+      });
+  }
+
+  document.querySelectorAll('#radarControls .layer-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const layer = btn.dataset.layer;
+      if (layer === 'play5d') {
+        toggleRadarPlayback();
+      } else if (layer === 'refresh') {
+        loadWindyLayer(currentRadarLayer, radarDayIdx);
+        if (typeof fetchDavaoWeather === 'function') fetchDavaoWeather();
+        fetchPhEarthquakes();
+        if (typeof showToast === 'function') showToast('Radar, Davao forecast & earthquakes refreshed', 'Radar');
+      } else {
+        loadWindyLayer(layer, radarDayIdx);
+      }
+    });
+  });
+
+  function renderQr(url) {
+    const qrBox = document.getElementById('qrBox');
+    const qrUrl = document.getElementById('qrUrl');
+    if (!url) {
+      qrUrl.textContent = 'Connect TV to Wi-Fi';
+      qrBox.innerHTML = '';
+      return;
+    }
+    qrUrl.textContent = url;
+    if (url === lastQrUrl) return;
+    lastQrUrl = url;
+    try {
+      if (typeof qrcode === 'function') {
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        qrBox.innerHTML = qr.createSvgTag({ scalable: true, margin: 0 });
+      }
+    } catch (e) {}
+  }
+
+  function daysUntil(isoDate) {
+    const parts = (isoDate || '').split('-');
+    if (parts.length !== 3) return '';
+    const target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = Math.round((target - today) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Tomorrow';
+    if (diff > 1) return diff + 'd';
+    return Math.abs(diff) + 'd ago';
+  }
+
+  function timeAgo(ts) {
+    if (!ts) return '';
+    const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+    if (mins < 1) return 'just now';
+    if (mins < 60) return mins + 'm ago';
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + 'h ago';
+    return Math.floor(hrs / 24) + 'd ago';
+  }
+
+  // v6.0 Brand-Crafted Cinema Metadata & Reactive Backdrop Moods per App
+  function getAppBrandMeta(app) {
+    const k = ((app.pkg || '') + ' ' + (app.name || '')).toLowerCase();
+    if (k.includes('netflix'))     return { tag: '4K Cinema',   accent: '#EF4444', c1: 'rgba(229,9,20,0.34)',   c2: 'rgba(20,9,11,0.94)',   spotA: 'rgba(229,9,20,0.28)',   spotB: 'rgba(120,10,16,0.22)',  desc: '4K Cinema, Originals & Series · Instant Launch' };
+    if (k.includes('disney'))      return { tag: '4K Cinema',   accent: '#3B82F6', c1: 'rgba(29,107,255,0.34)', c2: 'rgba(9,16,32,0.94)',   spotA: 'rgba(29,107,255,0.28)', spotB: 'rgba(14,45,110,0.22)',  desc: 'Disney, Pixar, Marvel, Star Wars & National Geographic' };
+    if (k.includes('wbd.stream') || k.includes('hbo')) return { tag: '4K Cinema', accent: '#60A5FA', c1: 'rgba(59,102,255,0.34)', c2: 'rgba(11,14,32,0.94)', spotA: 'rgba(59,102,255,0.26)', spotB: 'rgba(22,30,90,0.22)', desc: 'HBO Originals, Blockbuster Movies & Series' };
+    if (k.includes('appletv'))     return { tag: '4K Cinema',   accent: '#E2E8F0', c1: 'rgba(226,232,240,0.20)',c2: 'rgba(14,16,21,0.95)',  spotA: 'rgba(226,232,240,0.16)',spotB: 'rgba(80,90,110,0.18)',  desc: 'Apple TV+ Originals & Studio Releases' };
+    if (k.includes('spotify'))     return { tag: 'Music',       accent: '#22C55E', c1: 'rgba(29,185,84,0.34)',  c2: 'rgba(9,22,14,0.94)',   spotA: 'rgba(29,185,84,0.28)',  spotB: 'rgba(12,72,36,0.22)',   desc: 'Playlists, Podcasts & Live Living-Room Play Card' };
+    if (k.includes('youtube'))     return { tag: 'Video',       accent: '#F87171', c1: 'rgba(255,30,30,0.30)',  c2: 'rgba(24,10,12,0.94)',  spotA: 'rgba(255,30,30,0.24)',  spotB: 'rgba(90,14,18,0.20)',   desc: '4K Video, Live Streams, Music & Subscriptions' };
+    if (k.includes('crunchyroll')) return { tag: 'Anime',       accent: '#FB923C', c1: 'rgba(244,117,33,0.34)', c2: 'rgba(26,15,9,0.94)',   spotA: 'rgba(244,117,33,0.28)', spotB: 'rgba(110,48,10,0.22)',  desc: 'Simulcast Anime & Classics in Full HD' };
+    if (k.includes('iqiyi'))       return { tag: 'Drama',       accent: '#34D399', c1: 'rgba(0,204,76,0.30)',   c2: 'rgba(9,22,15,0.94)',   spotA: 'rgba(0,204,76,0.24)',   spotB: 'rgba(10,70,38,0.20)',   desc: 'Asian Dramas, Variety Shows & Anime' };
+    if (k.includes('qqlive') || k.includes('wetv')) return { tag: 'Drama', accent: '#38BDF8', c1: 'rgba(0,168,255,0.30)', c2: 'rgba(9,19,28,0.94)', spotA: 'rgba(0,168,255,0.24)', spotB: 'rgba(12,62,98,0.20)', desc: 'Trending Asian Series & Cinema' };
+    if (k.includes('bravetv'))     return { tag: 'Ad-Free Web', accent: '#10B981', c1: 'rgba(16,185,129,0.30)', c2: 'rgba(9,20,17,0.94)',   spotA: 'rgba(16,185,129,0.26)', spotB: 'rgba(14,70,54,0.22)',   desc: 'Custom Ad-Blocking Android TV Browser + iPhone Remote' };
+    if (k.includes('vlc'))         return { tag: 'Local Media', accent: '#F59E0B', c1: 'rgba(245,158,11,0.30)', c2: 'rgba(24,17,9,0.94)',   spotA: 'rgba(245,158,11,0.24)', spotB: 'rgba(96,58,10,0.20)',   desc: 'Play MKV, MP4 & Local Network Media Streams' };
+    if (k.includes('tcl.tv'))      return { tag: 'Live TV',     accent: '#38BDF8', c1: 'rgba(56,189,248,0.28)', c2: 'rgba(10,18,26,0.94)',  spotA: 'rgba(56,189,248,0.24)', spotB: 'rgba(16,58,86,0.20)',   desc: 'TCL Digital Broadcast Tuner & Cable Channels' };
+    return { tag: 'TV App', accent: null, c1: 'rgba(255,255,255,0.065)', c2: 'rgba(14,17,24,0.94)', spotA: null, spotB: null, desc: app.pkg || 'Installed Android TV App' };
+  }
+
+  function updateSpotlightForElement(el) {
+    const r = document.documentElement.style;
+    if (!el || !el.classList.contains('app-tile')) {
+      r.removeProperty('--spot-a');
+      r.removeProperty('--spot-b');
+      r.removeProperty('--spot-accent');
+      const k = document.getElementById('spotKicker');
+      const t = document.getElementById('spotTitle');
+      const d = document.getElementById('spotDesc');
+      if (k) k.textContent = 'HOMEOS CINEMA';
+      if (t) t.textContent = document.getElementById('heroGreet') ? document.getElementById('heroGreet').textContent : 'Welcome Home';
+      if (d) d.textContent = 'Browse your 16:9 TV shelves below · Press OK to launch';
+      return;
+    }
+    const meta = getAppBrandMeta({ pkg: el.dataset.pkg, name: el.dataset.name });
+    if (meta.spotA) r.setProperty('--spot-a', meta.spotA); else r.removeProperty('--spot-a');
+    if (meta.spotB) r.setProperty('--spot-b', meta.spotB); else r.removeProperty('--spot-b');
+    if (meta.accent) r.setProperty('--spot-accent', meta.accent); else r.removeProperty('--spot-accent');
+    const k = document.getElementById('spotKicker');
+    const t = document.getElementById('spotTitle');
+    const d = document.getElementById('spotDesc');
+    if (k) k.textContent = meta.tag;
+    if (t) t.textContent = el.dataset.name || 'TV App';
+    if (d) d.textContent = meta.desc;
+  }
+
+  function makeAppTile(app) {
+    const meta = getAppBrandMeta(app);
+    const el = document.createElement('div');
+    el.className = 'app-tile';
+    el.dataset.pkg = app.pkg;
+    el.dataset.name = app.name;
+    el.style.setProperty('--card-c1', meta.c1);
+    el.style.setProperty('--card-c2', meta.c2);
+
+    const img = document.createElement('img');
+    img.src = app.icon || '';
+    const metaWrap = document.createElement('div');
+    metaWrap.className = 'app-tile-meta';
+    const name = document.createElement('div');
+    name.className = 'app-name';
+    name.textContent = app.name;
+    const tag = document.createElement('div');
+    tag.className = 'app-tag';
+    tag.textContent = meta.tag;
+    metaWrap.appendChild(name);
+    metaWrap.appendChild(tag);
+
+    el.appendChild(img);
+    el.appendChild(metaWrap);
+    el.addEventListener('click', () => { if (window.HomeOSBridge) HomeOSBridge.launchApp(app.pkg); });
+    return el;
+  }
+
+  function renderBoard(board) {
+    if (!board) return;
+    renderQr(board.url || '');
+    if (board.accent) applyAccent(board.accent);
+
+    ambientPhotos = Array.isArray(board.photos) ? board.photos : [];
+    const pc = document.getElementById('photoCountSub');
+    if (pc) pc.textContent = ambientPhotos.length > 0 ? (ambientPhotos.length + ' photos') : 'Clock';
+
+    const groceries = Array.isArray(board.groceries) ? board.groceries : [];
+    const notes = Array.isArray(board.notes) ? board.notes : [];
+    const countdowns = Array.isArray(board.countdowns) ? board.countdowns : [];
+    nextCountdownText = countdowns.length > 0 ? (countdowns[0].title + ' · ' + daysUntil(countdowns[0].date)) : '';
+
+    const openGroceries = groceries.filter(g => !g.done).length;
+    const doneGroceries = groceries.length - openGroceries;
+    document.getElementById('groceryCount').textContent = openGroceries + ' open';
+    document.getElementById('noteCount').textContent = notes.length + (notes.length === 1 ? ' note' : ' notes');
+
+    const totalActive = openGroceries + notes.length;
+    document.getElementById('familyBadge').textContent = totalActive > 0 ? String(totalActive) : '';
+
+    // Groceries
+    groceryList.innerHTML = '';
+    if (groceries.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'No grocery items yet. Scan the QR code on the right from your phone to add items.';
+      groceryList.appendChild(empty);
+    } else {
+      groceries.forEach(g => {
+        const row = document.createElement('div');
+        row.className = 'grocery-row' + (g.done ? ' done' : '');
+        row.dataset.id = g.id;
+        const box = document.createElement('span');
+        box.className = 'check-box';
+        box.textContent = g.done ? '✓' : '';
+        const txt = document.createElement('span');
+        txt.className = 'grocery-text';
+        txt.textContent = g.text;
+        row.appendChild(box);
+        row.appendChild(txt);
+        if (g.by) {
+          const by = document.createElement('span');
+          by.className = 'grocery-by';
+          by.textContent = g.by;
+          row.appendChild(by);
+        }
+        row.addEventListener('click', () => {
+          openDetailInspector({
+            kicker: 'GROCERY / ERRAND',
+            title: g.text,
+            desc: g.desc || 'No extra details added for this item.',
+            meta: (g.by ? ('Added by ' + g.by + ' · ') : '') + (g.done ? 'Checked off' : 'Open item'),
+            primaryLabel: g.done ? 'Mark Open' : 'Mark Done',
+            onPrimary: () => {
+              if (!window.HomeOSBridge) return;
+              renderBoard(JSON.parse(HomeOSBridge.toggleGrocery(g.id)));
+            },
+            onDelete: () => {
+              openConfirmDialog('Delete Grocery Item?', '"' + g.text + '" will be permanently removed from the family list.', 'Delete Item', () => {
+                if (window.HomeOSBridge && HomeOSBridge.deleteGrocery) {
+                  renderBoard(JSON.parse(HomeOSBridge.deleteGrocery(g.id)));
+                }
+              });
+            }
+          });
+        });
+        groceryList.appendChild(row);
+      });
+    }
+
+    clearDoneBtn.style.display = doneGroceries > 0 ? 'inline-flex' : 'none';
+
+    // Countdowns
+    countdownList.innerHTML = '';
+    if (countdowns.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'No countdowns yet. Add birthdays, trips, or exams from the Phone Companion.';
+      countdownList.appendChild(empty);
+    } else {
+      countdowns.slice(0, 4).forEach(c => {
+        const row = document.createElement('div');
+        row.className = 'cd-row';
+        const left = document.createElement('div');
+        const t = document.createElement('div');
+        t.className = 'cd-title';
+        t.textContent = c.title;
+        const d = document.createElement('div');
+        d.className = 'cd-date';
+        d.textContent = c.date + (c.desc ? (' · ' + c.desc) : '');
+        left.appendChild(t);
+        left.appendChild(d);
+        const days = document.createElement('div');
+        days.className = 'cd-days';
+        days.innerHTML = daysUntil(c.date) + '<span class="del-cue">OK · Details</span>';
+        row.appendChild(left);
+        row.appendChild(days);
+        row.addEventListener('click', () => {
+          openDetailInspector({
+            kicker: 'UPCOMING COUNTDOWN',
+            title: c.title,
+            desc: c.desc || 'No additional event details provided.',
+            meta: 'Target date: ' + c.date + ' · ' + daysUntil(c.date),
+            onDelete: () => {
+              openConfirmDialog('Delete Countdown?', 'Remove "' + c.title + '" (' + c.date + ') from your family board?', 'Delete Countdown', () => {
+                if (window.HomeOSBridge && HomeOSBridge.deleteCountdown) {
+                  renderBoard(JSON.parse(HomeOSBridge.deleteCountdown(c.id)));
+                }
+              });
+            }
+          });
+        });
+        countdownList.appendChild(row);
+      });
+    }
+
+    // Notes
+    noteList.innerHTML = '';
+    if (notes.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'No living-room notes yet. Leave reminders or messages for the family from any phone.';
+      noteList.appendChild(empty);
+    } else {
+      notes.slice(0, 6).forEach(n => {
+        const card = document.createElement('div');
+        card.className = 'note-item';
+        const body = document.createElement('div');
+        body.className = 'note-body';
+        body.textContent = n.text;
+        const meta = document.createElement('div');
+        meta.className = 'note-meta';
+        const author = document.createElement('span');
+        author.textContent = (n.author || 'Family') + (n.desc ? ' · Has details' : '');
+        const ago = document.createElement('span');
+        ago.innerHTML = timeAgo(n.ts) + '<span class="del-cue">OK · Details</span>';
+        meta.appendChild(author);
+        meta.appendChild(ago);
+        card.appendChild(body);
+        card.appendChild(meta);
+        card.addEventListener('click', () => {
+          openDetailInspector({
+            kicker: 'LIVING ROOM NOTE',
+            title: n.text,
+            desc: n.desc || 'No extra description added to this note.',
+            meta: 'Posted by ' + (n.author || 'Family') + ' · ' + timeAgo(n.ts),
+            onDelete: () => {
+              openConfirmDialog('Delete Living Room Note?', 'Remove "' + n.text + '" posted by ' + (n.author || 'Family') + '?', 'Delete Note', () => {
+                if (window.HomeOSBridge && HomeOSBridge.deleteNote) {
+                  renderBoard(JSON.parse(HomeOSBridge.deleteNote(n.id)));
+                }
+              });
+            }
+          });
+        });
+        noteList.appendChild(card);
+      });
+    }
+
+    if (tabBtns[activeTabIdx].dataset.tab === 'family') {
+      buildNavRowsForActiveTab();
+      renderFocus();
+    }
+  }
+
+  function refreshBoard() {
+    if (!window.HomeOSBridge) return;
+    try {
+      renderBoard(JSON.parse(HomeOSBridge.getBoardJson()));
+    } catch (e) {}
+  }
+  window.refreshBoard = refreshBoard;
+
+  // --- DETAIL INSPECTOR & UNIVERSAL WARNING CONFIRMATION MODAL ---
+  let detailOpen = false;
+  let detailBtns = [];
+  let detailFocusIdx = 0;
+  let detailConfig = null;
+
+  function openDetailInspector(cfg) {
+    detailConfig = cfg;
+    detailOpen = true;
+    document.getElementById('detailKicker').textContent = cfg.kicker || 'DETAILS';
+    document.getElementById('detailTitle').textContent = cfg.title || '';
+    document.getElementById('detailDesc').textContent = cfg.desc || '';
+    document.getElementById('detailMeta').textContent = cfg.meta || '';
+    const pBtn = document.getElementById('detailPrimaryBtn');
+    const dBtn = document.getElementById('detailDeleteBtn');
+    const cBtn = document.getElementById('detailCloseBtn');
+    detailBtns = [];
+    if (cfg.primaryLabel && cfg.onPrimary) {
+      pBtn.style.display = 'inline-flex';
+      pBtn.textContent = cfg.primaryLabel;
+      detailBtns.push(pBtn);
+    } else {
+      pBtn.style.display = 'none';
+    }
+    detailBtns.push(cBtn);
+    detailBtns.push(dBtn);
+    detailFocusIdx = 0;
+    document.getElementById('detailModal').classList.add('open');
+    playUiTick('open');
+    renderFocus();
+  }
+
+  function closeDetailInspector() {
+    detailOpen = false;
+    detailConfig = null;
+    document.getElementById('detailModal').classList.remove('open');
+    renderFocus();
+  }
+
+  document.getElementById('detailPrimaryBtn').addEventListener('click', () => {
+    const fn = detailConfig && detailConfig.onPrimary;
+    closeDetailInspector();
+    if (fn) { playUiTick('select'); fn(); }
+  });
+  document.getElementById('detailCloseBtn').addEventListener('click', () => { playUiTick('back'); closeDetailInspector(); });
+  document.getElementById('detailDeleteBtn').addEventListener('click', () => {
+    const fn = detailConfig && detailConfig.onDelete;
+    closeDetailInspector();
+    if (fn) fn();
+  });
+
+  let confirmOpen = false;
+  let confirmFocusIdx = 0; // Always defaults to 0 (Cancel) so accidental taps are 100% safe!
+  let confirmCallback = null;
+  const confirmBtns = [document.getElementById('confirmCancelBtn'), document.getElementById('confirmOkBtn')];
+
+  function openConfirmDialog(title, desc, okLabel, onConfirm) {
+    confirmOpen = true;
+    confirmFocusIdx = 0;
+    confirmCallback = onConfirm;
+    document.getElementById('confirmTitle').textContent = title || 'Are you sure?';
+    document.getElementById('confirmDesc').textContent = desc || '';
+    document.getElementById('confirmOkBtn').textContent = okLabel || 'Confirm';
+    document.getElementById('confirmModal').classList.add('open');
+    playUiTick('open');
+    renderFocus();
+  }
+
+  function closeConfirmDialog() {
+    confirmOpen = false;
+    confirmCallback = null;
+    document.getElementById('confirmModal').classList.remove('open');
+    renderFocus();
+  }
+
+  document.getElementById('confirmCancelBtn').addEventListener('click', () => { playUiTick('back'); closeConfirmDialog(); });
+  document.getElementById('confirmOkBtn').addEventListener('click', () => {
+    const fn = confirmCallback;
+    closeConfirmDialog();
+    playUiTick('select');
+    if (fn) fn();
+  });
+
+  clearDoneBtn.addEventListener('click', () => {
+    if (!window.HomeOSBridge) return;
+    openConfirmDialog('Clear Checked Items?', 'Remove all checked-off groceries from your family list?', 'Clear Checked', () => {
+      try { renderBoard(JSON.parse(HomeOSBridge.clearDoneGroceries())); } catch (e) {}
+    });
+  });
+
+  function getGridCols(gridEl) {
+    if (!gridEl) return 6;
+    const style = window.getComputedStyle(gridEl).gridTemplateColumns;
+    if (!style) return 6;
+    const cols = style.trim().split(/\s+/).length;
+    return Math.max(1, cols);
+  }
+
+  function buildNavRowsForActiveTab() {
+    gridRows = [];
+    const tabName = tabBtns[activeTabIdx].dataset.tab;
+    if (tabName === 'apps') {
+      const hero = document.getElementById('heroStage');
+      if (hero && hero.classList.contains('playing-mode')) {
+        const npBtns = Array.from(document.querySelectorAll('#npControls .np-btn'));
+        if (npBtns.length > 0) gridRows.push(npBtns);
+      }
+      [favGrid, streamGrid, mediaGrid, allGrid].forEach(g => {
+        if (!g) return;
+        const cols = getGridCols(g);
+        const tiles = Array.from(g.children);
+        for (let i = 0; i < tiles.length; i += cols) gridRows.push(tiles.slice(i, i + cols));
+      });
+    } else if (tabName === 'family') {
+      const leftCol = Array.from(groceryList.querySelectorAll('.grocery-row'));
+      if (clearDoneBtn.style.display !== 'none') leftCol.push(clearDoneBtn);
+      const rightCol = Array.from(countdownList.querySelectorAll('.cd-row'))
+        .concat(Array.from(noteList.querySelectorAll('.note-item')));
+      const maxLen = Math.max(leftCol.length, rightCol.length);
+      for (let i = 0; i < maxLen; i++) {
+        const pair = [];
+        if (leftCol[i]) pair.push(leftCol[i]);
+        if (rightCol[i]) pair.push(rightCol[i]);
+        if (pair.length > 0) gridRows.push(pair);
+      }
+    } else if (tabName === 'radar') {
+      // Row 0: Left radar controls + Right Davao weather cards on ONE horizontal row (press Right to jump straight to Davao Temp!)
+      const radarBtns = Array.from(document.querySelectorAll('#radarControls .layer-btn'));
+      const wxCards = Array.from(document.querySelectorAll('#panel-radar .wx-stat'));
+      const topRow = radarBtns.concat(wxCards);
+      if (topRow.length > 0) gridRows.push(topRow);
+      const fcDays = Array.from(document.querySelectorAll('#wxForecastRow .wx-day'));
+      if (fcDays.length > 0) gridRows.push(fcDays);
+      const qRows = Array.from(document.querySelectorAll('#quakeList .quake-row'));
+      qRows.forEach(r => gridRows.push([r]));
+    } else if (tabName === 'system') {
+      const lanRows = Array.from(document.querySelectorAll('#lanList .lan-row'));
+      const visibleSys = Array.from(document.querySelectorAll('#panel-system .action-tile'))
+        .filter(el => el.style.display !== 'none');
+      const maxLen = Math.max(lanRows.length, visibleSys.length);
+      for (let i = 0; i < maxLen; i++) {
+        const pair = [];
+        if (lanRows[i]) pair.push(lanRows[i]);
+        if (visibleSys[i]) pair.push(visibleSys[i]);
+        if (pair.length > 0) gridRows.push(pair);
+      }
+    }
+
+    if (gridRows.length === 0) {
+      inTabBar = true;
+    } else {
+      rowIdx = Math.min(rowIdx, gridRows.length - 1);
+      colIdx = Math.min(colIdx, gridRows[rowIdx].length - 1);
+    }
+  }
+
+  function scrollContainerToShow(container, el, isFirstRow) {
+    if (!container || !el) return;
+    if (isFirstRow) {
+      container.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const cRect = container.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    const pad = 16;
+    if (eRect.top < cRect.top + pad) {
+      const nextTop = Math.max(0, container.scrollTop + (eRect.top - cRect.top) - pad);
+      container.scrollTo({ top: nextTop, behavior: 'smooth' });
+    } else if (eRect.bottom > cRect.bottom - pad) {
+      const nextTop = container.scrollTop + (eRect.bottom - cRect.bottom) + pad;
+      container.scrollTo({ top: nextTop, behavior: 'smooth' });
+    }
+  }
+
+  function switchTab(idx) {
+    const nextIdx = (idx + tabBtns.length) % tabBtns.length;
+    if (tabBtns[nextIdx] && tabBtns[nextIdx].dataset.tab === 'control') {
+      activeTabIdx = nextIdx;
+      renderFocus();
+      return;
+    }
+    activeTabIdx = nextIdx;
+    tabBtns.forEach((b, i) => b.classList.toggle('active', i === activeTabIdx));
+    const tabName = tabBtns[activeTabIdx].dataset.tab;
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabName));
+    const appsPanel = document.getElementById('panel-apps');
+    if (appsPanel) appsPanel.scrollTop = 0;
+    rowIdx = 0;
+    colIdx = 0;
+    if (tabName === 'family') refreshBoard();
+    if (tabName === 'radar') {
+      if (!radarLoaded) loadWindyLayer(currentRadarLayer);
+      fetchPhEarthquakes();
+    }
+    if (tabName === 'system') {
+      startTelemetryPolling();
+      if (!systemAutoRan) {
+        systemAutoRan = true;
+        triggerPingTest();
+        triggerLanScan();
+      }
+    } else {
+      stopTelemetryPolling();
+    }
+    buildNavRowsForActiveTab();
+    renderFocus();
+  }
+
+  function renderFocus() {
+    document.querySelectorAll('.focused').forEach(el => el.classList.remove('focused'));
+    if (confirmOpen) {
+      if (confirmBtns[confirmFocusIdx]) confirmBtns[confirmFocusIdx].classList.add('focused');
+      return;
+    }
+    if (detailOpen) {
+      if (detailBtns[detailFocusIdx]) detailBtns[detailFocusIdx].classList.add('focused');
+      return;
+    }
+    if (ccOpen) {
+      if (ccRows[ccRow] && ccRows[ccRow][ccCol]) ccRows[ccRow][ccCol].classList.add('focused');
+      return;
+    }
+    if (sourceOpen) {
+      if (sourceItems[sourceFocusIdx]) {
+        sourceItems[sourceFocusIdx].classList.add('focused');
+        sourceItems[sourceFocusIdx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      return;
+    }
+    if (modalOpen) {
+      if (modalBtns[modalFocusIdx]) modalBtns[modalFocusIdx].classList.add('focused');
+      return;
+    }
+    const appsPanel = document.getElementById('panel-apps');
+    if (inTabBar || gridRows.length === 0) {
+      tabBtns[activeTabIdx].classList.add('focused');
+      if (appsPanel && tabBtns[activeTabIdx].dataset.tab === 'apps') {
+        appsPanel.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    } else if (gridRows[rowIdx] && gridRows[rowIdx][colIdx]) {
+      const target = gridRows[rowIdx][colIdx];
+      target.classList.add('focused');
+      const tabName = tabBtns[activeTabIdx].dataset.tab;
+      if (tabName === 'apps') {
+        updateSpotlightForElement(target);
+        scrollContainerToShow(appsPanel, target, rowIdx === 0);
+      } else if (tabName === 'family') {
+        if (target.classList.contains('note-item')) {
+          scrollContainerToShow(noteList, target, rowIdx === 0);
+        } else {
+          scrollContainerToShow(groceryList, target, rowIdx === 0);
+        }
+      } else if (tabName === 'radar') {
+        const rr = document.querySelector('#panel-radar .radar-right');
+        if (rr && rr.contains(target)) {
+          scrollContainerToShow(rr, target, rowIdx <= 1);
+        }
+      } else if (tabName === 'system') {
+        if (target.classList.contains('lan-row')) {
+          scrollContainerToShow(document.getElementById('lanList'), target, rowIdx === 0);
+        } else {
+          scrollContainerToShow(document.querySelector('.sys-actions'), target, rowIdx === 0);
+        }
+      }
+    }
+  }
+
+  function openAppMenu() {
+    if (modalOpen || inTabBar || tabBtns[activeTabIdx].dataset.tab !== 'apps') return;
+    const focusedTile = gridRows[rowIdx] && gridRows[rowIdx][colIdx];
+    if (!focusedTile || !focusedTile.dataset.pkg) return;
+    const app = allAppsCache.find(a => a.pkg === focusedTile.dataset.pkg);
+    if (!app) return;
+
+    modalApp = app;
+    modalOpen = true;
+    modalFocusIdx = 0;
+    document.getElementById('modalIcon').src = app.icon || '';
+    document.getElementById('modalTitle').textContent = app.name;
+    document.getElementById('modalPkg').textContent = app.pkg;
+    document.getElementById('btnPin').textContent = app.fav ? 'Unpin from Favorites' : 'Pin to Favorites';
+    document.getElementById('btnHide').textContent = 'Hide from Grid';
+    appModal.classList.add('open');
+    renderFocus();
+  }
+  window.openAppMenu = openAppMenu;
+
+  function closeAppMenu() {
+    modalOpen = false;
+    modalApp = null;
+    appModal.classList.remove('open');
+    renderFocus();
+  }
+
+  function triggerModalAction(act) {
+    if (!modalApp || !window.HomeOSBridge) { closeAppMenu(); return; }
+    const pkg = modalApp.pkg;
+    if (act === 'pin') {
+      HomeOSBridge.toggleFavorite(pkg);
+      closeAppMenu();
+      loadAppsAndStats();
+    } else if (act === 'hide') {
+      const appName = modalApp.name || pkg;
+      closeAppMenu();
+      openConfirmDialog('Hide App from Home?', 'Hide "' + appName + '" from your HomeOS app shelves? You can restore hidden apps anytime in System.', 'Hide App', () => {
+        HomeOSBridge.toggleHidden(pkg);
+        loadAppsAndStats();
+      });
+    } else if (act === 'info') {
+      closeAppMenu();
+      HomeOSBridge.openAppInfo(pkg);
+    } else {
+      closeAppMenu();
+    }
+  }
+
+  modalBtns.forEach(btn => btn.addEventListener('click', () => triggerModalAction(btn.dataset.act)));
+
+  function loadAppsAndStats() {
+    if (!window.HomeOSBridge) return;
+    try {
+      const st = JSON.parse(HomeOSBridge.getQuickStats());
+      document.getElementById('ramText').textContent = st.freeRamMb + ' MB';
+      document.getElementById('sysRamVal').textContent = st.freeRamMb + ' / ' + st.totalRamMb + ' MB';
+      document.getElementById('sysStorSub').textContent = 'Storage: ' + st.freeStorageGb + ' GB free';
+      const dnsEl = document.getElementById('dnsVal');
+      if (dnsEl) {
+        const dns = st.privateDns || 'Off';
+        dnsEl.textContent = dns.includes('adguard') ? 'AdGuard' : dns;
+      }
+      const axEl = document.getElementById('alexaVal');
+      if (axEl) {
+        axEl.textContent = st.alexaLabel || (st.alexaRunning ? (st.alexaCount + ' devices') : 'Standby');
+      }
+      if (typeof st.sleepTimerMin === 'number') window.onSleepTimerUpdate(st.sleepTimerMin);
+      try {
+        const dropped = JSON.parse(HomeOSBridge.getDroppedFilesJson());
+        document.getElementById('dropCountHint').textContent =
+          dropped.length > 0 ? (dropped.length + ' file' + (dropped.length === 1 ? '' : 's') + ' · :3850') : ':3850';
+      } catch (e) {}
+      if (st.wifi) {
+        const w = st.wifi;
+        document.getElementById('sysWifiVal').textContent =
+          (w.rssi && w.rssi > -127) ? (w.quality + ' · ' + w.band) : (w.quality || 'Connected');
+        const parts = [];
+        if (w.rssi && w.rssi > -127) parts.push(w.rssi + ' dBm');
+        if (w.linkSpeedMbps > 0) parts.push(w.linkSpeedMbps + ' Mbps');
+        if (st.tvIp) parts.push(st.tvIp);
+        document.getElementById('sysWifiSub').textContent = parts.join(' · ') || 'Local Wi-Fi';
+      }
+      if (st.accent) applyAccent(st.accent);
+      document.getElementById('srvDot').classList.toggle('off', !st.serverRunning);
+      document.getElementById('srvLabel').textContent = st.serverRunning ? ('Online · Port ' + st.port) : 'Offline';
+    } catch (e) {}
+
+    try {
+      const apps = JSON.parse(HomeOSBridge.getAppsJson());
+      allAppsCache = apps;
+      const visible = apps.filter(a => !a.hidden);
+      const hiddenCount = apps.length - visible.length;
+      const favs = visible.filter(a => a.fav);
+      const others = visible.filter(a => !a.fav);
+
+      favGrid.innerHTML = '';
+      streamGrid.innerHTML = '';
+      mediaGrid.innerHTML = '';
+      allGrid.innerHTML = '';
+
+      if (favs.length > 0) {
+        favSection.style.display = 'block';
+        favs.forEach(a => favGrid.appendChild(makeAppTile(a)));
+      } else {
+        favSection.style.display = 'none';
+      }
+
+      const streamPkgs = /netflix|disney|wbd\.stream|hbo|appletv|crunchyroll|iqiyi|qqlive|primevideo|amazon/i;
+      const mediaPkgs = /youtube|spotify|vlc|tcl\.tv|plex|kodi|music|audio/i;
+      const streamApps = [], mediaApps = [], utilApps = [];
+      others.forEach(a => {
+        const key = (a.pkg || '') + ' ' + (a.name || '');
+        if (streamPkgs.test(key)) streamApps.push(a);
+        else if (mediaPkgs.test(key)) mediaApps.push(a);
+        else utilApps.push(a);
+      });
+
+      streamSection.style.display = streamApps.length > 0 ? 'block' : 'none';
+      streamApps.forEach(a => streamGrid.appendChild(makeAppTile(a)));
+      mediaSection.style.display = mediaApps.length > 0 ? 'block' : 'none';
+      mediaApps.forEach(a => mediaGrid.appendChild(makeAppTile(a)));
+      utilApps.forEach(a => allGrid.appendChild(makeAppTile(a)));
+
+      document.getElementById('hiddenNote').textContent = hiddenCount > 0 ? (hiddenCount + ' hidden (restore in System)') : '';
+      const unhideBtn = document.getElementById('unhideSysBtn');
+      if (hiddenCount > 0) {
+        unhideBtn.style.display = 'inline-flex';
+        unhideBtn.textContent = 'Restore Hidden Apps (' + hiddenCount + ')';
+      } else {
+        unhideBtn.style.display = 'none';
+      }
+
+      buildNavRowsForActiveTab();
+      renderFocus();
+    } catch (e) {}
+
+    refreshBoard();
+  }
+
+  window.refreshHome = loadAppsAndStats;
+  loadAppsAndStats();
+
+  // --- LIVE NOW PLAYING CARD (MediaSessionManager) ---
+  let npState = { active: false, playing: false, positionMs: 0, durationMs: 0, updatedAt: 0 };
+
+  function fmtMediaTime(ms) {
+    const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function renderNowPlayingProgress() {
+    if (!npState.active) return;
+    const dur = npState.durationMs || 0;
+    const progRow = document.getElementById('npProgRow');
+    if (dur <= 0) {
+      if (progRow) progRow.style.display = 'none';
+      return;
+    }
+    if (progRow) progRow.style.display = 'flex';
+    const elapsed = npState.playing ? Math.max(0, Date.now() - npState.updatedAt) : 0;
+    const pos = Math.min(dur, (npState.positionMs || 0) + elapsed);
+    const pct = Math.min(100, Math.max(0, (pos / dur) * 100));
+    const fill = document.getElementById('npFill');
+    const tm = document.getElementById('npTime');
+    if (fill) fill.style.width = pct.toFixed(1) + '%';
+    if (tm) tm.textContent = fmtMediaTime(pos) + ' / ' + fmtMediaTime(dur);
+    const ambFill = document.getElementById('ambMFill');
+    const ambEl = document.getElementById('ambMElapsed');
+    const ambTot = document.getElementById('ambMTotal');
+    if (ambFill) ambFill.style.width = pct.toFixed(1) + '%';
+    if (ambEl) ambEl.textContent = fmtMediaTime(pos);
+    if (ambTot) ambTot.textContent = fmtMediaTime(dur);
+  }
+
+  window.onNowPlayingUpdate = function (data) {
+    const hero = document.getElementById('heroStage');
+    if (!hero) return;
+    const wasActive = hero.classList.contains('playing-mode');
+    if (!data || !data.active) {
+      npState = { active: false };
+      hero.classList.remove('playing-mode');
+      document.getElementById('heroArtWash').style.backgroundImage = 'none';
+      sampleAlbumGlow(null);
+      if (wasActive && tabBtns[activeTabIdx].dataset.tab === 'apps') {
+        buildNavRowsForActiveTab();
+        renderFocus();
+      }
+      return;
+    }
+
+    npState = {
+      active: true,
+      playing: !!data.playing,
+      appName: data.appName || '',
+      title: data.title || '',
+      artist: data.artist || data.album || '',
+      art: data.art || '',
+      positionMs: data.positionMs || 0,
+      durationMs: data.durationMs || 0,
+      updatedAt: data.updatedAt || Date.now()
+    };
+    if (ambientOpen) updateAmbientMusicStage();
+
+    document.getElementById('npSource').textContent =
+      (data.playing ? 'NOW PLAYING' : 'PAUSED') + (data.appName ? (' · ' + data.appName.toUpperCase()) : '');
+    const dot = document.getElementById('npDot');
+    if (dot) dot.classList.toggle('paused', !data.playing);
+    document.getElementById('npTitle').textContent = data.title || data.appName || 'Active Media';
+    document.getElementById('npArtist').textContent = data.artist || data.album || data.appName || '';
+
+    const artEl = document.getElementById('npArt');
+    const wash = document.getElementById('heroArtWash');
+    if (data.art) {
+      artEl.src = data.art;
+      artEl.classList.add('has-art');
+      wash.style.backgroundImage = 'url("' + data.art + '")';
+      sampleAlbumGlow(data.art);
+    } else {
+      artEl.removeAttribute('src');
+      artEl.classList.remove('has-art');
+      wash.style.backgroundImage = 'none';
+      sampleAlbumGlow(null);
+    }
+
+    const playIcon = document.getElementById('npPlayIcon');
+    if (playIcon) {
+      playIcon.innerHTML = data.playing
+        ? '<path d="M6 19h4V5H6zm8-14v14h4V5z"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+    }
+
+    hero.classList.add('playing-mode');
+    renderNowPlayingProgress();
+
+    if (!wasActive && tabBtns[activeTabIdx].dataset.tab === 'apps') {
+      buildNavRowsForActiveTab();
+      renderFocus();
+    }
+  };
+
+  document.querySelectorAll('#npControls .np-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!window.HomeOSBridge) return;
+      const act = btn.dataset.media;
+      if (act === 'open') HomeOSBridge.openNowPlayingApp();
+      else HomeOSBridge.mediaControl(act);
+    });
+  });
+
+  window.refreshNowPlaying = function () {
+    if (window.HomeOSBridge && HomeOSBridge.getNowPlayingJson) {
+      try { window.onNowPlayingUpdate(JSON.parse(HomeOSBridge.getNowPlayingJson())); } catch (e) {}
+    }
+  };
+  window.refreshNowPlaying();
+  setInterval(renderNowPlayingProgress, 1000);
+  setInterval(window.refreshNowPlaying, 2500);
+
+  let systemAutoRan = false;
+  let telemetryTimer = null;
+  const histRam = [];
+  const histCpu = [];
+  const histNet = [];
+
+  function drawSpark(elId, arr, maxVal) {
+    const el = document.getElementById(elId);
+    if (!el || arr.length === 0) return;
+    const cap = Math.max(maxVal || 100, Math.max.apply(null, arr), 1);
+    const pts = arr.map((v, i) => {
+      const x = arr.length === 1 ? 120 : Math.round((i / (arr.length - 1)) * 120);
+      const y = Math.round(22 - (Math.min(v, cap) / cap) * 19);
+      return x + ',' + y;
+    }).join(' ');
+    el.setAttribute('points', pts);
+  }
+
+  function sampleTelemetry() {
+    if (!window.HomeOSBridge) return;
+    try {
+      const t = JSON.parse(HomeOSBridge.getTelemetrySample());
+      document.getElementById('ramText').textContent = t.freeRamMb + ' MB';
+      document.getElementById('sysRamVal').textContent = t.freeRamMb + ' / ' + t.totalRamMb + ' MB';
+      document.getElementById('sysCpuVal').textContent = t.cpuMhz > 0 ? (t.cpuMhz + ' MHz') : (t.cores + ' Cores');
+      document.getElementById('sysCpuSub').textContent = t.cores + '-Core ARM · ' + (t.cpuMhz > 0 ? (t.cpuPct + '% of ' + t.cpuMaxMhz + ' MHz') : 'Active');
+
+      const totalKbps = (t.rxKbps || 0) + (t.txKbps || 0);
+      if (totalKbps >= 1024) {
+        document.getElementById('sysWifiVal').textContent = (totalKbps / 1024).toFixed(1) + ' MB/s';
+      } else if (totalKbps > 0) {
+        document.getElementById('sysWifiVal').textContent = Math.round(totalKbps) + ' KB/s';
+      }
+
+      histRam.push(t.ramPct || 0); if (histRam.length > 20) histRam.shift();
+      histCpu.push(t.cpuPct || 10); if (histCpu.length > 20) histCpu.shift();
+      histNet.push(totalKbps); if (histNet.length > 20) histNet.shift();
+
+      drawSpark('sparkRam', histRam, 100);
+      drawSpark('sparkCpu', histCpu, 100);
+      drawSpark('sparkNet', histNet, 500);
+    } catch (e) {}
+  }
+
+  function startTelemetryPolling() {
+    stopTelemetryPolling();
+    sampleTelemetry();
+    telemetryTimer = setInterval(sampleTelemetry, 2000);
+  }
+
+  function stopTelemetryPolling() {
+    if (telemetryTimer) { clearInterval(telemetryTimer); telemetryTimer = null; }
+  }
+
+  function triggerSpeedTest() {
+    if (!window.HomeOSBridge) return;
+    document.getElementById('speedBtnSub').textContent = 'Testing...';
+    document.getElementById('sysSpeedVal').textContent = 'Speed Test: Downloading 5 MB...';
+    HomeOSBridge.runSpeedTest();
+  }
+
+  window.onSpeedTestResult = function (r) {
+    if (!r) return;
+    if (r.ok) {
+      document.getElementById('speedBtnSub').textContent = r.mbps + ' Mbps';
+      document.getElementById('sysSpeedVal').textContent = 'Download: ' + r.mbps + ' Mbps (Cloudflare)';
+    } else {
+      document.getElementById('speedBtnSub').textContent = 'Retry';
+      document.getElementById('sysSpeedVal').textContent = 'Speed Test: Unreachable';
+    }
+  };
+
+  function triggerPingTest() {
+    if (!window.HomeOSBridge) return;
+    document.getElementById('sysPingVal').textContent = 'Testing...';
+    HomeOSBridge.runPingTest();
+  }
+
+  function triggerLanScan() {
+    if (!window.HomeOSBridge) return;
+    document.getElementById('lanMeta').textContent = 'Scanning subnet...';
+    document.getElementById('lanList').innerHTML = '<div class="empty-state">Scanning your local Wi-Fi subnet (takes ~3 seconds)...</div>';
+    HomeOSBridge.scanLanDevices();
+  }
+
+  window.onPingResult = function (r) {
+    if (!r) return;
+    const g = r.googleMs > 0 ? (r.googleMs + ' ms') : 'Timeout';
+    const c = r.cloudflareMs > 0 ? (r.cloudflareMs + ' ms') : 'Timeout';
+    const gw = r.gatewayMs > 0 ? ('Router ' + r.gatewayMs + ' ms') : '';
+    document.getElementById('sysPingVal').textContent = r.googleMs > 0 ? (r.googleMs + ' ms') : 'Offline';
+    document.getElementById('sysPingSub').textContent = 'Google ' + g + ' · CF ' + c + (gw ? (' · ' + gw) : '');
+  };
+
+  window.onBoostResult = function (r) {
+    if (!r) return;
+    const lbl = document.getElementById('boostLabel');
+    lbl.textContent = r.freedMb > 0 ? ('+' + r.freedMb + ' MB freed') : 'Optimized';
+    document.getElementById('ramText').textContent = r.freeRamMb + ' MB';
+    document.getElementById('sysRamVal').textContent = r.freeRamMb + ' / ' + r.totalRamMb + ' MB';
+    sampleTelemetry();
+  };
+
+  window.onLanScanResult = function (r) {
+    const list = document.getElementById('lanList');
+    const meta = document.getElementById('lanMeta');
+    const devs = (r && Array.isArray(r.devices)) ? r.devices : [];
+    meta.textContent = devs.length + ' active · ' + (r.subnet || '');
+    list.innerHTML = '';
+    if (devs.length === 0) {
+      list.innerHTML = '<div class="empty-state">No active devices responded. Ensure TV is connected to Wi-Fi and try again.</div>';
+      return;
+    }
+    devs.forEach(d => {
+      const row = document.createElement('div');
+      row.className = 'lan-row';
+      const left = document.createElement('div');
+      left.className = 'lan-left';
+      const ip = document.createElement('span');
+      ip.className = 'lan-ip';
+      ip.textContent = d.ip;
+      const lbl = document.createElement('span');
+      lbl.className = 'lan-label';
+      lbl.textContent = d.label + (d.mac ? (' · ' + d.mac) : '');
+      left.appendChild(ip);
+      left.appendChild(lbl);
+      if (d.unknown) {
+        const badge = document.createElement('span');
+        badge.className = 'lan-unknown';
+        badge.textContent = 'Unnamed';
+        left.appendChild(badge);
+      }
+      const ms = document.createElement('span');
+      ms.className = 'lan-ms';
+      ms.textContent = d.isSelf ? 'Local' : (d.ms >= 0 ? (d.ms + ' ms') : 'ARP');
+      row.appendChild(left);
+      row.appendChild(ms);
+      list.appendChild(row);
+    });
+    if (tabBtns[activeTabIdx].dataset.tab === 'system') {
+      buildNavRowsForActiveTab();
+      renderFocus();
+    }
+  };
+
+  tabBtns.forEach((b, i) => b.addEventListener('click', () => {
+    if (b.dataset.tab === 'control') { openControlCenter(); return; }
+    inTabBar = true;
+    switchTab(i);
+  }));
+  document.querySelectorAll('#panel-system .action-tile').forEach(b => b.addEventListener('click', () => {
+    const act = b.dataset.sys;
+    if (act === 'alexa-manual') {
+      openAlexaManual();
+      return;
+    }
+    if (!window.HomeOSBridge) return;
+    if (act === 'speed') {
+      triggerSpeedTest();
+    } else if (act === 'boost') {
+      document.getElementById('boostLabel').textContent = 'Cleaning...';
+      HomeOSBridge.boostMemory();
+    } else if (act === 'ambient') {
+      openAmbient();
+    } else if (act === 'theme') {
+      const next = ACCENT_ORDER[(ACCENT_ORDER.indexOf(currentAccent) + 1) % ACCENT_ORDER.length];
+      applyAccent(HomeOSBridge.setAccent(next));
+    } else if (act === 'scan') {
+      triggerLanScan();
+    } else if (act === 'ping') {
+      triggerPingTest();
+    } else if (act === 'settings') {
+      HomeOSBridge.openSettings();
+    } else if (act === 'unhide') {
+      HomeOSBridge.unhideAllApps();
+      loadAppsAndStats();
+    } else if (act === 'exit') {
+      HomeOSBridge.exitApp();
+    }
+  }));
+
+  document.addEventListener('keydown', (e) => {
+    resetIdleTimer();
+    if (blackoutOpen) { e.preventDefault(); window.setBlackoutSleep(false); return; }
+    if (ambientOpen) { e.preventDefault(); closeAmbient(); return; }
+    if (confirmOpen) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); confirmFocusIdx = (confirmFocusIdx + 1) % 2; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmBtns[confirmFocusIdx].click(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeConfirmDialog(); }
+      return;
+    }
+    if (detailOpen) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); detailFocusIdx = (detailFocusIdx + detailBtns.length - 1) % detailBtns.length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); detailFocusIdx = (detailFocusIdx + 1) % detailBtns.length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (detailBtns[detailFocusIdx]) detailBtns[detailFocusIdx].click(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeDetailInspector(); }
+      return;
+    }
+    if (manualOpen) {
+      const body = document.getElementById('manualBody');
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (body) body.scrollBy({ top: 110, behavior: 'smooth' }); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (body) body.scrollBy({ top: -110, behavior: 'smooth' }); }
+      else if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); closeAlexaManual(); }
+      return;
+    }
+    if (sourceOpen) {
+      if (e.key === 'ArrowUp') { e.preventDefault(); sourceFocusIdx = (sourceFocusIdx + sourceItems.length - 1) % sourceItems.length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); sourceFocusIdx = (sourceFocusIdx + 1) % sourceItems.length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (sourceItems[sourceFocusIdx]) sourceItems[sourceFocusIdx].click(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeSourceOverlay(); }
+      return;
+    }
+    if (ccOpen) {
+      if (e.key === 'ArrowUp') { e.preventDefault(); ccRow = (ccRow + ccRows.length - 1) % ccRows.length; ccCol = Math.min(ccCol, ccRows[ccRow].length - 1); playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); ccRow = (ccRow + 1) % ccRows.length; ccCol = Math.min(ccCol, ccRows[ccRow].length - 1); playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); ccCol = (ccCol + ccRows[ccRow].length - 1) % ccRows[ccRow].length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); ccCol = (ccCol + 1) % ccRows[ccRow].length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const b = ccRows[ccRow][ccCol]; if (b) runControlAction(b.dataset.cc); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeControlCenter(); }
+      return;
+    }
+    if (modalOpen) {
+      if (e.key === 'ArrowUp') { e.preventDefault(); modalFocusIdx = (modalFocusIdx + modalBtns.length - 1) % modalBtns.length; renderFocus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); modalFocusIdx = (modalFocusIdx + 1) % modalBtns.length; renderFocus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerModalAction(modalBtns[modalFocusIdx].dataset.act); }
+      return;
+    }
+
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      playUiTick('move');
+      if (inTabBar) { switchTab(activeTabIdx - 1); }
+      else if (gridRows[rowIdx]) { colIdx = (colIdx + gridRows[rowIdx].length - 1) % gridRows[rowIdx].length; renderFocus(); }
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      playUiTick('move');
+      if (inTabBar) { switchTab(activeTabIdx + 1); }
+      else if (gridRows[rowIdx]) { colIdx = (colIdx + 1) % gridRows[rowIdx].length; renderFocus(); }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!inTabBar) {
+        playUiTick('move');
+        if (rowIdx > 0) { rowIdx--; colIdx = Math.min(colIdx, gridRows[rowIdx].length - 1); }
+        else { inTabBar = true; }
+        renderFocus();
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (inTabBar && tabBtns[activeTabIdx] && tabBtns[activeTabIdx].dataset.tab === 'control') {
+        openControlCenter();
+        return;
+      }
+      if (inTabBar && gridRows.length > 0) {
+        playUiTick('move');
+        inTabBar = false; rowIdx = 0; colIdx = Math.min(colIdx, gridRows[0].length - 1);
+        renderFocus();
+      } else if (!inTabBar && rowIdx < gridRows.length - 1) {
+        playUiTick('move');
+        rowIdx++; colIdx = Math.min(colIdx, gridRows[rowIdx].length - 1);
+        renderFocus();
+      }
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      playUiTick('select');
+      if (inTabBar) {
+        if (tabBtns[activeTabIdx] && tabBtns[activeTabIdx].dataset.tab === 'control') { openControlCenter(); return; }
+        if (gridRows.length > 0) { inTabBar = false; renderFocus(); }
+      } else if (gridRows[rowIdx] && gridRows[rowIdx][colIdx]) {
+        gridRows[rowIdx][colIdx].click();
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    buildNavRowsForActiveTab();
+    renderFocus();
+  });
+
+  window.handleBack = function () {
+    playUiTick('back');
+    if (confirmOpen) { closeConfirmDialog(); return "handled"; }
+    if (detailOpen) { closeDetailInspector(); return "handled"; }
+    if (blackoutOpen) { window.setBlackoutSleep(false); return "handled"; }
+    if (ambientOpen) { closeAmbient(); return "handled"; }
+    if (sourceOpen) { closeSourceOverlay(); return "handled"; }
+    if (ccOpen) { closeControlCenter(); return "handled"; }
+    if (manualOpen) { closeAlexaManual(); return "handled"; }
+    if (modalOpen) { closeAppMenu(); return "handled"; }
+    if (!inTabBar) { inTabBar = true; renderFocus(); return "handled"; }
+    return "exit";
+  };
+</script>
+</body>
+</html>

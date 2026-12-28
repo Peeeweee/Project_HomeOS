@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#080B0A" />
+<title>HomeOS Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #080B0A;
+    --bg-glow: #122820;
+    --surface: rgba(255, 255, 255, 0.045);
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #F4F7F6;
+    --muted: #8E9B96;
+    --accent: #10B981;
+    --accent-soft: rgba(16, 185, 129, 0.16);
+    --danger: #EF4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 90% 50% at 50% -10%, var(--bg-glow) 0%, var(--bg) 72%);
+    color: var(--text);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+    padding: max(16px, env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
+    max-width: 580px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .np-card {
+    position: relative;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.065) 0%, rgba(12, 15, 22, 0.82) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 14px 32px rgba(0, 0, 0, 0.42);
+    padding: 16px;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    overflow: hidden;
+  }
+  .np-card.active { display: flex; }
+  .np-top { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .np-art {
+    width: 66px;
+    height: 66px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #1A1F2B;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+  }
+  .np-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .np-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  .np-title { font-size: 16px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.2px; }
+  .np-artist { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-bar { width: 100%; height: 3.5px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); overflow: hidden; margin-top: 5px; }
+  .np-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width 350ms linear; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 2px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .live-badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+  }
+  h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.04em; color: #FFFFFF; }
+  h1 span { color: var(--accent); font-weight: 600; }
+
+  .name-input {
+    width: 132px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  .name-input:focus { border-color: var(--accent); background: rgba(255, 255, 255, 0.08); }
+
+  /* Mobile: Native Bottom Floating Tab Bar (iPhone safe-area + Android thumb-friendly) */
+  .tabs {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 50;
+    max-width: 548px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: rgba(14, 17, 23, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 5px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .tab {
+    height: 44px;
+    border: none;
+    border-radius: 13px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+  }
+  .tab svg { width: 17px; height: 17px; }
+  .tab:active { transform: scale(0.95); }
+  .tab.active { background: rgba(255, 255, 255, 0.13); color: #FFFFFF; }
+
+  .section { display: none; flex-direction: column; gap: 14px; }
+  .section.active { display: flex; }
+
+  /* Elevated Modern Tech Panel Cards */
+  .section > div:not(.np-card) {
+    padding: 15px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.036);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .sub-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .composer { display: flex; gap: 8px; }
+  .composer.stack { flex-direction: column; }
+
+  input[type="text"], input[type="password"], input[type="url"], input[type="date"], textarea {
+    flex: 1;
+    min-height: 42px;
+    padding: 9px 13px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); background: rgba(255, 255, 255, 0.075); }
+  textarea { resize: none; min-height: 68px; }
+  .list > input[type="text"], .list > input[type="password"], .list > input[type="url"], .list > input[type="date"] {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  .btn-primary, .btn-add {
+    height: 42px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #06120E;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease, filter 150ms ease;
+  }
+  .btn-primary:active, .btn-add:active { transform: scale(0.96); }
+  .btn-primary:hover, .btn-add:hover { filter: brightness(1.08); }
+
+  .btn-sec {
+    height: 40px;
+    padding: 0 13px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.055);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 120ms ease, border-color 150ms ease, background-color 150ms ease;
+  }
+  .btn-sec:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); }
+  .btn-sec:active { transform: scale(0.96); border-color: var(--accent); }
+
+  .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .vol-row { display: grid; grid-template-columns: 1fr auto 1fr 1fr; gap: 8px; align-items: center; }
+  .vol-val { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; font-weight: 700; color: var(--accent); min-width: 48px; text-align: center; }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    padding: 7px 12px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 120ms ease, border-color 150ms ease, background-color 150ms ease;
+  }
+  .chip:active { transform: scale(0.95); }
+  .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+  .app-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .app-btn {
+    padding: 12px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: transform 120ms ease, border-color 150ms ease, background-color 150ms ease;
+  }
+  .app-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); }
+  .app-btn:active { transform: scale(0.97); border-color: var(--accent); }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Laptop / Desktop Adaptive Bento Layout (>= 840px) */
+  @media (min-width: 840px) {
+    body {
+      max-width: 980px;
+      padding: 24px 28px 36px;
+      gap: 20px;
+    }
+    .tabs {
+      position: static;
+      max-width: 520px;
+      margin: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 99px;
+    }
+    .tab {
+      height: 36px;
+      flex-direction: row;
+      gap: 7px;
+      border-radius: 99px;
+      font-size: 12.5px;
+    }
+    .section.active {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .np-card.active { grid-column: 1 / -1; }
+    .app-grid { grid-template-columns: repeat(3, 1fr); }
+    .photo-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .chk {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    border: 2px solid var(--muted);
+    background: transparent;
+    color: #071510;
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .row.done .chk { background: var(--accent); border-color: var(--accent); }
+
+  .row-main { flex: 1; min-width: 0; }
+  .row-text { font-size: 14.5px; color: var(--text); word-break: break-word; }
+  .row.done .row-text { color: var(--muted); text-decoration: line-through; }
+  .row-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .del-btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 9px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .del-btn.armed {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #FCA5A5;
+  }
+
+  .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  .photo-card {
+    position: relative;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    aspect-ratio: 16 / 9;
+    background: var(--surface);
+  }
+  .photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-del {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: rgba(17, 19, 23, 0.85);
+    color: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .empty {
+    padding: 16px 12px;
+    border: 1px dashed var(--border);
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .cast-pad {
+    margin-top: 10px;
+    height: 132px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.08) 0%, rgba(8, 11, 16, 0.85) 100%);
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .cast-pad:active { border-color: var(--accent); color: #FFFFFF; }
+  .cast-pad-sub { font-size: 10.5px; opacity: 0.7; font-weight: 500; }
+  .pad-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .pad-bar .btn-sec { height: 34px; font-size: 12px; padding: 0 8px; }
+
+  .ax-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .ax-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--muted);
+    cursor: pointer;
+    transition: transform 120ms ease, border-color 150ms ease, background-color 150ms ease;
+  }
+  .ax-pill:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.24); }
+  .ax-pill:active { transform: scale(0.96); }
+  .ax-pill.live {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .ax-pill.selected {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
+    border-color: #FFFFFF;
+  }
+  .ax-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+  .ax-pill.live .ax-dot {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .ax-info {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 12px 13px;
+    border-radius: 13px;
+    background: rgba(10, 14, 19, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .ax-info.open { display: flex; }
+  .ax-info-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ax-info-title { font-size: 13.5px; font-weight: 700; color: #FFFFFF; }
+  .ax-info-badge { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+  .ax-info-grid { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; font-size: 12px; }
+  .ax-info-k { color: var(--muted); font-weight: 600; }
+  .ax-info-v { color: var(--text); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; word-break: break-all; }
+  .ax-info-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .ax-info-actions { display: flex; gap: 7px; margin-top: 2px; }
+
+  .sync-bar {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translate(-50%, -140%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 80;
+    padding: 8px 16px;
+    border-radius: 99px;
+    background: rgba(15, 19, 26, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #FFFFFF;
+    white-space: nowrap;
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease;
+  }
+  .sync-bar.show {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
+        <rect x="2" y="2" width="20" height="20" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+        <path d="M7.5 16V8.5L12 6l4.5 2.5V16" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="13" r="1.8" fill="var(--accent)"/>
+      </svg>
+      <h1>Home<span>OS</span></h1>
+      <span id="liveBadge" class="live-badge" title="Auto-syncing every 2s"><span class="live-badge-dot"></span>Live</span>
+    </div>
+    <input id="myName" class="name-input" type="text" placeholder="Your name" maxlength="24" />
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-sec="board">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Board
+    </button>
+    <button class="tab" data-sec="remote">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="4"/><circle cx="12" cy="8" r="2"/><line x1="12" y1="14" x2="12" y2="17"/></svg>
+      Remote
+    </button>
+    <button class="tab" data-sec="photos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      Media
+    </button>
+    <button class="tab" data-sec="wifi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+      Wi-Fi
+    </button>
+  </nav>
+
+  <!-- TAB 1: FAMILY BOARD -->
+  <section id="sec-board" class="section active">
+    <div>
+      <div class="sub-label">Groceries &amp; Errands</div>
+      <form id="groceryForm" class="composer stack">
+        <div class="composer">
+          <input id="groceryInput" type="text" placeholder="Add grocery or errand..." maxlength="80" autocomplete="off" />
+          <button type="submit" class="btn-primary">Add</button>
+        </div>
+        <input id="groceryDesc" type="text" placeholder="Optional details (brand, quantity, store)..." maxlength="220" autocomplete="off" style="height:36px;font-size:12.5px;" />
+      </form>
+      <div id="groceryList" class="list" style="margin-top:8px;"></div>
+      <button id="clearDoneBtn" class="btn-sec" style="display:none;margin-top:8px;">Clear Checked</button>
+    </div>
+
+    <div>
+      <div class="sub-label">Living Room Notes</div>
+      <form id="noteForm" class="composer stack">
+        <div class="composer">
+          <input id="noteInput" type="text" placeholder="Note headline for TV..." maxlength="160" autocomplete="off" />
+          <button type="submit" class="btn-primary">Post</button>
+        </div>
+        <input id="noteDesc" type="text" placeholder="Optional full description / details..." maxlength="260" autocomplete="off" style="height:36px;font-size:12.5px;" />
+      </form>
+      <div id="noteList" class="list" style="margin-top:8px;"></div>
+    </div>
+
+    <div>
+      <div class="sub-label">Countdowns</div>
+      <form id="cdForm" class="composer stack">
+        <input id="cdTitle" type="text" placeholder="Event name (e.g. Birthday, Trip)" maxlength="60" autocomplete="off" />
+        <input id="cdDesc" type="text" placeholder="Optional event details / location..." maxlength="220" autocomplete="off" style="height:36px;font-size:12.5px;" />
+        <div class="composer">
+          <input id="cdDate" type="date" />
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+      <div id="cdList" class="list" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: TV REMOTE, MEDIA, ROUTINES & ALERTS (ALWAYS-ON :3850) -->
+  <section id="sec-remote" class="section">
+    <div id="phoneNpCard" class="np-card">
+      <div class="np-top">
+        <img id="phoneNpArt" class="np-art" alt="" />
+        <div class="np-meta">
+          <div id="phoneNpTag" class="np-tag">NOW PLAYING</div>
+          <div id="phoneNpTitle" class="np-title">--</div>
+          <div id="phoneNpArtist" class="np-artist">--</div>
+          <div class="np-bar"><div id="phoneNpFill" class="np-fill"></div></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-sec" onclick="sendMedia('prev')">Prev</button>
+        <button id="phoneNpPlayBtn" class="btn-primary" style="height:36px;" onclick="sendMedia('playpause')">Play / Pause</button>
+        <button class="btn-sec" onclick="sendMedia('next')">Next</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sub-label">TV Power &amp; Home</div>
+      <div class="btn-row">
+        <button class="btn-primary" style="height:40px;" onclick="sendPower('wake')">Wake TV</button>
+        <button class="btn-sec" onclick="sendPower('home')">HomeOS</button>
+        <button class="btn-sec" onclick="sendPower('sleep')">Sleep Screen</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sub-label">TV Speaker Volume &amp; Global Media</div>
+      <div class="vol-row" style="margin-bottom:8px;">
+        <button class="btn-sec" onclick="sendVol('down')">Vol −</button>
+        <span id="volVal" class="vol-val">--%</span>
+        <button class="btn-sec" onclick="sendVol('up')">Vol +</button>
+        <button class="btn-sec" onclick="sendVol('mute')">Mute</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn-sec" onclick="sendMedia('prev')">Prev</button>
+        <button class="btn-sec" onclick="sendMedia('playpause')">Play / Pause</button>
+        <button class="btn-sec" onclick="sendMedia('next')">Next</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sub-label">Living-Room Routines &amp; Sleep Timer</div>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button class="btn-sec" onclick="runRoutine('movie')">Movie Night</button>
+        <button class="btn-sec" onclick="runRoutine('morning')">Morning</button>
+        <button class="btn-sec" onclick="runRoutine('bedtime')">Bedtime</button>
+      </div>
+      <div class="chip-row">
+        <button class="chip" onclick="setSleep(0)">Timer Off</button>
+        <button class="chip" onclick="setSleep(15)">15 min</button>
+        <button class="chip" onclick="setSleep(30)">30 min</button>
+        <button class="chip" onclick="setSleep(60)">60 min</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sub-label">Live Family Alert Banner (Works Over Netflix / YouTube)</div>
+      <div class="chip-row" style="margin-bottom:8px;">
+        <button class="chip" onclick="sendAlert('Dinner is ready!')">Dinner is ready</button>
+        <button class="chip" onclick="sendAlert('Delivery outside!')">Delivery outside</button>
+        <button class="chip" onclick="sendAlert('Gate is open')">Gate is open</button>
+      </div>
+      <form id="alertForm" class="composer">
+        <input id="alertInput" type="text" placeholder="Custom living-room alert..." maxlength="90" autocomplete="off" />
+        <button type="submit" class="btn-primary">Send</button>
+      </form>
+    </div>
+
+    <div>
+      <div class="sub-label">Show Any Link on TV (Maps, Websites, YouTube)</div>
+      <form id="urlForm" class="composer">
+        <input id="urlInput" type="text" placeholder="Paste Google Maps, site, or share link..." autocomplete="off" />
+        <button type="submit" class="btn-primary">Show</button>
+      </form>
+      <div id="castPad" class="cast-pad">
+        <span>TV Touch Trackpad</span>
+        <span class="cast-pad-sub">Drag to move TV cursor · Tap to click</span>
+      </div>
+      <div class="pad-bar">
+        <button type="button" class="btn-sec" onclick="sendCastCmd({action:'click'})">Click</button>
+        <button type="button" class="btn-sec" onclick="sendCastCmd({action:'scroll',dy:-320})">Scroll ▲</button>
+        <button type="button" class="btn-sec" onclick="sendCastCmd({action:'scroll',dy:320})">Scroll ▼</button>
+        <button type="button" class="btn-sec" onclick="sendCastCmd({action:'mode'})">9:16 / 16:9</button>
+        <button type="button" class="btn-sec" onclick="sendCastCmd({action:'back'})">Back</button>
+        <button type="button" class="btn-sec" onclick="sendCastCmd({action:'close'})">Close Cast</button>
+      </div>
+      <form id="castTypeForm" class="composer" style="margin-top:8px;">
+        <input id="castTypeInput" type="text" placeholder="Type search or text into TV page..." maxlength="160" autocomplete="off" style="min-height:38px;font-size:13px;" />
+        <button type="submit" class="btn-sec" style="height:38px;">Type</button>
+      </form>
+    </div>
+
+    <div>
+      <div class="sub-label">Launch TV Apps</div>
+      <div id="appGrid" class="app-grid">
+        <div class="empty">Loading TV apps...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: AMBIENT WALL PHOTOS & WI-FI FILE DROPZONE -->
+  <section id="sec-photos" class="section">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="sub-label" style="margin:0;">Family Gathering Instant Photo Cast</div>
+        <span id="photoCastBadge" style="font-size:11px;font-weight:600;color:var(--muted);">Ready</span>
+      </div>
+      <input id="castPhotoFile" type="file" accept="image/*" multiple style="display:none;" />
+      <button id="pickCastPhotoBtn" class="btn-primary" style="width:100%;">Cast Photos to TV (Live Slideshow)</button>
+      <div class="row-meta" style="margin-top:6px;">Pick 1 or multiple photos from your camera roll — projects full-screen on TV immediately!</div>
+      <div id="photoCastBar" class="btn-row" style="margin-top:10px;display:none;">
+        <button type="button" class="btn-sec" onclick="sendPhotoCast('prev')">◀ Prev</button>
+        <button type="button" class="btn-sec" onclick="sendPhotoCast('next')">Next ▶</button>
+        <button type="button" class="btn-sec" onclick="sendPhotoCast('close')">Close TV</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sub-label">Wi-Fi File &amp; APK Dropzone (Send Any File to TV)</div>
+      <input id="dropFile" type="file" style="display:none;" />
+      <button id="pickDropBtn" class="btn-primary" style="width:100%;">Send File or APK to TV</button>
+      <div class="row-meta" style="margin-top:6px;">Streams directly to TV storage (up to 80 MB) with zero USB sticks or cables.</div>
+      <div id="dropList" class="list" style="margin-top:9px;"></div>
+    </div>
+
+    <div>
+      <div class="sub-label">Ambient Wall Family Photos</div>
+      <input id="photoFile" type="file" accept="image/*" style="display:none;" />
+      <button id="pickPhotoBtn" class="btn-sec" style="width:100%;">Add Photo to Ambient Wall</button>
+      <div id="photoGrid" class="photo-grid" style="margin-top:9px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: WI-FI DEVICE NAMING & THEME -->
+  <section id="sec-wifi" class="section">
+    <div>
+      <div class="sub-label">TV Accent Theme</div>
+      <div id="themeChips" class="chip-row">
+        <button class="chip" data-accent="emerald">Emerald</button>
+        <button class="chip" data-accent="ocean">Ocean</button>
+        <button class="chip" data-accent="amber">Amber</button>
+        <button class="chip" data-accent="mono">Mono</button>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="sub-label" style="margin:0;">Alexa Smart TV (Sinric Pro 24/7)</div>
+        <span id="sinricStatus" style="font-size:11px;font-weight:600;color:var(--muted);">Not configured</span>
+      </div>
+      <div id="sinricVisualStrip" class="ax-pills"></div>
+      <div id="axDeviceInfo" class="ax-info"></div>
+      <div class="list" style="gap:7px;">
+        <input id="sinricKey" type="text" placeholder="Sinric Pro App Key" autocomplete="off" />
+        <input id="sinricSecret" type="password" placeholder="Sinric Pro App Secret" autocomplete="off" />
+        <input id="sinricTvId" type="text" placeholder="TV Device ID (Power, Volume %, Mute, Media, Apps)" autocomplete="off" />
+        <input id="sinricNotifyId" type="text" placeholder="Alexa Alert Doorbell ID (echoes every TV notification to Echo Dot!)" autocomplete="off" />
+        <input id="sinricMovieId" type="text" placeholder="Movie Night Switch ID (optional)" autocomplete="off" />
+        <input id="sinricAmbientId" type="text" placeholder="Ambient Wall Switch ID (optional)" autocomplete="off" />
+        <div class="composer">
+          <button class="btn-add" style="flex:1;" onclick="saveAlexaConfig()">Save &amp; Connect</button>
+          <button class="btn-sec" onclick="testEchoSync()">Test Echo</button>
+          <button class="btn-sec" onclick="clearAlexaConfig()">Disconnect</button>
+        </div>
+        <div class="row-meta" style="padding:2px;line-height:1.5;">
+          <b>Apps (HDMI / Ch):</b> 1 Netflix · 2 YouTube · 3 Brave · 4 Spotify · 5 Disney+ · 6 Max · 7 Apple TV · 8 Crunchyroll · 9 iQIYI · 10 WeTV · 11 YT Kids (AUX 1) · 12 VLC (AUX 2) · 13 HomeOS · 23 Live TV (TV)<br>
+          <b>Smart (Ch):</b> 14 Ambient (AUX 3) · 15 Movie Night (AUX 4) · 16 Bedtime (AUX 5) · 17 Boost RAM (AUX 6) · 18 Sleep 30m (AUX 7) · 19 Sleep 60m · 20 Dinner Alert · 21 Cancel Sleep · 22 Morning
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="sub-label" style="margin:0;">Spotify Live Sync (Echo Dot &amp; All Devices)</div>
+        <span id="spotifyStatus" style="font-size:11px;font-weight:600;color:var(--muted);">Not connected</span>
+      </div>
+      <div class="list" style="gap:7px;">
+        <input id="spClientId" type="text" placeholder="Spotify Client ID (from developer.spotify.com)" autocomplete="off" />
+        <div class="composer">
+          <button type="button" class="btn-primary" style="flex:1;" onclick="startSpotifyAuth()">1. Authorize Spotify</button>
+          <button type="button" class="btn-sec" onclick="disconnectSpotify()">Disconnect</button>
+        </div>
+        <input id="spCodeInput" type="text" placeholder="2. Paste redirected http://127.0.0.1:8888/callback?code=... URL" autocomplete="off" />
+        <button type="button" class="btn-sec" style="width:100%;" onclick="finishSpotifyAuth()">3. Connect Spotify Live Sync</button>
+        <div class="row-meta" style="line-height:1.45;">
+          Shows songs playing on your <b>Amazon Echo Dot</b>, iPhone, or Laptop live on the HomeOS TV Play Card &amp; Ambient Wall with HD album art.<br>
+          Redirect URI to add in Spotify Dashboard: <code style="color:var(--accent);">http://127.0.0.1:8888/callback</code>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="sub-label" style="margin:0;">Davao Smart Watch Alerts (TV + Echo Dot)</div>
+        <span id="watchChecked" style="font-size:11px;font-weight:600;color:var(--muted);">Checking...</span>
+      </div>
+      <div class="chip-row" style="margin-bottom:9px;">
+        <button type="button" id="watchQuakeChip" class="chip active" onclick="toggleWatch('quake')">Quake M5.0+ Watch: On</button>
+        <button type="button" id="watchRainChip" class="chip active" onclick="toggleWatch('rain')">Heavy Rain Watch: On</button>
+        <button type="button" class="chip" onclick="testWatchAlert()">Test Watch Alert</button>
+      </div>
+      <div id="watchSummary" class="row-meta">Monitors Mindanao earthquakes (M5.0+) and incoming Davao heavy rain every 15m.</div>
+    </div>
+
+    <div>
+      <div class="sub-label">Config Backup &amp; Restore</div>
+      <div class="composer">
+        <button class="btn-sec" style="flex:1;" onclick="downloadBackup()">Download Backup</button>
+        <input id="restoreFile" type="file" accept="application/json" style="display:none;" />
+        <button class="btn-sec" style="flex:1;" onclick="document.getElementById('restoreFile').click()">Restore JSON</button>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+        <div class="sub-label" style="margin:0;">Home Wi-Fi Devices</div>
+        <button class="btn-sec" style="height:30px;font-size:12px;" onclick="rescanLan()">Rescan</button>
+      </div>
+      <div id="wifiList" class="list">
+        <div class="empty">Open the System tab on TV or tap Rescan to list devices.</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="syncStatus" class="sync-bar">Connected to TV</div>
+
+<script>
+  const ACCENT_PALETTE = {
+    emerald: { hex: '#10B981', soft: 'rgba(16,185,129,0.16)', bg: '#080B0A', glow: '#122820' },
+    ocean:   { hex: '#38BDF8', soft: 'rgba(56,189,248,0.16)', bg: '#070B11', glow: '#11243B' },
+    amber:   { hex: '#F59E0B', soft: 'rgba(245,158,11,0.16)', bg: '#0D0A07', glow: '#2B1D0D' },
+    mono:    { hex: '#F1F5F9', soft: 'rgba(241,245,249,0.14)', bg: '#08090C', glow: '#1B1F28' }
+  };
+  const nameInput = document.getElementById('myName');
+  nameInput.value = localStorage.getItem('homeos_name') || '';
+  nameInput.addEventListener('input', () => localStorage.setItem('homeos_name', nameInput.value.trim()));
+
+  let statusTimer = null;
+  function setStatus(txt) {
+    const el = document.getElementById('syncStatus');
+    if (!el) return;
+    el.textContent = txt;
+    el.classList.add('show');
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  // Safe 2-tap inline confirm (works on iPhone PWA, Android & Laptop without blocked browser confirm() popups!)
+  function armConfirm(btn, defaultLabel, confirmLabel, onConfirmed) {
+    if (btn.dataset.armed === '1') {
+      btn.dataset.armed = '0';
+      btn.classList.remove('armed');
+      btn.textContent = defaultLabel;
+      onConfirmed();
+      return;
+    }
+    btn.dataset.armed = '1';
+    btn.classList.add('armed');
+    btn.textContent = confirmLabel || 'Confirm?';
+    setTimeout(() => {
+      if (btn.dataset.armed === '1') {
+        btn.dataset.armed = '0';
+        btn.classList.remove('armed');
+        btn.textContent = defaultLabel;
+      }
+    }, 3500);
+  }
+
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === btn));
+      document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + btn.dataset.sec));
+      if (btn.dataset.sec === 'remote') { loadApps(); loadVolume(); loadNowPlaying(); }
+      if (btn.dataset.sec === 'photos') { loadDroppedFiles(); loadPhotoCastStatus(); }
+      if (btn.dataset.sec === 'wifi') { loadLan(); loadAlexaConfig(); loadWatchConfig(); loadSpotifyConfig(); }
+    });
+  });
+
+  async function api(path, payload) {
+    const isGet = payload === undefined;
+    const url = isGet ? (path + (path.includes('?') ? '&' : '?') + '_t=' + Date.now()) : path;
+    const opts = isGet
+      ? { method: 'GET', cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } }
+      : {
+          method: 'POST',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        };
+    const res = await fetch(url, opts);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  let lastBoardSig = '';
+  let boardPollInFlight = false;
+
+  async function refreshBoard(path, payload, silent) {
+    const data = await api(path || '/api/board', payload);
+    const sig = JSON.stringify({
+      accent: data.accent,
+      groceries: data.groceries,
+      notes: data.notes,
+      countdowns: data.countdowns,
+      photos: data.photos
+    });
+    if (!silent || sig !== lastBoardSig) {
+      const changedRemotely = silent && lastBoardSig !== '' && sig !== lastBoardSig;
+      lastBoardSig = sig;
+      renderBoard(data);
+      if (changedRemotely) {
+        setStatus('Board updated from another device');
+      } else if (!silent) {
+        setStatus('Synced live with TV');
+      }
+    }
+  }
+
+  // Real-time background sync every 2s so edits from iPhone <-> Android <-> Laptop <-> TV appear automatically
+  async function pollBoardQuietly() {
+    if (boardPollInFlight) return;
+    if (document.querySelector('.del-btn.armed')) return; // Don't interrupt an armed 2-tap delete
+    boardPollInFlight = true;
+    try {
+      await refreshBoard('/api/board', undefined, true);
+    } catch (e) {} finally {
+      boardPollInFlight = false;
+    }
+  }
+  setInterval(pollBoardQuietly, 2000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pollBoardQuietly(); });
+  window.addEventListener('focus', () => { pollBoardQuietly(); });
+  window.addEventListener('pageshow', () => { pollBoardQuietly(); });
+
+  function renderBoard(data) {
+    if (data.accent && ACCENT_PALETTE[data.accent]) {
+      const p = ACCENT_PALETTE[data.accent];
+      document.documentElement.style.setProperty('--accent', p.hex);
+      document.documentElement.style.setProperty('--accent-soft', p.soft);
+      document.documentElement.style.setProperty('--bg', p.bg);
+      document.documentElement.style.setProperty('--bg-glow', p.glow);
+      document.querySelectorAll('#themeChips .chip').forEach(c => c.classList.toggle('active', c.dataset.accent === data.accent));
+    }
+
+    const groceries = data.groceries || [];
+    const notes = data.notes || [];
+    const cds = data.countdowns || [];
+    const photos = data.photos || [];
+
+    const gList = document.getElementById('groceryList');
+    gList.innerHTML = '';
+    if (groceries.length === 0) {
+      gList.innerHTML = '<div class="empty">No groceries yet.</div>';
+    } else {
+      groceries.forEach(g => {
+        const row = document.createElement('div');
+        row.className = 'row' + (g.done ? ' done' : '');
+        const chk = document.createElement('button');
+        chk.className = 'chk';
+        chk.textContent = g.done ? '✓' : '';
+        chk.onclick = () => refreshBoard('/api/grocery/toggle', { id: g.id });
+        const main = document.createElement('div');
+        main.className = 'row-main';
+        const txt = document.createElement('div');
+        txt.className = 'row-text';
+        txt.textContent = g.text;
+        main.appendChild(txt);
+        if (g.by) {
+          const meta = document.createElement('div');
+          meta.className = 'row-meta';
+          meta.textContent = g.by;
+          main.appendChild(meta);
+        }
+        const del = document.createElement('button');
+        del.className = 'del-btn';
+        del.textContent = 'Remove';
+        del.onclick = () => refreshBoard('/api/grocery/delete', { id: g.id });
+        row.appendChild(chk); row.appendChild(main); row.appendChild(del);
+        gList.appendChild(row);
+      });
+    }
+    document.getElementById('clearDoneBtn').style.display = groceries.some(g => g.done) ? 'inline-block' : 'none';
+
+    const nList = document.getElementById('noteList');
+    nList.innerHTML = '';
+    if (notes.length === 0) {
+      nList.innerHTML = '<div class="empty">No sticky notes yet.</div>';
+    } else {
+      notes.forEach(n => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        const main = document.createElement('div');
+        main.className = 'row-main';
+        main.innerHTML = '<div class="row-text"></div><div class="row-meta"></div>';
+        main.children[0].textContent = n.text;
+        main.children[1].textContent = (n.desc ? (n.desc + ' · ') : '') + (n.author || 'Family');
+        const del = document.createElement('button');
+        del.className = 'del-btn';
+        del.textContent = 'Remove';
+        del.onclick = () => armConfirm(del, 'Remove', 'Confirm?', () => refreshBoard('/api/note/delete', { id: n.id }));
+        row.appendChild(main); row.appendChild(del);
+        nList.appendChild(row);
+      });
+    }
+
+    const cList = document.getElementById('cdList');
+    cList.innerHTML = '';
+    if (cds.length === 0) {
+      cList.innerHTML = '<div class="empty">No countdowns saved yet.</div>';
+    } else {
+      cds.forEach(c => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        const main = document.createElement('div');
+        main.className = 'row-main';
+        main.innerHTML = '<div class="row-text"></div><div class="row-meta"></div>';
+        main.children[0].textContent = c.title;
+        main.children[1].textContent = c.date + (c.desc ? (' · ' + c.desc) : '');
+        const del = document.createElement('button');
+        del.className = 'del-btn';
+        del.textContent = 'Remove';
+        del.onclick = () => armConfirm(del, 'Remove', 'Confirm?', () => refreshBoard('/api/countdown/delete', { id: c.id }));
+        row.appendChild(main); row.appendChild(del);
+        cList.appendChild(row);
+      });
+    }
+
+    const pGrid = document.getElementById('photoGrid');
+    pGrid.innerHTML = '';
+    if (photos.length === 0) {
+      pGrid.innerHTML = '<div class="empty" style="grid-column:1/-1;">No Ambient Wall photos yet. Upload a family photo above.</div>';
+    } else {
+      photos.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+        const img = document.createElement('img');
+        img.src = p.url;
+        const del = document.createElement('button');
+        del.className = 'photo-del';
+        del.textContent = 'Delete';
+        del.onclick = () => refreshBoard('/api/photo/delete', { id: p.id });
+        card.appendChild(img); card.appendChild(del);
+        pGrid.appendChild(card);
+      });
+    }
+  }
+
+  async function loadApps() {
+    try {
+      const apps = await api('/api/apps');
+      const grid = document.getElementById('appGrid');
+      grid.innerHTML = '';
+      apps.forEach(a => {
+        const btn = document.createElement('button');
+        btn.className = 'app-btn';
+        btn.textContent = a.name;
+        btn.onclick = async () => {
+          await api('/api/tv/launch', { pkg: a.pkg });
+          setStatus('Opened ' + a.name + ' on TV');
+        };
+        grid.appendChild(btn);
+      });
+    } catch (e) {}
+  }
+
+  async function loadVolume() {
+    try {
+      const v = await api('/api/tv/volume');
+      document.getElementById('volVal').textContent = v.muted ? 'Mute' : (v.percent + '%');
+    } catch (e) {}
+  }
+
+  async function sendVol(action) {
+    try {
+      const v = await api('/api/tv/volume', { action });
+      document.getElementById('volVal').textContent = v.muted ? 'Mute' : (v.percent + '%');
+      setStatus('TV volume updated');
+    } catch (e) {}
+  }
+
+  async function sendPower(action) {
+    try {
+      await api('/api/tv/power', { action });
+      setStatus('Sent ' + action + ' command to TV');
+    } catch (e) {}
+  }
+
+  async function sendMedia(key) {
+    try {
+      await api('/api/tv/media', { key });
+      setStatus('Media command sent');
+      setTimeout(loadNowPlaying, 350);
+    } catch (e) {}
+  }
+
+  async function loadNowPlaying() {
+    try {
+      const d = await api('/api/now-playing');
+      const card = document.getElementById('phoneNpCard');
+      if (!d || !d.active) {
+        card.classList.remove('active');
+        return;
+      }
+      card.classList.add('active');
+      document.getElementById('phoneNpTag').textContent = (d.playing ? 'NOW PLAYING' : 'PAUSED') + (d.appName ? (' · ' + d.appName.toUpperCase()) : '');
+      document.getElementById('phoneNpTitle').textContent = d.title || d.appName || 'Active Media';
+      document.getElementById('phoneNpArtist').textContent = d.artist || d.album || '';
+      const art = document.getElementById('phoneNpArt');
+      if (d.art) { art.src = d.art; art.style.display = 'block'; }
+      else { art.style.display = 'none'; }
+      const pct = d.durationMs > 0 ? Math.min(100, Math.max(0, (d.positionMs / d.durationMs) * 100)) : 0;
+      document.getElementById('phoneNpFill').style.width = pct.toFixed(1) + '%';
+      document.getElementById('phoneNpPlayBtn').textContent = d.playing ? 'Pause' : 'Play';
+    } catch (e) {}
+  }
+  setInterval(() => {
+    const sec = document.getElementById('sec-remote');
+    if (sec && sec.classList.contains('active')) loadNowPlaying();
+  }, 3000);
+
+  async function runRoutine(name) {
+    try {
+      await api('/api/routine', { name });
+      setStatus('Routine "' + name + '" started on TV');
+    } catch (e) {}
+  }
+
+  async function setSleep(minutes) {
+    try {
+      const r = await api('/api/sleep-timer', { minutes });
+      setStatus(r.minutes > 0 ? ('Sleep Timer: ' + r.minutes + ' min') : 'Sleep Timer off');
+    } catch (e) {}
+  }
+
+  let cachedAlexaDevices = [];
+  let selectedAlexaKey = null;
+
+  function renderAlexaPills(cfg) {
+    const strip = document.getElementById('sinricVisualStrip');
+    if (!strip) return;
+    const live = !!(cfg && cfg.connected);
+    const items = [
+      {
+        key: 'tv',
+        name: 'Living Room TV',
+        type: 'Smart TV (Sinric Pro)',
+        id: (cfg && cfg.tvDeviceId) || '',
+        ok: !!(cfg && cfg.tvDeviceId),
+        live: !!(cfg && cfg.tvDeviceId && live),
+        transport: 'wss://ws.sinric.pro:443 (24/7)',
+        caps: 'Power, Volume %, Mute, Play/Pause/Next/Prev, 23 App & Smart Commands (Netflix, YouTube, Brave, Spotify, Disney+, Max, Apple TV, Live TV, Routines).',
+        actionLabel: 'Wake TV',
+        actionFn: () => sendPower('wake')
+      },
+      {
+        key: 'notify',
+        name: 'Echo Alert Sync',
+        type: 'Smart Doorbell (Echo Announcement)',
+        id: (cfg && cfg.notifyDeviceId) || '',
+        ok: !!(cfg && cfg.notifyDeviceId),
+        live: !!(cfg && cfg.notifyDeviceId && live),
+        transport: 'DoorbellPress + pushNotification',
+        caps: 'Triggers your Amazon Echo Dot chime & Alexa app notification whenever a Note, Grocery, Countdown, or Family Alert is sent.',
+        actionLabel: 'Test Echo',
+        actionFn: () => testEchoSync()
+      }
+    ];
+    if (cfg && cfg.movieDeviceId) {
+      items.push({
+        key: 'movie',
+        name: 'Movie Night',
+        type: 'Smart Switch (Scene)',
+        id: cfg.movieDeviceId,
+        ok: true,
+        live: live,
+        transport: 'wss://ws.sinric.pro:443 (24/7)',
+        caps: 'Triggers the Movie Night living-room routine via Alexa voice or routine.',
+        actionLabel: 'Run Movie Night',
+        actionFn: () => runRoutine('movie')
+      });
+    }
+    if (cfg && cfg.ambientDeviceId) {
+      items.push({
+        key: 'ambient',
+        name: 'Ambient Wall',
+        type: 'Smart Switch (Scene)',
+        id: cfg.ambientDeviceId,
+        ok: true,
+        live: live,
+        transport: 'wss://ws.sinric.pro:443 (24/7)',
+        caps: 'Toggles the OLED StandBy / 4K Aerial Ambient Wall on your TV.',
+        actionLabel: 'Wake HomeOS',
+        actionFn: () => sendPower('home')
+      });
+    }
+    // Support any future extra devices returned by /api/alexa/config
+    if (cfg && Array.isArray(cfg.extraDevices)) {
+      cfg.extraDevices.forEach((d, idx) => {
+        items.push({
+          key: 'extra_' + idx,
+          name: d.name || ('Device ' + (idx + 1)),
+          type: d.type || 'Sinric Pro Device',
+          id: d.id || '',
+          ok: !!d.id,
+          live: !!(d.id && live),
+          transport: d.transport || 'wss://ws.sinric.pro:443 (24/7)',
+          caps: d.caps || 'Connected via HomeOS Sinric Pro bridge.',
+          actionLabel: '',
+          actionFn: null
+        });
+      });
+    }
+    cachedAlexaDevices = items;
+    strip.innerHTML = '';
+    items.forEach(it => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ax-pill' + (it.live ? ' live' : '') + (selectedAlexaKey === it.key ? ' selected' : '');
+      btn.innerHTML = '<span class="ax-dot"></span><span></span><span style="opacity:0.68;font-weight:500;"></span>';
+      btn.children[1].textContent = it.name;
+      btn.children[2].textContent = '· ' + (it.ok ? (it.live ? 'Live' : 'Saved') : 'Not linked');
+      btn.onclick = () => toggleAlexaDeviceInfo(it.key);
+      strip.appendChild(btn);
+    });
+    renderAlexaDeviceInfo();
+  }
+
+  function toggleAlexaDeviceInfo(key) {
+    selectedAlexaKey = (selectedAlexaKey === key) ? null : key;
+    document.querySelectorAll('#sinricVisualStrip .ax-pill').forEach((el, i) => {
+      const dev = cachedAlexaDevices[i];
+      el.classList.toggle('selected', !!(dev && dev.key === selectedAlexaKey));
+    });
+    renderAlexaDeviceInfo();
+  }
+
+  function renderAlexaDeviceInfo() {
+    const box = document.getElementById('axDeviceInfo');
+    if (!box) return;
+    const dev = cachedAlexaDevices.find(d => d.key === selectedAlexaKey);
+    if (!dev) {
+      box.classList.remove('open');
+      box.innerHTML = '';
+      return;
+    }
+    box.classList.add('open');
+    const statusTxt = dev.live ? 'Connected & Live' : (dev.ok ? 'Saved (Reconnecting)' : 'Not Linked');
+    box.innerHTML =
+      '<div class="ax-info-head">'
+        + '<div class="ax-info-title"></div>'
+        + '<span class="ax-info-badge"></span>'
+      + '</div>'
+      + '<div class="ax-info-grid">'
+        + '<span class="ax-info-k">Type</span><span class="ax-info-v"></span>'
+        + '<span class="ax-info-k">Device ID</span><span class="ax-info-v"></span>'
+        + '<span class="ax-info-k">Channel</span><span class="ax-info-v"></span>'
+      + '</div>'
+      + '<div class="ax-info-desc"></div>'
+      + '<div class="ax-info-actions"></div>';
+    box.querySelector('.ax-info-title').textContent = dev.name;
+    box.querySelector('.ax-info-badge').textContent = statusTxt;
+    const vals = box.querySelectorAll('.ax-info-v');
+    vals[0].textContent = dev.type;
+    vals[1].textContent = dev.id || 'Not configured yet';
+    vals[2].textContent = dev.transport;
+    box.querySelector('.ax-info-desc').textContent = dev.caps;
+    const actRow = box.querySelector('.ax-info-actions');
+    if (dev.id) {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn-sec';
+      copyBtn.style.height = '32px';
+      copyBtn.style.fontSize = '12px';
+      copyBtn.textContent = 'Copy ID';
+      copyBtn.onclick = () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(dev.id).then(() => setStatus('Copied Device ID'));
+        } else {
+          setStatus('ID: ' + dev.id);
+        }
+      };
+      actRow.appendChild(copyBtn);
+    }
+    if (dev.actionLabel && dev.actionFn) {
+      const runBtn = document.createElement('button');
+      runBtn.type = 'button';
+      runBtn.className = 'btn-primary';
+      runBtn.style.height = '32px';
+      runBtn.style.fontSize = '12px';
+      runBtn.textContent = dev.actionLabel;
+      runBtn.onclick = dev.actionFn;
+      actRow.appendChild(runBtn);
+    }
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn-sec';
+    closeBtn.style.height = '32px';
+    closeBtn.style.fontSize = '12px';
+    closeBtn.style.marginLeft = 'auto';
+    closeBtn.textContent = 'Close';
+    closeBtn.onclick = () => toggleAlexaDeviceInfo(dev.key);
+    actRow.appendChild(closeBtn);
+  }
+
+  async function testEchoSync() {
+    try {
+      await api('/api/alert', { message: 'Echo Dot & TV notification sync verified!', from: 'Note · ' + (nameInput.value.trim() || 'HomeOS') });
+      setStatus('Test sent to TV & Echo Dot!');
+    } catch (e) {
+      setStatus('Test failed');
+    }
+  }
+
+  async function loadAlexaConfig() {
+    try {
+      const cfg = await api('/api/alexa/config');
+      document.getElementById('sinricKey').value = cfg.appKey || '';
+      const secEl = document.getElementById('sinricSecret');
+      secEl.value = '';
+      secEl.placeholder = cfg.hasSecret ? 'App Secret saved (leave blank to keep)' : 'Sinric Pro App Secret';
+      document.getElementById('sinricTvId').value = cfg.tvDeviceId || '';
+      document.getElementById('sinricNotifyId').value = cfg.notifyDeviceId || '';
+      document.getElementById('sinricMovieId').value = cfg.movieDeviceId || '';
+      document.getElementById('sinricAmbientId').value = cfg.ambientDeviceId || '';
+      const stEl = document.getElementById('sinricStatus');
+      stEl.textContent = cfg.status || 'Not configured';
+      stEl.style.color = cfg.connected ? 'var(--accent)' : 'var(--muted)';
+      renderAlexaPills(cfg);
+    } catch (e) {}
+  }
+
+  async function saveAlexaConfig() {
+    try {
+      const payload = {
+        appKey: document.getElementById('sinricKey').value.trim(),
+        appSecret: document.getElementById('sinricSecret').value.trim(),
+        tvDeviceId: document.getElementById('sinricTvId').value.trim(),
+        notifyDeviceId: document.getElementById('sinricNotifyId').value.trim(),
+        movieDeviceId: document.getElementById('sinricMovieId').value.trim(),
+        ambientDeviceId: document.getElementById('sinricAmbientId').value.trim()
+      };
+      const cfg = await api('/api/alexa/config', payload);
+      const stEl = document.getElementById('sinricStatus');
+      stEl.textContent = cfg.status || 'Connecting...';
+      stEl.style.color = cfg.connected ? 'var(--accent)' : 'var(--muted)';
+      setStatus('Alexa config saved — connecting to Sinric Pro...');
+      setTimeout(loadAlexaConfig, 2500);
+    } catch (e) {
+      setStatus('Failed to save Alexa config');
+    }
+  }
+
+  async function clearAlexaConfig() {
+    try {
+      await api('/api/alexa/config', { clear: true });
+      await loadAlexaConfig();
+      setStatus('Sinric Pro disconnected');
+    } catch (e) {}
+  }
+
+  async function downloadBackup() {
+    try {
+      const data = await api('/api/backup');
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'homeos-tv-backup.json';
+      a.click();
+      setStatus('Backup downloaded');
+    } catch (e) {}
+  }
+
+  document.getElementById('restoreFile').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const obj = JSON.parse(reader.result);
+        await api('/api/restore', obj);
+        await refreshBoard();
+        setStatus('Backup restored to TV!');
+      } catch (err) {
+        setStatus('Invalid backup JSON');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  async function sendAlert(message) {
+    if (!message || !message.trim()) return;
+    try {
+      await api('/api/alert', { message: message.trim(), from: nameInput.value.trim() || 'Family' });
+      setStatus('Alert sent to TV');
+    } catch (e) {}
+  }
+
+  async function loadLan() {
+    try {
+      const data = await api('/api/lan');
+      const list = document.getElementById('wifiList');
+      const devs = data.devices || [];
+      list.innerHTML = '';
+      if (devs.length === 0) {
+        list.innerHTML = '<div class="empty">No scan cached yet. Tap Rescan above.</div>';
+        return;
+      }
+      devs.forEach(d => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        const main = document.createElement('div');
+        main.className = 'row-main';
+        main.innerHTML = '<div class="row-text"></div><div class="row-meta"></div>';
+        main.children[0].textContent = d.label;
+        main.children[1].textContent = d.ip + (d.mac ? (' · ' + d.mac) : '');
+        row.appendChild(main);
+        if (!d.isSelf) {
+          const btn = document.createElement('button');
+          btn.className = 'btn-sec';
+          btn.style.height = '32px';
+          btn.style.fontSize = '12px';
+          btn.textContent = 'Name';
+          btn.onclick = async () => {
+            const next = prompt('Label for ' + d.ip + ' (leave blank to reset):', d.custom ? d.label : '');
+            if (next === null) return;
+            await refreshBoard('/api/device/name', { ip: d.ip, name: next });
+            setTimeout(loadLan, 3500);
+          };
+          row.appendChild(btn);
+        }
+        list.appendChild(row);
+      });
+    } catch (e) {}
+  }
+
+  async function rescanLan() {
+    setStatus('Scanning home Wi-Fi (~3s)...');
+    await api('/api/lan/scan', {});
+    setTimeout(() => { loadLan(); setStatus('Wi-Fi scan complete'); }, 3500);
+  }
+
+  document.getElementById('groceryForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const el = document.getElementById('groceryInput');
+    const descEl = document.getElementById('groceryDesc');
+    if (!el.value.trim()) return;
+    const t = el.value.trim(); el.value = '';
+    const dsc = descEl ? descEl.value.trim() : ''; if (descEl) descEl.value = '';
+    refreshBoard('/api/grocery/add', { text: t, desc: dsc, by: nameInput.value.trim() });
+  });
+
+  document.getElementById('clearDoneBtn').addEventListener('click', (e) => {
+    armConfirm(e.currentTarget, 'Clear Checked', 'Tap Again to Clear', () => refreshBoard('/api/grocery/clear-done', {}));
+  });
+
+  document.getElementById('noteForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const el = document.getElementById('noteInput');
+    const descEl = document.getElementById('noteDesc');
+    if (!el.value.trim()) return;
+    const t = el.value.trim(); el.value = '';
+    const dsc = descEl ? descEl.value.trim() : ''; if (descEl) descEl.value = '';
+    refreshBoard('/api/note/add', { text: t, desc: dsc, author: nameInput.value.trim() });
+  });
+
+  document.getElementById('cdForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const t = document.getElementById('cdTitle').value.trim();
+    const d = document.getElementById('cdDate').value;
+    const descEl = document.getElementById('cdDesc');
+    if (!t || !d) return;
+    document.getElementById('cdTitle').value = '';
+    const dsc = descEl ? descEl.value.trim() : ''; if (descEl) descEl.value = '';
+    refreshBoard('/api/countdown/add', { title: t, date: d, desc: dsc });
+  });
+
+  document.getElementById('alertForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const el = document.getElementById('alertInput');
+    sendAlert(el.value);
+    el.value = '';
+  });
+
+  document.getElementById('urlForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const el = document.getElementById('urlInput');
+    const url = el.value.trim();
+    if (!url) return;
+    el.value = '';
+    await api('/api/tv/open-url', { url });
+    setStatus('Opening link automatically on TV...');
+  });
+
+  async function sendCastCmd(payload) {
+    try {
+      await api('/api/cast/control', payload);
+      if (payload.action === 'close') setStatus('Closed TV Cast Viewer');
+      else if (payload.action === 'mode') setStatus('Switched TV Cast 9:16 / 16:9');
+    } catch (e) {}
+  }
+
+  document.getElementById('castTypeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const el = document.getElementById('castTypeInput');
+    const txt = el.value.trim();
+    if (!txt) return;
+    el.value = '';
+    await sendCastCmd({ action: 'text', text: txt, enter: true });
+    setStatus('Typed to TV page');
+  });
+
+  // Smooth Touchpad (iPhone, Android & Laptop Pointer Events)
+  (function initCastPad() {
+    const pad = document.getElementById('castPad');
+    if (!pad) return;
+    let active = false, moved = false, lastX = 0, lastY = 0, accX = 0, accY = 0, lastSend = 0;
+    function flushMove() {
+      if (Math.abs(accX) < 1 && Math.abs(accY) < 1) return;
+      const dx = Math.round(accX * 2.4), dy = Math.round(accY * 2.4);
+      accX = 0; accY = 0; lastSend = Date.now();
+      sendCastCmd({ action: 'move', dx, dy });
+    }
+    pad.addEventListener('pointerdown', (e) => {
+      active = true; moved = false; lastX = e.clientX; lastY = e.clientY; accX = 0; accY = 0;
+      try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    pad.addEventListener('pointermove', (e) => {
+      if (!active) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      if (Math.abs(dx) > 1.5 || Math.abs(dy) > 1.5) moved = true;
+      accX += dx; accY += dy;
+      if (Date.now() - lastSend >= 45) flushMove();
+    });
+    pad.addEventListener('pointerup', () => {
+      if (!active) return;
+      active = false;
+      if (!moved) {
+        sendCastCmd({ action: 'click' });
+      } else {
+        flushMove();
+      }
+    });
+    pad.addEventListener('pointercancel', () => { active = false; });
+  })();
+
+  // Family Gathering Instant Photo Cast
+  async function loadPhotoCastStatus() {
+    try {
+      const s = await api('/api/photocast/status');
+      renderPhotoCastStatus(s);
+    } catch (e) {}
+  }
+
+  function renderPhotoCastStatus(s) {
+    const badge = document.getElementById('photoCastBadge');
+    const bar = document.getElementById('photoCastBar');
+    if (!badge || !bar) return;
+    if (s && s.count > 0) {
+      badge.textContent = (s.active ? 'Live on TV · ' : 'Ready · ') + ((s.index || 0) + 1) + ' / ' + s.count;
+      badge.style.color = s.active ? 'var(--accent)' : 'var(--muted)';
+      bar.style.display = 'grid';
+    } else {
+      badge.textContent = 'Ready';
+      badge.style.color = 'var(--muted)';
+      bar.style.display = 'none';
+    }
+  }
+
+  async function sendPhotoCast(action) {
+    try {
+      const s = await api('/api/photocast/control', { action });
+      renderPhotoCastStatus(s);
+      if (action === 'close') setStatus('Closed Photo Cast on TV');
+    } catch (e) {}
+  }
+
+  function compressFileToDataUrl(file, maxW) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.88));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById('pickCastPhotoBtn').addEventListener('click', () => document.getElementById('castPhotoFile').click());
+  document.getElementById('castPhotoFile').addEventListener('change', async (e) => {
+    const files = Array.from((e.target.files || [])).slice(0, 12);
+    if (files.length === 0) return;
+    const sender = nameInput.value.trim() || 'Family';
+    for (let i = 0; i < files.length; i++) {
+      setStatus('Casting photo ' + (i + 1) + ' of ' + files.length + ' to TV...');
+      try {
+        const dataUrl = await compressFileToDataUrl(files[i], 1920);
+        const s = await api('/api/photocast/upload', { data: dataUrl, sender, replace: i === 0 });
+        renderPhotoCastStatus(s);
+      } catch (err) {}
+    }
+    setStatus('Photo Cast live on TV!');
+    e.target.value = '';
+  });
+
+  // Davao Smart Watch Alerts
+  let watchState = { quakeOn: true, rainOn: true };
+  async function loadWatchConfig() {
+    try {
+      const w = await api('/api/watch/config');
+      renderWatchConfig(w);
+    } catch (e) {}
+  }
+  function renderWatchConfig(w) {
+    if (!w) return;
+    watchState = { quakeOn: w.quakeOn !== false, rainOn: w.rainOn !== false };
+    const q = document.getElementById('watchQuakeChip');
+    const r = document.getElementById('watchRainChip');
+    const chk = document.getElementById('watchChecked');
+    const sum = document.getElementById('watchSummary');
+    if (q) { q.classList.toggle('active', watchState.quakeOn); q.textContent = 'Quake M5.0+ Watch: ' + (watchState.quakeOn ? 'On' : 'Off'); }
+    if (r) { r.classList.toggle('active', watchState.rainOn); r.textContent = 'Heavy Rain Watch: ' + (watchState.rainOn ? 'On' : 'Off'); }
+    if (chk) chk.textContent = w.lastChecked ? ('Checked ' + w.lastChecked) : 'Active';
+    if (sum && w.summary) sum.textContent = w.summary + ' · Auto-alerts TV & Echo Dot every 15m.';
+  }
+  async function toggleWatch(which) {
+    const next = {
+      quakeOn: which === 'quake' ? !watchState.quakeOn : watchState.quakeOn,
+      rainOn: which === 'rain' ? !watchState.rainOn : watchState.rainOn
+    };
+    try {
+      const w = await api('/api/watch/config', next);
+      renderWatchConfig(w);
+      setStatus('Davao Watch settings saved');
+    } catch (e) {}
+  }
+  async function testWatchAlert() {
+    try {
+      await api('/api/watch/test', {});
+      setStatus('Test Watch alert sent to TV & Echo Dot!');
+    } catch (e) {}
+  }
+
+  // Pure-JS SHA-256 for Spotify PKCE S256 (works over LAN http://192.168.x.x where crypto.subtle is unavailable)
+  function sha256Bytes(ascii) {
+    function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+    const m = Math.pow(2, 32), w = [], h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const k = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const bitLen = ascii.length * 8;
+    let s = ascii + '\x80';
+    while (s.length % 64 !== 56) s += '\x00';
+    for (let i = 0; i < s.length; i++) w[i >> 2] |= s.charCodeAt(i) << ((3 - i % 4) * 8);
+    w[w.length] = Math.floor(bitLen / m);
+    w[w.length] = bitLen & 0xffffffff;
+    for (let j = 0; j < w.length; ) {
+      const W = w.slice(j, j += 16);
+      const oldH = h.slice(0);
+      for (let i = 0; i < 64; i++) {
+        if (i >= 16) {
+          const w15 = W[i - 15], w2 = W[i - 2];
+          W[i] = ((W[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + W[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+        }
+        const a = h[0], e = h[4];
+        const t1 = (h[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & h[5]) ^ ((~e) & h[6])) + k[i] + (W[i] | 0)) | 0;
+        const t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]))) | 0;
+        h.unshift((t1 + t2) | 0); h[4] = (h[4] + t1) | 0; h.pop();
+      }
+      for (let i = 0; i < 8; i++) h[i] = (h[i] + oldH[i]) | 0;
+    }
+    const out = [];
+    for (let i = 0; i < 8; i++) for (let j = 3; j >= 0; j--) out.push((h[i] >>> (j * 8)) & 255);
+    return out;
+  }
+  function base64Url(bytes) {
+    let bin = '';
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  const SPOTIFY_REDIRECT = 'http://127.0.0.1:8888/callback';
+  async function loadSpotifyConfig() {
+    try {
+      const sp = await api('/api/spotify/config');
+      const cidEl = document.getElementById('spClientId');
+      if (cidEl && sp.clientId) cidEl.value = sp.clientId;
+      const st = document.getElementById('spotifyStatus');
+      if (st) {
+        st.textContent = sp.status || 'Not connected';
+        st.style.color = sp.connected ? 'var(--accent)' : 'var(--muted)';
+      }
+    } catch (e) {}
+  }
+
+  function startSpotifyAuth() {
+    const cid = (document.getElementById('spClientId').value || '').trim();
+    if (!cid) { setStatus('Paste your Spotify Client ID first'); return; }
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+    let verifier = '';
+    for (let i = 0; i < 64; i++) verifier += chars[Math.floor(Math.random() * chars.length)];
+    localStorage.setItem('homeos_sp_verifier', verifier);
+    localStorage.setItem('homeos_sp_cid', cid);
+    const challenge = base64Url(sha256Bytes(verifier));
+    const scope = 'user-read-playback-state user-read-currently-playing user-modify-playback-state';
+    const url = 'https://accounts.spotify.com/authorize?response_type=code'
+      + '&client_id=' + encodeURIComponent(cid)
+      + '&scope=' + encodeURIComponent(scope)
+      + '&redirect_uri=' + encodeURIComponent(SPOTIFY_REDIRECT)
+      + '&code_challenge_method=S256'
+      + '&code_challenge=' + encodeURIComponent(challenge);
+    window.open(url, '_blank');
+    setStatus('Approve in Spotify, then paste the redirected URL in Step 2');
+  }
+
+  async function finishSpotifyAuth() {
+    const cid = (document.getElementById('spClientId').value || localStorage.getItem('homeos_sp_cid') || '').trim();
+    const code = (document.getElementById('spCodeInput').value || '').trim();
+    const verifier = localStorage.getItem('homeos_sp_verifier') || '';
+    if (!cid || !code || !verifier) {
+      setStatus('Complete Step 1 (Authorize) and paste the redirected URL in Step 2');
+      return;
+    }
+    setStatus('Connecting Spotify to HomeOS TV...');
+    try {
+      const sp = await api('/api/spotify/exchange', { clientId: cid, code, codeVerifier: verifier, redirectUri: SPOTIFY_REDIRECT });
+      document.getElementById('spCodeInput').value = '';
+      const st = document.getElementById('spotifyStatus');
+      if (st) {
+        st.textContent = sp.status || 'Connected';
+        st.style.color = sp.connected ? 'var(--accent)' : 'var(--muted)';
+      }
+      setStatus(sp.connected ? 'Spotify Live Sync Connected!' : (sp.status || 'Connection failed'));
+    } catch (e) {
+      setStatus('Spotify connection failed');
+    }
+  }
+
+  async function disconnectSpotify() {
+    try {
+      const sp = await api('/api/spotify/disconnect', {});
+      const st = document.getElementById('spotifyStatus');
+      if (st) { st.textContent = sp.status || 'Disconnected'; st.style.color = 'var(--muted)'; }
+      setStatus('Spotify disconnected');
+    } catch (e) {}
+  }
+
+  document.querySelectorAll('#themeChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => refreshBoard('/api/theme', { accent: btn.dataset.accent }));
+  });
+
+  async function loadDroppedFiles() {
+    try {
+      const files = await api('/api/files');
+      renderDroppedFiles(files);
+    } catch (e) {}
+  }
+
+  function renderDroppedFiles(files) {
+    const list = document.getElementById('dropList');
+    list.innerHTML = '';
+    if (!Array.isArray(files) || files.length === 0) {
+      list.innerHTML = '<div class="empty">No dropped files on TV yet.</div>';
+      return;
+    }
+    files.forEach(f => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const main = document.createElement('div');
+      main.className = 'row-main';
+      main.innerHTML = '<div class="row-text"></div><div class="row-meta"></div>';
+      main.children[0].textContent = f.name;
+      const sz = f.sizeKb >= 1024 ? ((f.sizeKb / 1024).toFixed(1) + ' MB') : (f.sizeKb + ' KB');
+      main.children[1].textContent = sz + ' · Saved on TV';
+      const del = document.createElement('button');
+      del.className = 'del-btn';
+      del.textContent = 'Delete';
+      del.onclick = async () => {
+        const next = await api('/api/file/delete', { name: f.name });
+        renderDroppedFiles(next);
+        setStatus('Deleted ' + f.name);
+      };
+      row.appendChild(main); row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById('pickDropBtn').addEventListener('click', () => document.getElementById('dropFile').click());
+  document.getElementById('dropFile').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setStatus('Streaming ' + file.name + ' to TV...');
+    try {
+      const res = await fetch('/api/file/upload?name=' + encodeURIComponent(file.name), {
+        method: 'POST',
+        body: file
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const files = await res.json();
+      renderDroppedFiles(files);
+      setStatus('Sent ' + file.name + ' to TV!');
+    } catch (err) {
+      setStatus('Upload failed');
+    }
+    e.target.value = '';
+  });
+
+  document.getElementById('pickPhotoBtn').addEventListener('click', () => document.getElementById('photoFile').click());
+  document.getElementById('photoFile').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setStatus('Compressing & uploading photo...');
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = async () => {
+        const maxW = 1920;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const dataUrl = c.toDataURL('image/jpeg', 0.90);
+        try {
+          await refreshBoard('/api/photo/upload', { data: dataUrl });
+          setStatus('Photo added to TV Ambient Wall');
+        } catch (err) {
+          setStatus('Photo upload failed');
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  refreshBoard().catch(() => setStatus('Cannot reach TV'));
+</script>
+</body>
+</html>
