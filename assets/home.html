@@ -1114,10 +1114,8 @@
     gap: 4px;
     padding: 4px;
     border-radius: 9px;
-    background: rgba(8, 11, 16, 0.72);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(8, 11, 16, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     pointer-events: none;
   }
   .rt-pill {
@@ -1153,7 +1151,6 @@
     align-items: center;
     gap: 7px;
     pointer-events: none;
-    backdrop-filter: blur(8px);
   }
   .wx-day.active-day {
     border-color: var(--accent) !important;
@@ -1785,9 +1782,7 @@
     width: 60px;
     padding: 14px 10px 12px;
     border-radius: 30px;
-    background: rgba(11, 14, 20, 0.90);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
+    background: rgba(11, 14, 20, 0.95);
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     display: flex;
@@ -1841,9 +1836,7 @@
     position: fixed;
     inset: 0;
     z-index: 95;
-    background: rgba(4, 6, 10, 0.62);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(4, 6, 10, 0.78);
     display: flex;
     justify-content: flex-start;
     padding: max(27px, 5vh) max(48px, 5vw);
@@ -2125,6 +2118,12 @@
     color: #FFFFFF;
   }
 
+  /* Performance Containment for 60fps D-Pad Navigation on 2 GB TV RAM */
+  .app-tile, .wx-stat, .wx-day, .board-item, .quake-row, .action-tile, .cc-tile, .src-item {
+    contain: layout style paint;
+  }
+  .app-tile { will-change: transform; }
+
   /* Footer */
   .footer {
     display: flex;
@@ -2154,7 +2153,7 @@
             <polygon points="45,51 90,39 90,54 45,66" fill="var(--accent)"/>
             <polygon points="30,66 45,62 45,74 30,78" fill="var(--accent)" opacity="0.55"/>
           </svg>
-          <span class="brand-title" style="letter-spacing:-0.04em;font-weight:800;">Home<span style="color:var(--accent);font-weight:600;">OS</span></span>
+          <span class="brand-title" style="letter-spacing:-0.04em;font-weight:800;">Home<span style="color:var(--accent);font-weight:600;">OS</span><span style="font-size:10px;font-weight:600;color:var(--muted);letter-spacing:0.06em;margin-left:6px;text-transform:uppercase;">by KPD</span></span>
         </div>
         <nav class="tabs" id="tabBar">
           <div class="tab-btn active" data-tab="apps">
@@ -2481,7 +2480,7 @@
 
     <footer class="footer">
       <span id="footerHint">▲ ▼ ◀ ▶ Navigate · OK Launch · Hold OK Pin/Hide · BACK Top Bar</span>
-      <span>HomeOS v6.0</span>
+      <span>HomeOS v6.0 · by KPD</span>
     </footer>
   </div>
 
@@ -4473,7 +4472,7 @@
   };
   window.refreshNowPlaying();
   setInterval(renderNowPlayingProgress, 1000);
-  setInterval(window.refreshNowPlaying, 2500);
+  setInterval(window.refreshNowPlaying, 8000);
 
   let systemAutoRan = false;
   let telemetryTimer = null;

@@ -1,4 +1,4 @@
-Add-Type -AssemblyName System.Drawing
+﻿Add-Type -AssemblyName System.Drawing
 
 $drawableDir = "c:\Users\Paulo\Documents\Project_HomeOSTV\res\drawable"
 $assetsDir   = "c:\Users\Paulo\Documents\Project_HomeOSTV\assets"
@@ -150,7 +150,7 @@ $titleFont = New-Object System.Drawing.Font("Segoe UI", 104, [System.Drawing.Fon
 $subFont = New-Object System.Drawing.Font("Segoe UI", 32, [System.Drawing.FontStyle]::Regular)
 $gb.DrawString("Home", $titleFont, $whiteBrush, 485, 222)
 $gb.DrawString("OS", $titleFont, $accentBrush, 875, 222)
-$gb.DrawString("Living-Room Operating System", $subFont, $mutedBrush, 496, 405)
+$gb.DrawString("by KPD · Living-Room OS", $subFont, $mutedBrush, 496, 405)
 
 $banner.Save("$drawableDir\banner.png", [System.Drawing.Imaging.ImageFormat]::Png)
 $accentBrush.Dispose(); $whiteBrush.Dispose(); $mutedBrush.Dispose()
