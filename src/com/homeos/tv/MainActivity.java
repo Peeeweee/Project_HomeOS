@@ -154,6 +154,16 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
     }
 
     @Override
+    public void onTimersChanged(String json) {
+        if (webView != null) webView.evaluateJavascript("if(window.onTimersUpdate) window.onTimersUpdate(" + json + ");", null);
+    }
+
+    @Override
+    public void onTimerAlarm(String label) {
+        if (webView != null) webView.evaluateJavascript("if(window.showTimerAlarmCard) window.showTimerAlarmCard(" + JSONObject.quote(label) + ");", null);
+    }
+
+    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         int code = event.getKeyCode();
         int action = event.getAction();
@@ -386,6 +396,17 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
         @JavascriptInterface public String setSleepTimer(int minutes) {
             HomeOSDaemonService d = HomeOSDaemonService.getInstance();
             return d != null ? d.setSleepTimer(minutes) : "{\"minutes\":0}";
+        }
+        @JavascriptInterface public String getTimersJson() {
+            HomeOSDaemonService d = HomeOSDaemonService.getInstance();
+            return d != null ? d.getNamedTimersJson() : "[]";
+        }
+        @JavascriptInterface public String cancelTimer(String id) {
+            HomeOSDaemonService d = HomeOSDaemonService.getInstance();
+            return d != null ? d.cancelNamedTimer(id) : "[]";
+        }
+        @JavascriptInterface public void openUrlOnTv(String url) {
+            runOnUiThread(() -> appMgr().openUrlOnTv(url));
         }
 
         @JavascriptInterface public void boostMemory() {
