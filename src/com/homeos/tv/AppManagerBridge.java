@@ -195,6 +195,15 @@ public class AppManagerBridge {
                 obj.put("name", name);
                 obj.put("fav", favs.contains(pkg));
                 obj.put("hidden", hidden.contains(pkg));
+                boolean isSys = ri.activityInfo != null && ri.activityInfo.applicationInfo != null
+                    && (ri.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
+                obj.put("canUninstall", !isSys);
+                String ver = "";
+                try {
+                    android.content.pm.PackageInfo pi = pm.getPackageInfo(pkg, 0);
+                    if (pi != null && pi.versionName != null) ver = pi.versionName;
+                } catch (Exception ignored) {}
+                obj.put("ver", ver);
                 obj.put("icon", cachedIcon);
                 arr.put(obj);
             } catch (Exception ignored) {}
@@ -329,6 +338,19 @@ public class AppManagerBridge {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(i);
         } catch (Exception ignored) {}
+    }
+
+    public boolean uninstallApp(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
+        try {
+            Intent i = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(i);
+            return true;
+        } catch (Exception e) {
+            openAppDetails(pkg);
+            return false;
+        }
     }
 
     public void openSystemSettings() {
