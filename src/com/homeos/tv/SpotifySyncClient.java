@@ -46,6 +46,9 @@ public class SpotifySyncClient {
     private volatile String lastDeviceName = "";
     private volatile String lastStatus = "Not connected";
     private volatile boolean lastPlaying = false;
+    private volatile String lastArtistArtUrl = "";
+    private final java.util.Map<String, String> artistPhotoCache = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<String, String> artistNamePhotoCache = new java.util.concurrent.ConcurrentHashMap<>();
 
     public SpotifySyncClient(Context ctx, UpdateListener listener) {
         this.prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -65,6 +68,57 @@ public class SpotifySyncClient {
     public boolean isTrackActive() { return lastActive; }
     public boolean isTrackPlaying() { return lastActive && lastPlaying; }
     public String getNowPlayingJson() { return lastNowPlayingJson; }
+    public String getLastArtistArtUrl() { return lastArtistArtUrl; }
+
+    /** Looks up an official Spotify artist press photo by artist name (cached in RAM, async-safe) */
+    public String getArtistPhotoForName(String rawArtist) {
+        if (rawArtist == null || rawArtist.trim().isEmpty()) return lastArtistArtUrl;
+        String key = rawArtist.split(",")[0].trim().toLowerCase();
+        if (key.isEmpty()) return lastArtistArtUrl;
+        String cached = artistNamePhotoCache.get(key);
+        if (cached != null) return cached.isEmpty() ? lastArtistArtUrl : cached;
+        if (isConnected() && scheduler != null) {
+            artistNamePhotoCache.put(key, ""); // mark in-flight
+            scheduler.execute(() -> {
+                String found = searchSpotifyArtistPhoto(key);
+                if (!found.isEmpty()) {
+                    artistNamePhotoCache.put(key, found);
+                    lastArtistArtUrl = found;
+                    if (listener != null) listener.onSpotifyChanged(lastNowPlayingJson);
+                }
+            });
+        }
+        return lastArtistArtUrl;
+    }
+
+    private String searchSpotifyArtistPhoto(String artistName) {
+        HttpURLConnection conn = null;
+        try {
+            String token = ensureValidAccessToken();
+            if (token == null) return "";
+            String url = "https://api.spotify.com/v1/search?type=artist&limit=1&q=" + enc(artistName);
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(4500);
+            conn.setReadTimeout(4500);
+            conn.setRequestProperty("Authorization", "Bearer " + token);
+            if (conn.getResponseCode() == 200) {
+                JSONObject root = new JSONObject(readAll(conn.getInputStream()));
+                JSONObject artists = root.optJSONObject("artists");
+                JSONArray items = artists != null ? artists.optJSONArray("items") : null;
+                if (items != null && items.length() > 0) {
+                    JSONArray imgs = items.optJSONObject(0).optJSONArray("images");
+                    if (imgs != null && imgs.length() > 0) {
+                        return imgs.optJSONObject(0).optString("url", "");
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+        return "";
+    }
 
     public JSONObject getConfigStatusJson() {
         JSONObject obj = new JSONObject();
@@ -235,16 +289,19 @@ public class SpotifySyncClient {
             String title = item.optString("name", "");
 
             StringBuilder artists = new StringBuilder();
+            String primaryArtistId = "";
             JSONArray aArr = item.optJSONArray("artists");
             if (aArr != null) {
                 for (int i = 0; i < aArr.length(); i++) {
                     JSONObject a = aArr.optJSONObject(i);
                     if (a != null) {
+                        if (primaryArtistId.isEmpty()) primaryArtistId = a.optString("id", "");
                         if (artists.length() > 0) artists.append(", ");
                         artists.append(a.optString("name", ""));
                     }
                 }
             }
+            String artistArtUrl = fetchArtistPhotoCached(primaryArtistId, token);
 
             String albumName = "";
             String artUrl = "";
@@ -275,15 +332,52 @@ public class SpotifySyncClient {
             out.put("positionMs", progressMs);
             out.put("updatedAt", System.currentTimeMillis());
             out.put("art", artUrl);
+            out.put("artistArt", artistArtUrl);
 
             String nextJson = out.toString();
             lastActive = true;
             lastPlaying = playing;
             lastDeviceName = devName;
+            if (artistArtUrl != null && !artistArtUrl.isEmpty()) {
+                lastArtistArtUrl = artistArtUrl;
+                String firstArtist = artists.toString().split(",")[0].trim().toLowerCase();
+                if (!firstArtist.isEmpty()) artistNamePhotoCache.put(firstArtist, artistArtUrl);
+            }
             lastStatus = (playing ? "Playing on " : "Paused on ") + (devName.isEmpty() ? "Spotify" : devName);
             lastNowPlayingJson = nextJson;
             if (listener != null) listener.onSpotifyChanged(nextJson);
         } catch (Exception ignored) {}
+    }
+
+    private String fetchArtistPhotoCached(String artistId, String token) {
+        if (artistId == null || artistId.isEmpty() || token == null) return "";
+        String cached = artistPhotoCache.get(artistId);
+        if (cached != null) return cached;
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL("https://api.spotify.com/v1/artists/" + artistId).openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(4500);
+            conn.setReadTimeout(4500);
+            conn.setRequestProperty("Authorization", "Bearer " + token);
+            if (conn.getResponseCode() == 200) {
+                String body = readAll(conn.getInputStream());
+                JSONObject obj = new JSONObject(body);
+                JSONArray imgs = obj.optJSONArray("images");
+                if (imgs != null && imgs.length() > 0) {
+                    String u = imgs.optJSONObject(0).optString("url", "");
+                    if (!u.isEmpty()) {
+                        artistPhotoCache.put(artistId, u);
+                        return u;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+        artistPhotoCache.put(artistId, "");
+        return "";
     }
 
     private synchronized String ensureValidAccessToken() {
