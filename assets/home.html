@@ -136,10 +136,11 @@
     transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1), opacity 520ms ease;
   }
   body.ambient-active .shell {
-    transform: perspective(1400px) translate3d(0, 28px, -175px) rotateX(9deg) scale(0.85);
+    transform: scale(0.94);
     opacity: 0;
     pointer-events: none;
   }
+  body.ambient-active .cinema-photo-layer { display: none !important; }
 
   /* v5.0 Apple tvOS Floating Top Navigation */
   .topbar {
@@ -1567,7 +1568,7 @@
   .ambient {
     position: fixed;
     inset: 0;
-    background: radial-gradient(ellipse 75% 65% at 50% 45%, var(--amb-tint) 0%, #040507 78%);
+    background: #05070B;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1577,46 +1578,40 @@
     opacity: 0;
     pointer-events: none;
     visibility: hidden;
-    transform: perspective(1400px) translate3d(0, -18px, 140px) rotateX(-7deg) scale(1.14);
-    will-change: transform, opacity;
-    transition: transform 940ms cubic-bezier(0.16, 1, 0.3, 1), opacity 760ms ease, visibility 940ms ease;
+    transition: opacity 420ms ease, visibility 420ms ease;
   }
   .ambient.open {
     opacity: 1;
     pointer-events: auto;
     visibility: visible;
-    transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
   }
   .ambient .ambient-inner,
   .ambient .amb-music {
     opacity: 0;
-    transform: translate3d(0, 36px, 0) scale(0.94);
-    transition: transform 780ms cubic-bezier(0.16, 1, 0.3, 1) 180ms, opacity 620ms ease 180ms;
+    transform: translateY(18px);
+    transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 360ms ease;
   }
   .ambient.open .ambient-inner,
   .ambient.open .amb-music {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
   .ambient-bg {
     position: absolute;
-    inset: -36px;
+    inset: 0;
     background-size: cover;
     background-position: center;
     opacity: 0;
-    filter: saturate(1.1) brightness(0.84);
-    will-change: transform, opacity;
-    transition: opacity 2.2s ease, filter 700ms ease;
+    filter: brightness(0.88);
+    transition: opacity 1.5s ease;
     pointer-events: none;
   }
-  .ambient-bg.show { opacity: 0.78; }
-  .ambient-bg.kb-a { animation: kenBurnsA 32s ease-in-out infinite alternate; }
-  .ambient-bg.kb-b { animation: kenBurnsB 32s ease-in-out infinite alternate; }
+  .ambient-bg.show { opacity: 0.90; }
+  .ambient-bg.kb-a { animation: none; }
+  .ambient-bg.kb-b { animation: none; }
   .ambient.music-stage .ambient-bg.show {
-    filter: blur(18px) saturate(1.3) brightness(0.42);
-    transform: scale(1.25);
-    animation: none;
-    opacity: 0.72;
+    filter: brightness(0.62);
+    opacity: 0.90;
   }
   .amb-caption {
     position: absolute;
@@ -1632,7 +1627,7 @@
   .ambient-scrim {
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse 85% 80% at 50% 50%, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.82) 100%);
+    background: radial-gradient(ellipse 78% 72% at 50% 50%, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.78) 100%);
     pointer-events: none;
   }
   .amb-corner-clock {
@@ -1640,9 +1635,10 @@
     top: max(32px, 5.5vh);
     right: max(54px, 5.5vw);
     z-index: 2;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.42);
+    color: rgba(255, 255, 255, 0.72);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
     font-variant-numeric: tabular-nums;
     display: none;
   }
@@ -1664,22 +1660,24 @@
     letter-spacing: -5px;
     line-height: 0.95;
     font-variant-numeric: tabular-nums;
-    color: rgba(255, 255, 255, 0.94);
+    color: rgba(255, 255, 255, 0.96);
+    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
   }
   .amb-meta-line {
     margin-top: 18px;
     font-size: 16px;
-    font-weight: 400;
-    color: rgba(255, 255, 255, 0.56);
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.78);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
     letter-spacing: 0.02em;
   }
   .amb-cd {
     margin-top: 8px;
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.36);
+    color: rgba(255, 255, 255, 0.54);
   }
 
-  /* Music Mode: Pure Apple TV Full-Bleed Cover Art Stage */
+  /* Music Mode: Centered Apple TV Music Stage over Sharp 4K UHD Scenery */
   .amb-music {
     position: relative;
     z-index: 2;
@@ -1697,7 +1695,8 @@
     border-radius: 18px;
     object-fit: cover;
     background: #12141A;
-    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75);
     flex-shrink: 0;
   }
   .amb-m-meta {
@@ -1707,12 +1706,27 @@
     min-width: 0;
     flex: 1;
   }
+  .amb-m-artist-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .amb-m-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    display: none;
+    flex-shrink: 0;
+  }
   .amb-m-title {
     font-size: 38px;
     font-weight: 700;
     color: #FFFFFF;
     line-height: 1.1;
     letter-spacing: -0.9px;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -1721,7 +1735,8 @@
   .amb-m-artist {
     font-size: 20px;
     font-weight: 400;
-    color: rgba(255, 255, 255, 0.62);
+    color: rgba(255, 255, 255, 0.80);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2123,6 +2138,154 @@
   .app-tile.focused { will-change: transform; }
   body.pause-bg .cinema-photo-layer { animation-play-state: paused !important; }
 
+  /* Auto Day / Golden Hour / Night Cinema Adaptive Theme (Davao Sunrise & Sunset) */
+  body.mode-day .cinema-bg { opacity: 0.72; }
+  body.mode-golden .cinema-vignette {
+    background: radial-gradient(ellipse 85% 75% at 50% 45%, rgba(245, 158, 11, 0.08) 0%, rgba(16, 10, 6, 0.72) 100%);
+  }
+  body.mode-night .cinema-photo-layer.show { opacity: 0.44; }
+  body.mode-night .cinema-bg { opacity: 0.94; }
+
+  .timer-pill {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: #FFFFFF;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .timer-pill.active { display: inline-flex; }
+
+  /* Top 10 Discovery Shelf at Top of TV Apps Tab */
+  .tv-trend-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 7px;
+  }
+  .tv-trend-cats {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .tv-tcat {
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 2px solid rgba(255, 255, 255, 0.09);
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .tv-tcat.active { background: var(--accent-soft); border-color: var(--accent); color: #FFFFFF; }
+  .tv-tcat.focused, .tv-tcat:hover { background: #FFFFFF; border-color: #FFFFFF; color: #090C11; }
+
+  .tv-trend-grid {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 3px 2px 6px;
+    scrollbar-width: none;
+  }
+  .tv-trend-grid::-webkit-scrollbar { display: none; }
+  .tv-trend-card {
+    position: relative;
+    flex: 0 0 104px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.045);
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    contain: layout style paint;
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 140ms ease;
+  }
+  .tv-trend-card.focused, .tv-trend-card:hover {
+    border-color: var(--accent);
+    transform: scale(1.045);
+    z-index: 2;
+  }
+  .tv-trend-rank {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(8, 11, 16, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--accent);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 9.5px;
+    font-weight: 800;
+    z-index: 2;
+  }
+  .tv-trend-img {
+    width: 100%;
+    height: 112px;
+    object-fit: cover;
+    background: #12161E;
+    display: block;
+  }
+  .tv-trend-meta { padding: 6px 7px; display: flex; flex-direction: column; gap: 2px; }
+  .tv-trend-title { font-size: 10.5px; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tv-trend-sub { font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Reactive Adaptive Multi-Notification Stack (works over HomeOS AND Ambient Wall!) */
+  .alert-stack {
+    position: fixed;
+    right: max(48px, 5vw);
+    bottom: max(30px, 5.2vh);
+    z-index: 135;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: none;
+    max-width: 420px;
+  }
+  .alert-toast {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px 13px 13px;
+    border-radius: 14px;
+    background: rgba(13, 16, 23, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    transform: translateX(32px);
+    opacity: 0;
+    transition: transform 240ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 200ms ease;
+    max-width: 420px;
+  }
+  .alert-toast.show { transform: translateX(0); opacity: 1; }
+  .alert-toast .alert-bar { width: 4px; align-self: stretch; border-radius: 99px; background: var(--accent); flex-shrink: 0; }
+  .alert-toast .alert-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .alert-toast .alert-from { font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  .alert-toast .alert-msg { font-size: 13px; font-weight: 600; color: #F8FAFC; line-height: 1.3; word-break: break-word; }
+  .alert-toast .alert-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2.5px;
+    background: var(--accent);
+    transform-origin: left center;
+  }
+
   /* Footer */
   .footer {
     display: flex;
@@ -2178,6 +2341,7 @@
         </nav>
       </div>
       <div class="status-right">
+        <span id="timerHudPill" class="timer-pill"></span>
         <span id="sleepBadge" class="weather" style="display:none;"></span>
         <span id="weatherText" class="weather">Davao · --°C</span>
         <span id="clockText" class="clock">12:00 AM</span>
@@ -2283,6 +2447,21 @@
             <svg class="j-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span id="dropCountHint" class="tc-val">:3850</span>
           </span>
+        </div>
+
+        <div id="trendingSection">
+          <div class="tv-trend-head">
+            <span class="sec-label">Top 10 Trending</span>
+            <div id="tvTrendCats" class="tv-trend-cats">
+              <div class="tv-tcat active" data-tr="movies">Movies</div>
+              <div class="tv-tcat" data-tr="series">Shows</div>
+              <div class="tv-tcat" data-tr="music">PH Songs</div>
+              <div class="tv-tcat" data-tr="global_music">Global Songs</div>
+              <div class="tv-tcat" data-tr="anime">Anime</div>
+              <div class="tv-tcat" data-tr="videos">Videos</div>
+            </div>
+          </div>
+          <div id="trendingGrid" class="tv-trend-grid"></div>
         </div>
 
         <div id="favSection" style="display:none;">
@@ -2493,15 +2672,8 @@
     <span class="blackout-hint">Sleep Mode · Press any key to wake</span>
   </div>
 
-  <!-- Reactive Bottom-Right Toast Pill -->
-  <div id="alertBanner" class="alert-banner">
-    <div class="alert-bar"></div>
-    <div class="alert-body">
-      <span id="alertFrom" class="alert-from"></span>
-      <span id="alertMsg" class="alert-msg"></span>
-    </div>
-    <div id="alertProgress" class="alert-progress"></div>
-  </div>
+  <!-- Reactive Adaptive Multi-Notification Stack (supports up to 3 simultaneous toasts over HomeOS & Ambient Wall) -->
+  <div id="alertStack" class="alert-stack"></div>
 
   <!-- In-App Alexa Manual & Setup Drawer -->
   <div id="manualOverlay" class="manual-overlay">
@@ -2601,7 +2773,10 @@
       <img id="ambMArt" class="amb-m-art" alt="" />
       <div class="amb-m-meta">
         <div id="ambMTitle" class="amb-m-title">--</div>
-        <div id="ambMArtist" class="amb-m-artist">--</div>
+        <div class="amb-m-artist-row">
+          <img id="ambMAvatar" class="amb-m-avatar" alt="" />
+          <div id="ambMArtist" class="amb-m-artist">--</div>
+        </div>
         <div class="amb-m-prog-wrap">
           <div class="amb-m-track"><div id="ambMFill" class="amb-m-fill"></div></div>
           <div class="amb-m-times"><span id="ambMElapsed">0:00</span><span id="ambMTotal">0:00</span></div>
@@ -2732,6 +2907,21 @@
       <div class="dlg-actions">
         <div id="confirmCancelBtn" class="dlg-btn">Cancel</div>
         <div id="confirmOkBtn" class="dlg-btn danger">Confirm Delete</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HomeOS Branded Timer Alarm Card (Pops when any Living-Room Timer finishes) -->
+  <div id="timerAlarmModal" class="dialog-backdrop" style="z-index:110;">
+    <div class="dialog-card" style="border-color:var(--accent);">
+      <div class="dlg-kicker">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M5 3L2 6M22 6l-3-3"/></svg>
+        <span>HomeOS Timer Alarm</span>
+      </div>
+      <div id="timerAlarmTitle" class="dlg-title">Time's Up!</div>
+      <div id="timerAlarmDesc" class="dlg-desc">Your living-room timer has finished.</div>
+      <div class="dlg-actions">
+        <div id="timerAlarmDismissBtn" class="dlg-btn focused" onclick="closeTimerAlarm()">Dismiss (OK)</div>
       </div>
     </div>
   </div>
@@ -2909,32 +3099,37 @@
     } catch (e) {}
   }
 
-  let alertTimeout = null;
   window.showFamilyAlert = function (msg, from) {
-    if (ambientOpen) closeAmbient();
-    const el = document.getElementById('alertBanner');
-    const prog = document.getElementById('alertProgress');
+    const stack = document.getElementById('alertStack');
+    if (!stack) return;
     const sender = (from || 'Family').trim();
     const isQuick = sender.toLowerCase() === 'alexa' || sender.toLowerCase() === 'routine';
     const durationMs = isQuick ? 4200 : 7500;
 
-    document.getElementById('alertMsg').textContent = msg;
-    document.getElementById('alertFrom').textContent = sender;
-
-    el.classList.remove('show');
-    if (prog) {
-      prog.style.transition = 'none';
-      prog.style.transform = 'scaleX(1)';
+    // Cap at 3 simultaneous stacked notifications (evict oldest cleanly)
+    while (stack.children.length >= 3) {
+      stack.removeChild(stack.firstElementChild);
     }
-    void el.offsetWidth;
-    el.classList.add('show');
-    if (prog) {
+
+    const toast = document.createElement('div');
+    toast.className = 'alert-toast';
+    toast.innerHTML = '<div class="alert-bar"></div><div class="alert-body"><span class="alert-from"></span><span class="alert-msg"></span></div><div class="alert-progress"></div>';
+    toast.querySelector('.alert-from').textContent = sender;
+    toast.querySelector('.alert-msg').textContent = msg;
+    const prog = toast.querySelector('.alert-progress');
+    prog.style.transform = 'scaleX(1)';
+    stack.appendChild(toast);
+
+    requestAnimationFrame(() => {
+      toast.classList.add('show');
       prog.style.transition = 'transform ' + durationMs + 'ms linear';
       prog.style.transform = 'scaleX(0)';
-    }
-    // Audio chime is played natively via HomeOSDaemonService (STREAM_MUSIC) so it works everywhere without WebView gesture lock
-    clearTimeout(alertTimeout);
-    alertTimeout = setTimeout(() => el.classList.remove('show'), durationMs);
+    });
+
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 240);
+    }, durationMs);
   };
 
   let manualOpen = false;
@@ -3240,16 +3435,16 @@
     if (e.target && e.target.id === 'sourceOverlay') closeSourceOverlay();
   });
 
-  // v6.1 Curated 4K/HD Aerial Scenic Gallery (Ken Burns animated on BOTH HomeOS & Ambient Wall)
+  // Native 1080p High-Quality (q=94) Aerial Scenic Gallery — pixel-exact for 1920x1080 TV panel without overflowing 2 GB TV GPU VRAM
   const AERIAL_SCENES = [
-    { url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=85', label: 'Swiss Alps · Starlight Ridge' },
-    { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85', label: 'Yosemite · Alpine Valley' },
-    { url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=85', label: 'Misty Highlands · Dawn' },
-    { url: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1920&q=85', label: 'Deep Ocean · Dusk Swell' },
-    { url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=85', label: 'Dolomites · Cloud Peak' },
-    { url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1920&q=85', label: 'Metropolitan · Twilight Skyline' },
-    { url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1920&q=85', label: 'Nordic Sky · Aurora' },
-    { url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=85', label: 'Pacific Coast · Golden Tide' }
+    { url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=94', label: 'Swiss Alps · Starlight Ridge · HD' },
+    { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=94', label: 'Yosemite · Alpine Valley · HD' },
+    { url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=94', label: 'Misty Highlands · Dawn · HD' },
+    { url: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1920&q=94', label: 'Deep Ocean · Dusk Swell · HD' },
+    { url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=94', label: 'Dolomites · Cloud Peak · HD' },
+    { url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1920&q=94', label: 'Metropolitan · Twilight Skyline · HD' },
+    { url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1920&q=94', label: 'Nordic Sky · Aurora · HD' },
+    { url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=94', label: 'Pacific Coast · Golden Tide · HD' }
   ];
 
   let homeBgIdx = Math.floor(Math.random() * AERIAL_SCENES.length);
@@ -3292,21 +3487,35 @@
     const mc = document.getElementById('ambMClock');
     if (mc) mc.textContent = document.getElementById('clockText').textContent;
 
-    if (npState && npState.active) {
+    if (npState && npState.active && npState.title) {
       ov.classList.add('music-stage');
-      document.getElementById('ambMTitle').textContent = npState.title || 'Active Media';
-      document.getElementById('ambMArtist').textContent = npState.artist || npState.appName || '';
+      document.getElementById('ambMTitle').textContent = npState.title;
+      const artistTxt = (npState.artist || npState.appName || '');
+      const appSuffix = (npState.appName && !artistTxt.toLowerCase().includes(npState.appName.toLowerCase())) ? (' · ' + npState.appName) : '';
+      document.getElementById('ambMArtist').textContent = artistTxt + appSuffix;
       const art = document.getElementById('ambMArt');
       if (npState.art) {
-        art.src = npState.art;
+        if (art.src !== npState.art) {
+          art.onerror = () => { art.style.display = 'none'; };
+          art.src = npState.art;
+        }
         art.style.display = 'block';
-        const bgA = document.getElementById('ambBg');
-        const bgB = document.getElementById('ambBgB');
-        bgA.style.backgroundImage = 'url("' + npState.art + '")';
-        bgA.classList.add('show');
-        if (bgB) bgB.classList.remove('show');
       } else {
+        art.removeAttribute('src');
         art.style.display = 'none';
+      }
+      const av = document.getElementById('ambMAvatar');
+      if (av) {
+        if (npState.artistArt) {
+          if (av.src !== npState.artistArt) {
+            av.onerror = () => { av.style.display = 'none'; };
+            av.src = npState.artistArt;
+          }
+          av.style.display = 'block';
+        } else {
+          av.removeAttribute('src');
+          av.style.display = 'none';
+        }
       }
     } else {
       ov.classList.remove('music-stage');
@@ -3315,7 +3524,6 @@
 
   function updateAmbientSlide() {
     updateAmbientMusicStage();
-    if (npState && npState.active && npState.art) return;
     const pool = getActivePhotoPool();
     const item = pool[ambientPhotoIdx % pool.length];
     ambientPhotoIdx = (ambientPhotoIdx + 1) % pool.length;
@@ -4057,6 +4265,12 @@
         const npBtns = Array.from(document.querySelectorAll('#npControls .np-btn'));
         if (npBtns.length > 0) gridRows.push(npBtns);
       }
+      const trendCats = Array.from(document.querySelectorAll('#tvTrendCats .tv-tcat'));
+      if (trendCats.length > 0) gridRows.push(trendCats);
+      const trendingGrid = document.getElementById('trendingGrid');
+      if (trendingGrid && trendingGrid.children.length > 0) {
+        gridRows.push(Array.from(trendingGrid.children));
+      }
       [favGrid, streamGrid, mediaGrid, allGrid].forEach(g => {
         if (!g) return;
         const cols = getGridCols(g);
@@ -4196,6 +4410,9 @@
       const tabName = tabBtns[activeTabIdx].dataset.tab;
       if (tabName === 'apps') {
         updateSpotlightForElement(target);
+        if (target.classList.contains('tv-trend-card')) {
+          try { target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+        }
         scrollContainerToShow(appsPanel, target, rowIdx === 0);
       } else if (tabName === 'family') {
         if (target.classList.contains('note-item')) {
@@ -4375,8 +4592,14 @@
     if (!npState.active) return;
     const dur = npState.durationMs || 0;
     const progRow = document.getElementById('npProgRow');
+    const ambFill = document.getElementById('ambMFill');
+    const ambEl = document.getElementById('ambMElapsed');
+    const ambTot = document.getElementById('ambMTotal');
     if (dur <= 0) {
       if (progRow) progRow.style.display = 'none';
+      if (ambFill) ambFill.style.width = '0%';
+      if (ambEl) ambEl.textContent = '0:00';
+      if (ambTot) ambTot.textContent = '--:--';
       return;
     }
     if (progRow) progRow.style.display = 'flex';
@@ -4387,37 +4610,44 @@
     const tm = document.getElementById('npTime');
     if (fill) fill.style.width = pct.toFixed(1) + '%';
     if (tm) tm.textContent = fmtMediaTime(pos) + ' / ' + fmtMediaTime(dur);
-    const ambFill = document.getElementById('ambMFill');
-    const ambEl = document.getElementById('ambMElapsed');
-    const ambTot = document.getElementById('ambMTotal');
     if (ambFill) ambFill.style.width = pct.toFixed(1) + '%';
     if (ambEl) ambEl.textContent = fmtMediaTime(pos);
     if (ambTot) ambTot.textContent = fmtMediaTime(dur);
   }
 
+  let npClearTimer = null;
   window.onNowPlayingUpdate = function (data) {
     const hero = document.getElementById('heroStage');
     if (!hero) return;
     const wasActive = hero.classList.contains('playing-mode');
     if (!data || !data.active) {
-      npState = { active: false };
-      hero.classList.remove('playing-mode');
-      document.getElementById('heroArtWash').style.backgroundImage = 'none';
-      sampleAlbumGlow(null);
-      if (wasActive && tabBtns[activeTabIdx].dataset.tab === 'apps') {
-        buildNavRowsForActiveTab();
-        renderFocus();
-      }
+      // Debounce 2.5s so track-to-track transitions on Spotify never glitch/flash Ambient Mode
+      clearTimeout(npClearTimer);
+      npClearTimer = setTimeout(() => {
+        npState = { active: false };
+        hero.classList.remove('playing-mode');
+        document.getElementById('heroArtWash').style.backgroundImage = 'none';
+        sampleAlbumGlow(null);
+        if (ambientOpen) updateAmbientMusicStage();
+        if (wasActive && tabBtns[activeTabIdx].dataset.tab === 'apps') {
+          buildNavRowsForActiveTab();
+          renderFocus();
+        }
+      }, 2500);
       return;
     }
+    clearTimeout(npClearTimer);
+    // Ignore transient empty metadata frames emitted mid-track-switch
+    if (!data.title && !data.art && npState && npState.active) return;
 
     npState = {
       active: true,
       playing: !!data.playing,
       appName: data.appName || '',
-      title: data.title || '',
-      artist: data.artist || data.album || '',
-      art: data.art || '',
+      title: data.title || (npState && npState.title) || '',
+      artist: data.artist || data.album || (npState && npState.artist) || '',
+      art: data.art || (npState && npState.title === data.title ? npState.art : '') || '',
+      artistArt: data.artistArt || (npState && npState.artist === (data.artist || data.album) ? npState.artistArt : '') || '',
       positionMs: data.positionMs || 0,
       durationMs: data.durationMs || 0,
       updatedAt: data.updatedAt || Date.now()
@@ -4475,6 +4705,137 @@
       try { window.onNowPlayingUpdate(JSON.parse(HomeOSBridge.getNowPlayingJson())); } catch (e) {}
     }
   };
+  // Auto Day / Golden Hour / Night Cinema Adaptive Theme (Davao local time)
+  function applyDavaoDayNight() {
+    const now = new Date();
+    const mins = now.getHours() * 60 + now.getMinutes();
+    document.body.classList.remove('mode-day', 'mode-golden', 'mode-night');
+    if (mins >= 360 && mins < 1065) {          // 6:00 AM - 5:45 PM
+      document.body.classList.add('mode-day');
+    } else if (mins >= 1065 && mins < 1125) {  // 5:45 PM - 6:45 PM
+      document.body.classList.add('mode-golden');
+    } else {                                   // 6:45 PM - 6:00 AM
+      document.body.classList.add('mode-night');
+    }
+  }
+  applyDavaoDayNight();
+  setInterval(applyDavaoDayNight, 60000);
+
+  // Live Living-Room Named Timers HUD + Alarm Card
+  let activeTimersCache = [];
+  let timerAlarmOpen = false;
+
+  function formatTimerClock(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    const mm = h > 0 ? String(m).padStart(2, '0') : String(m);
+    const ss = String(r).padStart(2, '0');
+    return h > 0 ? (h + ':' + mm + ':' + ss) : (mm + ':' + ss);
+  }
+
+  function renderTimerHudPill() {
+    const pill = document.getElementById('timerHudPill');
+    if (!pill) return;
+    const now = Date.now();
+    const live = activeTimersCache
+      .map(t => ({ ...t, rem: Math.max(0, Math.ceil((t.endMs - now) / 1000)) }))
+      .filter(t => t.rem > 0)
+      .sort((a, b) => a.rem - b.rem);
+    if (live.length === 0) {
+      pill.classList.remove('active');
+      pill.textContent = '';
+      return;
+    }
+    const next = live[0];
+    const extra = live.length > 1 ? (' +' + (live.length - 1)) : '';
+    pill.textContent = next.label + ' · ' + formatTimerClock(next.rem) + extra;
+    pill.classList.add('active');
+  }
+
+  window.onTimersUpdate = function (arr) {
+    activeTimersCache = Array.isArray(arr) ? arr : [];
+    renderTimerHudPill();
+  };
+
+  window.showTimerAlarmCard = function (label) {
+    timerAlarmOpen = true;
+    const t = document.getElementById('timerAlarmTitle');
+    const d = document.getElementById('timerAlarmDesc');
+    if (t) t.textContent = (label || 'Timer') + ' — Time\'s Up!';
+    if (d) d.textContent = 'Your HomeOS living-room timer "' + (label || 'Timer') + '" has finished.';
+    const m = document.getElementById('timerAlarmModal');
+    if (m) m.classList.add('open');
+  };
+
+  function closeTimerAlarm() {
+    timerAlarmOpen = false;
+    const m = document.getElementById('timerAlarmModal');
+    if (m) m.classList.remove('open');
+    renderFocus();
+  }
+
+  if (window.HomeOSBridge && HomeOSBridge.getTimersJson) {
+    try { window.onTimersUpdate(JSON.parse(HomeOSBridge.getTimersJson())); } catch (e) {}
+  }
+  setInterval(renderTimerHudPill, 1000);
+
+  // Top 10 Trending Shelf at Top of TV Apps Tab (Instant cache + automatic real-time chart updates)
+  let currentTvTrendKind = 'movies';
+  let lastTvTrendSig = '';
+
+  function renderTvTrendingCards(items) {
+    const grid = document.getElementById('trendingGrid');
+    if (!grid || !Array.isArray(items) || items.length === 0) return;
+    const sig = currentTvTrendKind + ':' + items.map(x => x.title).join('|');
+    if (sig === lastTvTrendSig && grid.children.length > 0) return;
+    lastTvTrendSig = sig;
+    grid.innerHTML = '';
+    items.slice(0, 10).forEach((it, idx) => {
+      const card = document.createElement('div');
+      card.className = 'tv-trend-card';
+      card.innerHTML = '<span class="tv-trend-rank">#' + (it.rank || (idx + 1)) + '</span><img class="tv-trend-img" loading="eager" alt="" /><div class="tv-trend-meta"><div class="tv-trend-title"></div><div class="tv-trend-sub"></div></div>';
+      card.querySelector('.tv-trend-img').src = it.img || '';
+      card.querySelector('.tv-trend-title').textContent = it.title || '';
+      card.querySelector('.tv-trend-sub').textContent = it.sub || it.kind || '';
+      card.addEventListener('click', () => {
+        if (window.HomeOSBridge && HomeOSBridge.openUrlOnTv && it.url) {
+          HomeOSBridge.openUrlOnTv(it.url);
+        }
+      });
+      grid.appendChild(card);
+    });
+    grid.scrollLeft = 0;
+    if (tabBtns[activeTabIdx] && tabBtns[activeTabIdx].dataset.tab === 'apps') {
+      buildNavRowsForActiveTab();
+      renderFocus();
+    }
+  }
+
+  async function loadTvTrendingShelf(kind, silent) {
+    if (kind) currentTvTrendKind = kind;
+    document.querySelectorAll('#tvTrendCats .tv-tcat').forEach(c => c.classList.toggle('active', c.dataset.tr === currentTvTrendKind));
+    if (!silent) {
+      try {
+        const cached = JSON.parse(localStorage.getItem('homeos_tr_' + currentTvTrendKind) || 'null');
+        if (Array.isArray(cached) && cached.length > 0) renderTvTrendingCards(cached);
+      } catch (e) {}
+    }
+    try {
+      const res = await fetch('http://127.0.0.1:3850/api/trending?kind=' + encodeURIComponent(currentTvTrendKind) + '&_t=' + Date.now());
+      const items = await res.json();
+      if (!Array.isArray(items) || items.length === 0) return;
+      try { localStorage.setItem('homeos_tr_' + currentTvTrendKind, JSON.stringify(items.slice(0, 10))); } catch (e) {}
+      renderTvTrendingCards(items);
+    } catch (e) {}
+  }
+  document.querySelectorAll('#tvTrendCats .tv-tcat').forEach(btn => {
+    btn.addEventListener('click', () => loadTvTrendingShelf(btn.dataset.tr, false));
+  });
+  loadTvTrendingShelf('movies', false);
+  setInterval(() => loadTvTrendingShelf(currentTvTrendKind, true), 5 * 60000);
+
   window.refreshNowPlaying();
   setInterval(renderNowPlayingProgress, 1000);
   setInterval(window.refreshNowPlaying, 8000);
@@ -4671,6 +5032,7 @@
   document.addEventListener('keydown', (e) => {
     resetIdleTimer();
     if (blackoutOpen) { e.preventDefault(); window.setBlackoutSleep(false); return; }
+    if (timerAlarmOpen) { e.preventDefault(); closeTimerAlarm(); return; }
     if (ambientOpen) { e.preventDefault(); closeAmbient(); return; }
     if (confirmOpen) {
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); confirmFocusIdx = (confirmFocusIdx + 1) % 2; playUiTick('move'); renderFocus(); }
@@ -4768,6 +5130,7 @@
   window.handleBack = function () {
     playUiTick('back');
     if (confirmOpen) { closeConfirmDialog(); return "handled"; }
+    if (timerAlarmOpen) { closeTimerAlarm(); return "handled"; }
     if (detailOpen) { closeDetailInspector(); return "handled"; }
     if (blackoutOpen) { window.setBlackoutSleep(false); return "handled"; }
     if (ambientOpen) { closeAmbient(); return "handled"; }
