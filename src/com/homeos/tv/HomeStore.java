@@ -31,11 +31,17 @@ public class HomeStore {
     private static final String KEY_DEVICE_NAMES = "device_names";
     private static final String KEY_ACCENT = "accent_theme";
     private static final String KEY_SINRIC = "sinric_config";
+    private static final String KEY_CAST_HISTORY = "cast_history";
+    private static final String KEY_PINNED_LINKS = "pinned_links";
+    private static final String KEY_WATCHLIST = "watchlist";
 
     private static final int MAX_GROCERIES = 40;
     private static final int MAX_NOTES = 12;
     private static final int MAX_COUNTDOWNS = 10;
     private static final int MAX_PHOTOS = 8;
+    private static final int MAX_CAST_HISTORY = 10;
+    private static final int MAX_PINNED_LINKS = 12;
+    private static final int MAX_WATCHLIST = 24;
 
     private final SharedPreferences prefs;
     private final File photosDir;
@@ -223,6 +229,9 @@ public class HomeStore {
             root.put("notes", loadArray(KEY_NOTES));
             root.put("countdowns", loadArray(KEY_COUNTDOWNS));
             root.put("photos", listPhotosArray());
+            root.put("castHistory", loadArray(KEY_CAST_HISTORY));
+            root.put("pinnedLinks", loadArray(KEY_PINNED_LINKS));
+            root.put("watchlist", loadArray(KEY_WATCHLIST));
             root.put("deviceNames", getDeviceNamesObject());
             root.put("accent", getAccent());
             root.put("tvIp", tvIp != null ? tvIp : "");
@@ -231,6 +240,117 @@ public class HomeStore {
             root.put("ts", System.currentTimeMillis());
         } catch (Exception ignored) {}
         return root.toString();
+    }
+
+    // --- CAST HISTORY, PINNED LINKS & FAMILY WATCHLIST ---
+
+    public synchronized void recordCastHistory(String url) {
+        String u = clean(url, 320);
+        if (u.isEmpty()) return;
+        try {
+            String host = u;
+            try {
+                java.net.URI parsed = java.net.URI.create(u.startsWith("http") ? u : ("https://" + u));
+                if (parsed.getHost() != null) host = parsed.getHost().replaceFirst("^www\\.", "");
+            } catch (Exception ignored) {}
+            JSONArray old = loadArray(KEY_CAST_HISTORY);
+            JSONArray next = new JSONArray();
+            JSONObject item = new JSONObject();
+            item.put("id", makeId());
+            item.put("url", u);
+            item.put("host", clean(host, 48));
+            item.put("ts", System.currentTimeMillis());
+            next.put(item);
+            for (int i = 0; i < old.length() && next.length() < MAX_CAST_HISTORY; i++) {
+                JSONObject prev = old.optJSONObject(i);
+                if (prev != null && !u.equalsIgnoreCase(prev.optString("url"))) {
+                    next.put(prev);
+                }
+            }
+            saveArray(KEY_CAST_HISTORY, next);
+        } catch (Exception ignored) {}
+    }
+
+    public synchronized boolean pinLink(String title, String url) {
+        String u = clean(url, 320);
+        if (u.isEmpty()) return false;
+        String t = clean(title, 48);
+        if (t.isEmpty()) {
+            try {
+                java.net.URI parsed = java.net.URI.create(u.startsWith("http") ? u : ("https://" + u));
+                t = parsed.getHost() != null ? parsed.getHost().replaceFirst("^www\\.", "") : u;
+            } catch (Exception e) { t = u; }
+        }
+        try {
+            JSONArray old = loadArray(KEY_PINNED_LINKS);
+            JSONArray next = new JSONArray();
+            JSONObject item = new JSONObject();
+            item.put("id", makeId());
+            item.put("title", clean(t, 48));
+            item.put("url", u);
+            next.put(item);
+            for (int i = 0; i < old.length() && next.length() < MAX_PINNED_LINKS; i++) {
+                JSONObject prev = old.optJSONObject(i);
+                if (prev != null && !u.equalsIgnoreCase(prev.optString("url"))) next.put(prev);
+            }
+            saveArray(KEY_PINNED_LINKS, next);
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    public synchronized boolean unpinLink(String id) {
+        if (id == null || id.isEmpty()) return false;
+        try {
+            JSONArray arr = loadArray(KEY_PINNED_LINKS);
+            JSONArray next = new JSONArray();
+            boolean removed = false;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                if (id.equals(o.optString("id"))) removed = true;
+                else next.put(o);
+            }
+            if (removed) saveArray(KEY_PINNED_LINKS, next);
+            return removed;
+        } catch (Exception e) { return false; }
+    }
+
+    public synchronized boolean addWatchlistItem(String title, String kind, String poster, String by) {
+        String t = clean(title, 90);
+        if (t.isEmpty()) return false;
+        try {
+            JSONArray old = loadArray(KEY_WATCHLIST);
+            JSONArray next = new JSONArray();
+            JSONObject item = new JSONObject();
+            item.put("id", makeId());
+            item.put("title", t);
+            item.put("kind", clean(kind, 24));
+            item.put("poster", clean(poster, 320));
+            item.put("by", clean(by, 24));
+            item.put("ts", System.currentTimeMillis());
+            next.put(item);
+            for (int i = 0; i < old.length() && next.length() < MAX_WATCHLIST; i++) {
+                JSONObject prev = old.optJSONObject(i);
+                if (prev != null && !t.equalsIgnoreCase(prev.optString("title"))) next.put(prev);
+            }
+            saveArray(KEY_WATCHLIST, next);
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    public synchronized boolean deleteWatchlistItem(String id) {
+        if (id == null || id.isEmpty()) return false;
+        try {
+            JSONArray arr = loadArray(KEY_WATCHLIST);
+            JSONArray next = new JSONArray();
+            boolean removed = false;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                if (id.equals(o.optString("id"))) removed = true;
+                else next.put(o);
+            }
+            if (removed) saveArray(KEY_WATCHLIST, next);
+            return removed;
+        } catch (Exception e) { return false; }
     }
 
     // --- GROCERIES / ERRANDS ---
