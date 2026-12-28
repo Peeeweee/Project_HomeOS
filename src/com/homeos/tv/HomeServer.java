@@ -52,6 +52,9 @@ public class HomeServer {
         String getSpotifyConfigJson();
         String onSpotifyExchange(JSONObject data);
         String onSpotifyDisconnect();
+        String getTimersJson();
+        String onAddTimer(String label, int seconds);
+        String onDeleteTimer(String id);
     }
 
     private final Context context;
@@ -122,12 +125,30 @@ public class HomeServer {
         }, "HomeOS-HTTP");
         acceptThread.setDaemon(true);
         acceptThread.start();
+        startTrendingAutoRefresh();
+    }
+
+    private java.util.concurrent.ScheduledExecutorService trendScheduler;
+    private void startTrendingAutoRefresh() {
+        if (trendScheduler != null) return;
+        trendScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "HomeOS-TrendPrewarm");
+            t.setDaemon(true);
+            return t;
+        });
+        trendScheduler.scheduleAtFixedRate(() -> {
+            String[] kinds = new String[] { "movies", "series", "music", "global_music", "anime", "videos" };
+            for (String k : kinds) {
+                try { fetchTrendingCached(k, true); } catch (Exception ignored) {}
+            }
+        }, 1, 10 * 60, java.util.concurrent.TimeUnit.SECONDS);
     }
 
     public void stop() {
         running = false;
         try { if (serverSocket != null) serverSocket.close(); } catch (Exception ignored) {}
         if (pool != null) pool.shutdownNow();
+        if (trendScheduler != null) { trendScheduler.shutdownNow(); trendScheduler = null; }
     }
 
     public boolean isRunning() {
@@ -286,6 +307,19 @@ public class HomeServer {
                     socket.close();
                     return;
                 }
+                if ("/api/timers".equals(path)) {
+                    String json = actions != null ? actions.getTimersJson() : "[]";
+                    sendResponse(out, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
+                    socket.close();
+                    return;
+                }
+                if ("/api/trending".equals(path)) {
+                    String kind = extractQueryParam(query, "kind");
+                    String json = fetchTrendingCached(kind);
+                    sendResponse(out, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
+                    socket.close();
+                    return;
+                }
                 if ("/api/tv/volume".equals(path)) {
                     String json = actions != null ? actions.onVolume("get") : "{\"percent\":0,\"muted\":false}";
                     sendResponse(out, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
@@ -346,6 +380,36 @@ public class HomeServer {
                     case "/api/countdown/delete":
                         mutated = store.deleteCountdown(req.optString("id"));
                         break;
+                    case "/api/link/pin":
+                        mutated = store.pinLink(req.optString("title", ""), req.optString("url", ""));
+                        break;
+                    case "/api/link/unpin":
+                        mutated = store.unpinLink(req.optString("id"));
+                        break;
+                    case "/api/watchlist/add":
+                        mutated = store.addWatchlistItem(
+                            req.optString("title", ""),
+                            req.optString("kind", "Movie"),
+                            req.optString("poster", ""),
+                            req.optString("by", "Family"));
+                        if (mutated && actions != null) actions.onAlert("Added to Watchlist: " + req.optString("title", ""), "Board · Watchlist");
+                        break;
+                    case "/api/watchlist/delete":
+                        mutated = store.deleteWatchlistItem(req.optString("id"));
+                        break;
+                    case "/api/timer/add": {
+                        int secs = req.has("seconds") ? req.optInt("seconds", 60) : (req.optInt("minutes", 10) * 60);
+                        String tJson = actions != null ? actions.onAddTimer(req.optString("label", ""), secs) : "[]";
+                        sendResponse(out, 200, "application/json; charset=utf-8", tJson.getBytes(StandardCharsets.UTF_8));
+                        socket.close();
+                        return;
+                    }
+                    case "/api/timer/delete": {
+                        String tJson = actions != null ? actions.onDeleteTimer(req.optString("id", "")) : "[]";
+                        sendResponse(out, 200, "application/json; charset=utf-8", tJson.getBytes(StandardCharsets.UTF_8));
+                        socket.close();
+                        return;
+                    }
                     case "/api/photo/upload":
                         mutated = store.savePhotoBase64(req.optString("data"));
                         break;
@@ -495,6 +559,154 @@ public class HomeServer {
         } catch (Exception e) {
             try { socket.close(); } catch (Exception ignored) {}
         }
+    }
+
+    private final java.util.Map<String, String> trendCache = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<String, Long> trendTs = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private String fetchTrendingCached(String rawKind) {
+        return fetchTrendingCached(rawKind, false);
+    }
+
+    private String fetchTrendingCached(String rawKind, boolean forceRefresh) {
+        String kind = (rawKind == null || rawKind.isEmpty()) ? "movies" : rawKind.toLowerCase();
+        Long ts = trendTs.get(kind);
+        String cached = trendCache.get(kind);
+        if (!forceRefresh && cached != null && ts != null && (System.currentTimeMillis() - ts) < 10 * 60_000L) {
+            return cached;
+        }
+        org.json.JSONArray out = new org.json.JSONArray();
+        try {
+            if ("movies".equals(kind) || "series".equals(kind)) {
+                String u = "https://v3-cinemeta.strem.io/catalog/" + ("movies".equals(kind) ? "movie" : "series") + "/top.json";
+                String body = simpleHttp("GET", u, null);
+                if (body != null) {
+                    org.json.JSONArray metas = new JSONObject(body).optJSONArray("metas");
+                    if (metas != null) {
+                        for (int i = 0; i < Math.min(10, metas.length()); i++) {
+                            JSONObject m = metas.optJSONObject(i);
+                            if (m == null) continue;
+                            String name = m.optString("name", "");
+                            JSONObject item = new JSONObject();
+                            item.put("rank", i + 1);
+                            item.put("title", name);
+                            String yr = m.optString("releaseInfo", "");
+                            String rt = m.optString("imdbRating", "");
+                            item.put("sub", yr + (rt.isEmpty() ? "" : (" · ★ " + rt)));
+                            item.put("img", m.optString("poster", ""));
+                            item.put("kind", "movies".equals(kind) ? "Movie" : "Show");
+                            item.put("url", "https://www.youtube.com/results?search_query=" + java.net.URLEncoder.encode(name + " official trailer", "UTF-8"));
+                            out.put(item);
+                        }
+                    }
+                }
+            } else if ("anime".equals(kind)) {
+                String q = "{\"query\":\"{ Page(page:1,perPage:10){ media(type:ANIME,sort:TRENDING_DESC){ title{english romaji} coverImage{large} averageScore siteUrl } } }\"}";
+                String body = simpleHttp("POST", "https://graphql.anilist.co", q);
+                if (body != null) {
+                    JSONObject data = new JSONObject(body).optJSONObject("data");
+                    JSONObject page = data != null ? data.optJSONObject("Page") : null;
+                    org.json.JSONArray media = page != null ? page.optJSONArray("media") : null;
+                    if (media != null) {
+                        for (int i = 0; i < media.length(); i++) {
+                            JSONObject a = media.optJSONObject(i);
+                            if (a == null) continue;
+                            JSONObject t = a.optJSONObject("title");
+                            String name = t != null ? (t.optString("english", "").isEmpty() ? t.optString("romaji", "Anime") : t.optString("english")) : "Anime";
+                            JSONObject cov = a.optJSONObject("coverImage");
+                            int score = a.optInt("averageScore", 0);
+                            JSONObject item = new JSONObject();
+                            item.put("rank", i + 1);
+                            item.put("title", name);
+                            item.put("sub", score > 0 ? ("Crunchyroll · " + score + "%") : "Trending Anime");
+                            item.put("img", cov != null ? cov.optString("large", "") : "");
+                            item.put("kind", "Anime");
+                            item.put("url", "https://www.youtube.com/results?search_query=" + java.net.URLEncoder.encode(name + " anime trailer", "UTF-8"));
+                            out.put(item);
+                        }
+                    }
+                }
+            } else if ("music".equals(kind) || "global_music".equals(kind)) {
+                String region = "global_music".equals(kind) ? "us" : "ph";
+                String tag = "global_music".equals(kind) ? "Global Top" : "PH Top";
+                String body = simpleHttp("GET", "https://rss.applemarketingtools.com/api/v2/" + region + "/music/most-played/10/songs.json", null);
+                if (body != null) {
+                    JSONObject feed = new JSONObject(body).optJSONObject("feed");
+                    org.json.JSONArray res = feed != null ? feed.optJSONArray("results") : null;
+                    if (res != null) {
+                        for (int i = 0; i < res.length(); i++) {
+                            JSONObject s = res.optJSONObject(i);
+                            if (s == null) continue;
+                            String name = s.optString("name", "");
+                            String art = s.optString("artistName", "");
+                            JSONObject item = new JSONObject();
+                            item.put("rank", i + 1);
+                            item.put("title", name);
+                            item.put("sub", art + " · " + tag);
+                            item.put("img", s.optString("artworkUrl100", "").replace("100x100bb", "400x400bb"));
+                            item.put("kind", tag);
+                            item.put("sq", true);
+                            item.put("url", "https://www.youtube.com/results?search_query=" + java.net.URLEncoder.encode(name + " " + art + " official music video", "UTF-8"));
+                            out.put(item);
+                        }
+                    }
+                }
+            } else if ("videos".equals(kind)) {
+                String body = simpleHttp("GET", "https://itunes.apple.com/ph/rss/topmovies/limit=10/json", null);
+                if (body != null) {
+                    JSONObject feed = new JSONObject(body).optJSONObject("feed");
+                    org.json.JSONArray entries = feed != null ? feed.optJSONArray("entry") : null;
+                    if (entries != null) {
+                        for (int i = 0; i < Math.min(10, entries.length()); i++) {
+                            JSONObject e = entries.optJSONObject(i);
+                            if (e == null) continue;
+                            JSONObject nm = e.optJSONObject("im:name");
+                            String name = nm != null ? nm.optString("label", "") : "";
+                            org.json.JSONArray imgs = e.optJSONArray("im:image");
+                            String img = (imgs != null && imgs.length() > 0) ? imgs.optJSONObject(imgs.length() - 1).optString("label", "") : "";
+                            JSONObject item = new JSONObject();
+                            item.put("rank", i + 1);
+                            item.put("title", name);
+                            item.put("sub", "YouTube Trailer · PH #" + (i + 1));
+                            item.put("img", img);
+                            item.put("kind", "Video");
+                            item.put("url", "https://www.youtube.com/results?search_query=" + java.net.URLEncoder.encode(name + " official trailer 4K", "UTF-8"));
+                            out.put(item);
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        String json = out.toString();
+        if (out.length() > 0) {
+            trendCache.put(kind, json);
+            trendTs.put(kind, System.currentTimeMillis());
+        }
+        return json;
+    }
+
+    private String simpleHttp(String method, String urlStr, String jsonBody) {
+        java.net.HttpURLConnection conn = null;
+        try {
+            conn = (java.net.HttpURLConnection) new java.net.URL(urlStr).openConnection();
+            conn.setRequestMethod(method);
+            conn.setConnectTimeout(6000);
+            conn.setReadTimeout(6000);
+            conn.setRequestProperty("User-Agent", "HomeOS-TV/6.0");
+            if (jsonBody != null) {
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json");
+                try (OutputStream os = conn.getOutputStream()) { os.write(jsonBody.getBytes(StandardCharsets.UTF_8)); }
+            }
+            if (conn.getResponseCode() != 200) return null;
+            try (InputStream is = conn.getInputStream(); ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = is.read(buf)) > 0) bos.write(buf, 0, n);
+                return bos.toString("UTF-8");
+            }
+        } catch (Exception e) { return null; }
+        finally { if (conn != null) conn.disconnect(); }
     }
 
     private String extractQueryParam(String query, String key) {
