@@ -1,0 +1,12 @@
+# Build & APK outputs
+build/
+dist/
+
+# Signing keystores (keep private)
+*.jks
+*.keystore
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+*.log
