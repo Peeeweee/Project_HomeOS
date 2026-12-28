@@ -34,7 +34,11 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 24/7 Always-On Foreground Service for HomeOS TV v4.0.
@@ -54,6 +58,8 @@ public class HomeOSDaemonService extends Service {
         void onSleepMode(boolean active);
         void onSleepTimerChanged(int remainingMin);
         void onMediaChanged(String json);
+        void onTimersChanged(String json);
+        void onTimerAlarm(String label);
     }
 
     private static volatile HomeOSDaemonService instance;
@@ -78,6 +84,17 @@ public class HomeOSDaemonService extends Service {
     private Runnable sleepTimerRunnable;
     private long sleepTimerEndMs = 0;
 
+    private static class NamedTimer {
+        final String id;
+        final String label;
+        final long endMs;
+        final Runnable task;
+        NamedTimer(String id, String label, long endMs, Runnable task) {
+            this.id = id; this.label = label; this.endMs = endMs; this.task = task;
+        }
+    }
+    private final Map<String, NamedTimer> namedTimers = new ConcurrentHashMap<>();
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -95,7 +112,11 @@ public class HomeOSDaemonService extends Service {
             @Override public void onBoardChanged() { notifyBoardChanged(); }
             @Override public void onAlert(String message, String from) { triggerAlert(message, from); }
             @Override public void onLaunchApp(String pkg) { mainHandler.post(() -> appManager.launchApp(pkg)); }
-            @Override public void onOpenUrl(String url) { mainHandler.post(() -> appManager.openUrlOnTv(url)); }
+            @Override public void onOpenUrl(String url) {
+                store.recordCastHistory(url);
+                notifyBoardChanged();
+                mainHandler.post(() -> appManager.openUrlOnTv(url));
+            }
             @Override public String onVolume(String action) { return handleVolume(action); }
             @Override public String getLightweightAppsJson() { return appManager.getLightweightAppsJson(); }
             @Override public String getLanDevicesJson() { return netScanner.getLastScanJson(); }
@@ -132,6 +153,9 @@ public class HomeOSDaemonService extends Service {
                 if (spotifySync != null) spotifySync.disconnect();
                 return spotifySync != null ? spotifySync.getConfigStatusJson().toString() : "{}";
             }
+            @Override public String getTimersJson() { return getNamedTimersJson(); }
+            @Override public String onAddTimer(String label, int seconds) { return addNamedTimerSeconds(label, seconds); }
+            @Override public String onDeleteTimer(String id) { return cancelNamedTimer(id); }
             @Override public String getWatchConfigJson() {
                 return watchMonitor != null ? watchMonitor.getStatusJson().toString() : "{}";
             }
@@ -336,7 +360,21 @@ public class HomeOSDaemonService extends Service {
 
     private String mergeNowPlaying(String localJson) {
         boolean localPlaying = localJson != null && localJson.contains("\"playing\":true");
-        if (localPlaying) return localJson;
+        if (localPlaying) {
+            // Enrich local TV Spotify/music playback with official Spotify Artist Press Photo!
+            if (spotifySync != null && !localJson.contains("\"artistArt\"")) {
+                try {
+                    JSONObject obj = new JSONObject(localJson);
+                    String artist = obj.optString("artist", "");
+                    String aArt = spotifySync.getArtistPhotoForName(artist);
+                    if (aArt != null && !aArt.isEmpty()) {
+                        obj.put("artistArt", aArt);
+                        return obj.toString();
+                    }
+                } catch (Exception ignored) {}
+            }
+            return localJson;
+        }
         if (spotifySync != null && spotifySync.isTrackActive()) {
             return spotifySync.getNowPlayingJson();
         }
@@ -555,6 +593,12 @@ public class HomeOSDaemonService extends Service {
             setSleepTimer(60);
         } else if (s.contains("dinner") || chNum.equals("20")) {
             triggerAlert("Dinner is ready!", "Alexa");
+        } else if (chNum.equals("24")) {
+            addNamedTimerSeconds("Alexa 5m Timer", 5 * 60);
+        } else if (chNum.equals("25")) {
+            addNamedTimerSeconds("Alexa 15m Timer", 15 * 60);
+        } else if (chNum.equals("26")) {
+            addNamedTimerSeconds("Alexa 30m Timer", 30 * 60);
         } else if (chNum.equals("21")) {
             setSleepTimer(0);
         } else if (s.contains("morning") || chNum.equals("22")) {
@@ -715,6 +759,124 @@ public class HomeOSDaemonService extends Service {
                 track.release();
             } catch (Exception ignored) {}
         }, "HomeOS-Chime").start();
+    }
+
+    // --- NAMED LIVING-ROOM TIMERS (WITH UNIQUE ALARM MELODY + ECHO DOT SYNC) ---
+
+    public String getNamedTimersJson() {
+        JSONArray arr = new JSONArray();
+        long now = System.currentTimeMillis();
+        List<NamedTimer> list = new ArrayList<>(namedTimers.values());
+        list.sort((a, b) -> Long.compare(a.endMs, b.endMs));
+        for (NamedTimer nt : list) {
+            long remSec = Math.max(0, (nt.endMs - now + 500) / 1000);
+            if (remSec <= 0) continue;
+            try {
+                JSONObject o = new JSONObject();
+                o.put("id", nt.id);
+                o.put("label", nt.label);
+                o.put("endMs", nt.endMs);
+                o.put("remainingSec", remSec);
+                arr.put(o);
+            } catch (Exception ignored) {}
+        }
+        return arr.toString();
+    }
+
+    public String addNamedTimerSeconds(String rawLabel, int totalSeconds) {
+        int secs = Math.max(5, Math.min(360 * 60, totalSeconds));
+        String durTxt = secs < 60 ? (secs + "s") : ((secs / 60) + " min");
+        String label = (rawLabel == null || rawLabel.trim().isEmpty()) ? (durTxt + " Timer") : rawLabel.trim();
+        if (label.length() > 32) label = label.substring(0, 32);
+        final String id = UUID.randomUUID().toString().substring(0, 8);
+        final String finalLabel = label;
+        final long delayMs = secs * 1000L;
+        final long endMs = System.currentTimeMillis() + delayMs;
+
+        Runnable fire = () -> {
+            namedTimers.remove(id);
+            notifyTimersChanged();
+            playTimerAlarmAsync();
+            UiListener l = uiListener;
+            if (l != null) {
+                mainHandler.post(() -> l.onTimerAlarm(finalLabel));
+            } else {
+                mainHandler.post(() -> showSystemOverlayBanner("Timer Finished: " + finalLabel, "ALARM · HOMEOS TIMER"));
+            }
+            if (sinricClient != null && sinricClient.isConnected()) {
+                sinricClient.notifyAlexaAsync("Timer finished: " + finalLabel, "HomeOS Timer");
+            }
+        };
+
+        namedTimers.put(id, new NamedTimer(id, finalLabel, endMs, fire));
+        mainHandler.postDelayed(fire, delayMs);
+        notifyTimersChanged();
+        triggerAlert("Timer started: " + finalLabel + " (" + durTxt + ")", "Timer");
+        return getNamedTimersJson();
+    }
+
+    public String cancelNamedTimer(String id) {
+        if (id != null) {
+            NamedTimer removed = namedTimers.remove(id);
+            if (removed != null && mainHandler != null) {
+                mainHandler.removeCallbacks(removed.task);
+            }
+        }
+        notifyTimersChanged();
+        return getNamedTimersJson();
+    }
+
+    private void notifyTimersChanged() {
+        String json = getNamedTimersJson();
+        UiListener l = uiListener;
+        if (l != null) mainHandler.post(() -> l.onTimersChanged(json));
+    }
+
+    /** Distinctive 3-burst ascending bell alarm melody over STREAM_MUSIC so it is audible across the room */
+    private void playTimerAlarmAsync() {
+        new Thread(() -> {
+            try {
+                final int sr = 24000;
+                final double[] freqs = new double[] { 880.0, 1108.73, 1318.51, 1760.0 }; // A5 - C#6 - E6 - A6
+                final int noteMs = 115;
+                final int noteSamples = (sr * noteMs) / 1000;
+                final int tailSamples = (sr * 320) / 1000;
+                final int total = freqs.length * noteSamples + tailSamples;
+                short[] pcm = new short[total];
+                for (int n = 0; n < freqs.length; n++) {
+                    int start = n * noteSamples;
+                    int dur = Math.min(total - start, noteSamples + tailSamples);
+                    double f = freqs[n];
+                    for (int i = 0; i < dur; i++) {
+                        double t = i / (double) sr;
+                        double env = Math.min(1.0, t / 0.008) * Math.exp(-t * 6.5);
+                        double s = (Math.sin(2 * Math.PI * f * t) * 0.72 + Math.sin(2 * Math.PI * f * 2.0 * t) * 0.22) * env * 0.62;
+                        int mixed = pcm[start + i] + (int) (s * 32767.0);
+                        pcm[start + i] = (short) Math.max(-32767, Math.min(32767, mixed));
+                    }
+                }
+                for (int burst = 0; burst < 3; burst++) {
+                    AudioTrack track = new AudioTrack.Builder()
+                        .setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build())
+                        .setAudioFormat(new AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(sr)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .build())
+                        .setBufferSizeInBytes(pcm.length * 2)
+                        .setTransferMode(AudioTrack.MODE_STATIC)
+                        .build();
+                    track.write(pcm, 0, pcm.length);
+                    track.play();
+                    Thread.sleep(freqs.length * noteMs + 420L);
+                    track.stop();
+                    track.release();
+                }
+            } catch (Exception ignored) {}
+        }, "HomeOS-Alarm").start();
     }
 
     private void showSystemOverlayBanner(String msg, String sender) {
