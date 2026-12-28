@@ -425,6 +425,42 @@
   .pad-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
   .pad-bar .btn-sec { height: 34px; font-size: 12px; padding: 0 8px; }
 
+  .rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .rec-card {
+    display: flex;
+    gap: 9px;
+    padding: 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    align-items: center;
+    min-width: 0;
+  }
+  .rec-img {
+    width: 44px;
+    height: 60px;
+    border-radius: 7px;
+    object-fit: cover;
+    background: #141820;
+    flex-shrink: 0;
+  }
+  .rec-img.sq { height: 44px; }
+  .rec-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .rec-title { font-size: 12.5px; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec-acts { display: flex; gap: 5px; margin-top: 2px; }
+  .rec-mini {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #F1F5F9;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .rec-mini.pri { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
   .ax-pills {
     display: flex;
     flex-wrap: wrap;
@@ -588,6 +624,30 @@
       </form>
       <div id="cdList" class="list" style="margin-top:8px;"></div>
     </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="sub-label" style="margin:0;">Movie Night Watchlist &amp; Trending Picks</div>
+        <button type="button" class="btn-sec" style="height:28px;font-size:11.5px;padding:0 10px;" onclick="spinWatchlistPick()">Spin Pick</button>
+      </div>
+      <form id="wlForm" class="composer">
+        <input id="wlInput" type="text" placeholder="Add movie, anime, or show idea..." maxlength="80" autocomplete="off" />
+        <button type="submit" class="btn-primary">Add</button>
+      </form>
+      <div id="wlList" class="list" style="margin-top:8px;"></div>
+
+      <div class="chip-row" id="trendTabs" style="margin-top:12px;">
+        <button type="button" class="chip active" data-tr="movies" onclick="loadTrending('movies')">Movies</button>
+        <button type="button" class="chip" data-tr="series" onclick="loadTrending('series')">Shows</button>
+        <button type="button" class="chip" data-tr="music" onclick="loadTrending('music')">PH Songs</button>
+        <button type="button" class="chip" data-tr="global_music" onclick="loadTrending('global_music')">Global Songs</button>
+        <button type="button" class="chip" data-tr="anime" onclick="loadTrending('anime')">Anime</button>
+        <button type="button" class="chip" data-tr="videos" onclick="loadTrending('videos')">Videos</button>
+      </div>
+      <div id="trendGrid" class="rec-grid">
+        <div class="empty" style="grid-column:1/-1;">Tap a category above to load live trending picks...</div>
+      </div>
+    </div>
   </section>
 
   <!-- TAB 2: TV REMOTE, MEDIA, ROUTINES & ALERTS (ALWAYS-ON :3850) -->
@@ -631,6 +691,23 @@
         <button class="btn-sec" onclick="sendMedia('playpause')">Play / Pause</button>
         <button class="btn-sec" onclick="sendMedia('next')">Next</button>
       </div>
+    </div>
+
+    <div>
+      <div class="sub-label">Named Living-Room Timers (TV Alarm + Echo Dot)</div>
+      <form id="timerForm" class="composer" style="margin-bottom:8px;">
+        <input id="timerLabel" type="text" placeholder="Timer name (e.g. Rice, Laundry, Pizza)" maxlength="32" autocomplete="off" />
+        <input id="timerMins" type="number" min="1" max="360" value="15" style="max-width:74px;min-height:42px;padding:9px 10px;border-radius:11px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.045);color:var(--text);font-size:14px;font-family:inherit;" />
+        <button type="submit" class="btn-primary">Start</button>
+      </form>
+      <div class="chip-row" style="margin-bottom:8px;">
+        <button type="button" class="chip" onclick="quickTimerSeconds('20s Test',20)">20s Test</button>
+        <button type="button" class="chip" onclick="quickTimer('Quick Timer',5)">5m</button>
+        <button type="button" class="chip" onclick="quickTimer('Cooking',10)">10m</button>
+        <button type="button" class="chip" onclick="quickTimer('Rice',18)">Rice 18m</button>
+        <button type="button" class="chip" onclick="quickTimer('Laundry',40)">Laundry 40m</button>
+      </div>
+      <div id="activeTimerList" class="list"></div>
     </div>
 
     <div>
@@ -683,6 +760,10 @@
         <input id="castTypeInput" type="text" placeholder="Type search or text into TV page..." maxlength="160" autocomplete="off" style="min-height:38px;font-size:13px;" />
         <button type="submit" class="btn-sec" style="height:38px;">Type</button>
       </form>
+      <div class="sub-label" style="margin-top:12px;margin-bottom:6px;">Pinned Family Links</div>
+      <div id="pinnedLinksList" class="chip-row"></div>
+      <div class="sub-label" style="margin-top:10px;margin-bottom:6px;">Recent Cast History</div>
+      <div id="castHistoryList" class="list"></div>
     </div>
 
     <div>
@@ -865,7 +946,7 @@
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === btn));
       document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + btn.dataset.sec));
-      if (btn.dataset.sec === 'remote') { loadApps(); loadVolume(); loadNowPlaying(); }
+      if (btn.dataset.sec === 'remote') { loadApps(); loadVolume(); loadNowPlaying(); loadTimers(); }
       if (btn.dataset.sec === 'photos') { loadDroppedFiles(); loadPhotoCastStatus(); }
       if (btn.dataset.sec === 'wifi') { loadLan(); loadAlexaConfig(); loadWatchConfig(); loadSpotifyConfig(); }
     });
@@ -897,7 +978,10 @@
       groceries: data.groceries,
       notes: data.notes,
       countdowns: data.countdowns,
-      photos: data.photos
+      photos: data.photos,
+      castHistory: data.castHistory,
+      pinnedLinks: data.pinnedLinks,
+      watchlist: data.watchlist
     });
     if (!silent || sig !== lastBoardSig) {
       const changedRemotely = silent && lastBoardSig !== '' && sig !== lastBoardSig;
@@ -1037,6 +1121,220 @@
         card.appendChild(img); card.appendChild(del);
         pGrid.appendChild(card);
       });
+    }
+
+    renderWatchlist(data.watchlist || []);
+    renderCastLinks(data.pinnedLinks || [], data.castHistory || []);
+  }
+
+  let cachedWatchlist = [];
+  function renderWatchlist(items) {
+    cachedWatchlist = items;
+    const list = document.getElementById('wlList');
+    if (!list) return;
+    list.innerHTML = '';
+    if (items.length === 0) {
+      list.innerHTML = '<div class="empty">No watchlist picks yet. Add above or tap + Watchlist on Trending below!</div>';
+      return;
+    }
+    items.forEach(w => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const main = document.createElement('div');
+      main.className = 'row-main';
+      main.innerHTML = '<div class="row-text"></div><div class="row-meta"></div>';
+      main.children[0].textContent = w.title;
+      main.children[1].textContent = (w.kind || 'Movie') + (w.by ? (' · Added by ' + w.by) : '');
+      const del = document.createElement('button');
+      del.className = 'del-btn';
+      del.textContent = 'Remove';
+      del.onclick = () => armConfirm(del, 'Remove', 'Confirm?', () => refreshBoard('/api/watchlist/delete', { id: w.id }));
+      row.appendChild(main); row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  function spinWatchlistPick() {
+    if (!cachedWatchlist || cachedWatchlist.length === 0) {
+      setStatus('Add at least 1 title to the Watchlist first!');
+      return;
+    }
+    const pick = cachedWatchlist[Math.floor(Math.random() * cachedWatchlist.length)];
+    setStatus('Tonight\'s Pick: ' + pick.title);
+    api('/api/alert', { message: 'Movie Night Pick: ' + pick.title + ' (' + (pick.kind || 'Movie') + ')', from: 'Watchlist' }).catch(() => {});
+  }
+
+  function renderCastLinks(pinned, history) {
+    const pEl = document.getElementById('pinnedLinksList');
+    const hEl = document.getElementById('castHistoryList');
+    if (pEl) {
+      pEl.innerHTML = '';
+      if (pinned.length === 0) {
+        pEl.innerHTML = '<span class="row-meta">Pin any recent link below for 1-tap casting.</span>';
+      } else {
+        pinned.forEach(p => {
+          const wrap = document.createElement('span');
+          wrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;';
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip active';
+          b.textContent = p.title;
+          b.onclick = () => castUrlDirect(p.url);
+          const x = document.createElement('button');
+          x.type = 'button';
+          x.className = 'del-btn';
+          x.style.padding = '3px 6px';
+          x.textContent = '×';
+          x.onclick = () => refreshBoard('/api/link/unpin', { id: p.id });
+          wrap.appendChild(b); wrap.appendChild(x);
+          pEl.appendChild(wrap);
+        });
+      }
+    }
+    if (hEl) {
+      hEl.innerHTML = '';
+      if (history.length === 0) {
+        hEl.innerHTML = '<div class="empty">No cast links yet.</div>';
+      } else {
+        history.slice(0, 5).forEach(h => {
+          const row = document.createElement('div');
+          row.className = 'row';
+          const main = document.createElement('div');
+          main.className = 'row-main';
+          main.innerHTML = '<div class="row-text" style="font-size:13px;"></div><div class="row-meta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>';
+          main.children[0].textContent = h.host || 'Web Link';
+          main.children[1].textContent = h.url;
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'btn-sec';
+          openBtn.style.cssText = 'height:30px;font-size:11.5px;padding:0 9px;';
+          openBtn.textContent = 'Cast';
+          openBtn.onclick = () => castUrlDirect(h.url);
+          const pinBtn = document.createElement('button');
+          pinBtn.type = 'button';
+          pinBtn.className = 'btn-sec';
+          pinBtn.style.cssText = 'height:30px;font-size:11.5px;padding:0 9px;';
+          pinBtn.textContent = 'Pin';
+          pinBtn.onclick = () => refreshBoard('/api/link/pin', { title: h.host, url: h.url });
+          row.appendChild(main); row.appendChild(openBtn); row.appendChild(pinBtn);
+          hEl.appendChild(row);
+        });
+      }
+    }
+  }
+
+  async function castUrlDirect(url) {
+    if (!url) return;
+    await api('/api/tv/open-url', { url });
+    setStatus('Casting link to TV...');
+  }
+
+  // Named Living-Room Timers
+  let phoneTimers = [];
+  async function loadTimers() {
+    try {
+      phoneTimers = await api('/api/timers');
+      renderPhoneTimers();
+    } catch (e) {}
+  }
+  function fmtSec(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60), r = s % 60;
+    return m + ':' + String(r).padStart(2, '0');
+  }
+  function renderPhoneTimers() {
+    const el = document.getElementById('activeTimerList');
+    if (!el) return;
+    const now = Date.now();
+    const live = (phoneTimers || [])
+      .map(t => ({ ...t, rem: Math.max(0, Math.ceil((t.endMs - now) / 1000)) }))
+      .filter(t => t.rem > 0);
+    el.innerHTML = '';
+    if (live.length === 0) {
+      el.innerHTML = '<div class="empty">No active living-room timers.</div>';
+      return;
+    }
+    live.forEach(t => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const main = document.createElement('div');
+      main.className = 'row-main';
+      main.innerHTML = '<div class="row-text"></div><div class="row-meta"></div>';
+      main.children[0].textContent = t.label + ' · ' + fmtSec(t.rem);
+      main.children[1].textContent = 'Live on TV & Echo Dot';
+      const del = document.createElement('button');
+      del.className = 'del-btn';
+      del.textContent = 'Cancel';
+      del.onclick = async () => {
+        phoneTimers = await api('/api/timer/delete', { id: t.id });
+        renderPhoneTimers();
+        setStatus('Timer cancelled');
+      };
+      row.appendChild(main); row.appendChild(del);
+      el.appendChild(row);
+    });
+  }
+  setInterval(() => {
+    if (phoneTimers && phoneTimers.length > 0) renderPhoneTimers();
+  }, 1000);
+
+  async function quickTimerSeconds(label, seconds) {
+    try {
+      phoneTimers = await api('/api/timer/add', { label, seconds });
+      renderPhoneTimers();
+      setStatus('Started ' + label + ' (' + seconds + 's) on TV!');
+    } catch (e) {}
+  }
+
+  async function quickTimer(label, minutes) {
+    try {
+      phoneTimers = await api('/api/timer/add', { label, seconds: minutes * 60 });
+      renderPhoneTimers();
+      setStatus('Started ' + label + ' (' + minutes + 'm) on TV!');
+    } catch (e) {}
+  }
+
+  // Live Keyless Trending Feeds via TV's CORS-free /api/trending proxy (Movies, Series, Anime, PH Music)
+  async function loadTrending(kind) {
+    document.querySelectorAll('#trendTabs .chip').forEach(c => c.classList.toggle('active', c.dataset.tr === kind));
+    const grid = document.getElementById('trendGrid');
+    if (!grid) return;
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">Loading live ' + kind + ' picks...</div>';
+    try {
+      const items = await api('/api/trending?kind=' + encodeURIComponent(kind));
+      grid.innerHTML = '';
+      if (!Array.isArray(items) || items.length === 0) {
+        grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">No items returned right now.</div>';
+        return;
+      }
+      items.slice(0, 6).forEach(it => {
+        const card = document.createElement('div');
+        card.className = 'rec-card';
+        const img = document.createElement('img');
+        img.className = 'rec-img' + (it.sq ? ' sq' : '');
+        img.src = it.img || '';
+        const meta = document.createElement('div');
+        meta.className = 'rec-meta';
+        meta.innerHTML = '<div class="rec-title"></div><div class="rec-sub"></div><div class="rec-acts"></div>';
+        meta.children[0].textContent = it.title || '';
+        meta.children[1].textContent = it.sub || '';
+        const bAdd = document.createElement('button');
+        bAdd.type = 'button';
+        bAdd.className = 'rec-mini pri';
+        bAdd.textContent = '+ List';
+        bAdd.onclick = () => refreshBoard('/api/watchlist/add', { title: it.title, kind: it.kind, poster: it.img, by: nameInput.value.trim() || 'Family' });
+        const bTv = document.createElement('button');
+        bTv.type = 'button';
+        bTv.className = 'rec-mini';
+        bTv.textContent = 'Trailer on TV';
+        bTv.onclick = () => castUrlDirect(it.url);
+        meta.children[2].appendChild(bAdd);
+        meta.children[2].appendChild(bTv);
+        card.appendChild(img); card.appendChild(meta);
+        grid.appendChild(card);
+      });
+    } catch (e) {
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">Could not fetch trending feed right now.</div>';
     }
   }
 
@@ -1838,7 +2136,27 @@
     e.target.value = '';
   });
 
+  document.getElementById('wlForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const el = document.getElementById('wlInput');
+    const t = el.value.trim();
+    if (!t) return;
+    el.value = '';
+    refreshBoard('/api/watchlist/add', { title: t, kind: 'Movie / Show', poster: '', by: nameInput.value.trim() || 'Family' });
+  });
+
+  document.getElementById('timerForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const lEl = document.getElementById('timerLabel');
+    const mEl = document.getElementById('timerMins');
+    const mins = parseInt(mEl.value, 10) || 10;
+    const lbl = lEl.value.trim() || (mins + 'm Timer');
+    lEl.value = '';
+    quickTimer(lbl, mins);
+  });
+
   refreshBoard().catch(() => setStatus('Cannot reach TV'));
+  loadTrending('movies');
 </script>
 </body>
 </html>
