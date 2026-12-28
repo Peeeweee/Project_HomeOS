@@ -58,6 +58,9 @@ public class HomeServer {
     private final HomeStore store;
     private final TvActions actions;
     private final byte[] remoteHtmlBytes;
+    private final byte[] faviconSvgBytes;
+    private final byte[] faviconIcoBytes;
+    private final byte[] appleTouchIconBytes;
 
     private volatile boolean running = false;
     private ServerSocket serverSocket;
@@ -69,6 +72,9 @@ public class HomeServer {
         this.store = store;
         this.actions = actions;
         this.remoteHtmlBytes = loadAssetBytes("family_remote.html");
+        this.faviconSvgBytes = loadAssetBytes("favicon.svg");
+        this.faviconIcoBytes = loadAssetBytes("favicon.ico");
+        this.appleTouchIconBytes = loadAssetBytes("apple-touch-icon.png");
     }
 
     private byte[] loadAssetBytes(String name) {
@@ -196,6 +202,21 @@ public class HomeServer {
             if ("GET".equalsIgnoreCase(method)) {
                 if ("/".equals(path) || "/index.html".equals(path)) {
                     sendResponse(out, 200, "text/html; charset=utf-8", remoteHtmlBytes);
+                    socket.close();
+                    return;
+                }
+                if ("/favicon.svg".equals(path)) {
+                    sendResponse(out, 200, "image/svg+xml", faviconSvgBytes);
+                    socket.close();
+                    return;
+                }
+                if ("/favicon.ico".equals(path)) {
+                    sendResponse(out, 200, "image/x-icon", faviconIcoBytes);
+                    socket.close();
+                    return;
+                }
+                if ("/apple-touch-icon.png".equals(path)) {
+                    sendResponse(out, 200, "image/png", appleTouchIconBytes);
                     socket.close();
                     return;
                 }

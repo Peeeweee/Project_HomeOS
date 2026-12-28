@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="theme-color" content="#080B0A" />
 <title>HomeOS Companion</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -514,10 +517,12 @@
 <body>
   <header>
     <div class="brand">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
-        <rect x="2" y="2" width="20" height="20" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
-        <path d="M7.5 16V8.5L12 6l4.5 2.5V16" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="12" cy="13" r="1.8" fill="var(--accent)"/>
+      <svg width="26" height="26" viewBox="0 0 120 120" fill="none" style="flex-shrink:0;">
+        <rect x="4" y="4" width="112" height="112" rx="28" fill="rgba(12,23,21,0.9)" stroke="var(--accent)" stroke-opacity="0.5" stroke-width="3"/>
+        <polygon points="30,28 45,28 45,92 30,84" fill="#F8FAFC"/>
+        <polygon points="75,36 90,28 90,92 75,92" fill="#F8FAFC"/>
+        <polygon points="45,51 90,39 90,54 45,66" fill="var(--accent)"/>
+        <polygon points="30,66 45,62 45,74 30,78" fill="var(--accent)" opacity="0.55"/>
       </svg>
       <h1>Home<span>OS</span></h1>
       <span id="liveBadge" class="live-badge" title="Auto-syncing every 2s"><span class="live-badge-dot"></span>Live</span>
