@@ -1,0 +1,464 @@
+package com.homeos.tv;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.PaintFlagsDrawFilter;
+import android.graphics.drawable.Drawable;
+import android.media.tv.TvContract;
+import android.media.tv.TvInputInfo;
+import android.media.tv.TvInputManager;
+import android.net.Uri;
+import android.provider.Settings;
+import android.util.Base64;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Discovers real installed Android TV (Leanback + standard) apps via PackageManager,
+ * caches compact 72x72 icons in memory, and manages pinned favorites & hidden apps.
+ */
+public class AppManagerBridge {
+    private static final String PREFS = "homeos_prefs";
+    private static final String KEY_FAVS = "favorite_pkgs";
+    private static final String KEY_HIDDEN = "hidden_pkgs";
+
+    private final Context context;
+    private final SharedPreferences prefs;
+    private final Map<String, String> iconCache = new ConcurrentHashMap<>();
+
+    public AppManagerBridge(Context context) {
+        this.context = context.getApplicationContext();
+        this.prefs = this.context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        ensureDefaultFavorites();
+    }
+
+    private void ensureDefaultFavorites() {
+        if (prefs.contains(KEY_FAVS)) return;
+        Set<String> defaults = new HashSet<>();
+        defaults.add("com.bravetv.apple");
+        defaults.add("com.aura.tv");
+        defaults.add("com.google.android.youtube.tv");
+        defaults.add("com.spotify.tv.android");
+        defaults.add("com.netflix.ninja");
+        prefs.edit().putStringSet(KEY_FAVS, defaults).apply();
+    }
+
+    public Set<String> getFavoritePackages() {
+        return new HashSet<>(prefs.getStringSet(KEY_FAVS, Collections.emptySet()));
+    }
+
+    public Set<String> getHiddenPackages() {
+        return new HashSet<>(prefs.getStringSet(KEY_HIDDEN, Collections.emptySet()));
+    }
+
+    public boolean toggleFavorite(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
+        Set<String> favs = getFavoritePackages();
+        boolean nowFav;
+        if (favs.contains(pkg)) {
+            favs.remove(pkg);
+            nowFav = false;
+        } else {
+            favs.add(pkg);
+            nowFav = true;
+            // Pinning an app automatically unhides it
+            Set<String> hidden = getHiddenPackages();
+            if (hidden.remove(pkg)) {
+                prefs.edit().putStringSet(KEY_HIDDEN, hidden).apply();
+            }
+        }
+        prefs.edit().putStringSet(KEY_FAVS, favs).apply();
+        return nowFav;
+    }
+
+    public boolean toggleHidden(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
+        Set<String> hidden = getHiddenPackages();
+        boolean nowHidden;
+        if (hidden.contains(pkg)) {
+            hidden.remove(pkg);
+            nowHidden = false;
+        } else {
+            hidden.add(pkg);
+            nowHidden = true;
+            // Hiding an app also removes it from favorites
+            Set<String> favs = getFavoritePackages();
+            if (favs.remove(pkg)) {
+                prefs.edit().putStringSet(KEY_FAVS, favs).apply();
+            }
+        }
+        prefs.edit().putStringSet(KEY_HIDDEN, hidden).apply();
+        return nowHidden;
+    }
+
+    public int unhideAllApps() {
+        Set<String> hidden = getHiddenPackages();
+        int count = hidden.size();
+        prefs.edit().remove(KEY_HIDDEN).apply();
+        return count;
+    }
+
+    public void importLists(JSONArray favArr, JSONArray hiddenArr) {
+        SharedPreferences.Editor ed = prefs.edit();
+        if (favArr != null) {
+            Set<String> s = new HashSet<>();
+            for (int i = 0; i < favArr.length(); i++) {
+                String p = favArr.optString(i, "");
+                if (!p.isEmpty()) s.add(p);
+            }
+            ed.putStringSet(KEY_FAVS, s);
+        }
+        if (hiddenArr != null) {
+            Set<String> s = new HashSet<>();
+            for (int i = 0; i < hiddenArr.length(); i++) {
+                String p = hiddenArr.optString(i, "");
+                if (!p.isEmpty()) s.add(p);
+            }
+            ed.putStringSet(KEY_HIDDEN, s);
+        }
+        ed.apply();
+    }
+
+    public String getInstalledAppsJson() {
+        PackageManager pm = context.getPackageManager();
+        Map<String, ResolveInfo> found = new HashMap<>();
+
+        // 1. Android TV Leanback apps (primary)
+        Intent tvIntent = new Intent(Intent.ACTION_MAIN, null);
+        tvIntent.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
+        List<ResolveInfo> tvApps = pm.queryIntentActivities(tvIntent, 0);
+        if (tvApps != null) {
+            for (ResolveInfo ri : tvApps) {
+                String pkg = ri.activityInfo.packageName;
+                if (!context.getPackageName().equals(pkg)) {
+                    found.put(pkg, ri);
+                }
+            }
+        }
+
+        // 2. Also include standard launcher apps (for sideloaded utilities)
+        Intent stdIntent = new Intent(Intent.ACTION_MAIN, null);
+        stdIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+        List<ResolveInfo> stdApps = pm.queryIntentActivities(stdIntent, 0);
+        if (stdApps != null) {
+            for (ResolveInfo ri : stdApps) {
+                String pkg = ri.activityInfo.packageName;
+                if (!context.getPackageName().equals(pkg) && !found.containsKey(pkg)) {
+                    found.put(pkg, ri);
+                }
+            }
+        }
+
+        Set<String> favs = getFavoritePackages();
+        Set<String> hidden = getHiddenPackages();
+        List<ResolveInfo> list = new ArrayList<>(found.values());
+        Collections.sort(list, Comparator.comparing(ri -> {
+            String pkg = ri.activityInfo.packageName;
+            String prefix = favs.contains(pkg) ? "0_" : "1_";
+            CharSequence lbl = ri.loadLabel(pm);
+            return prefix + (lbl != null ? lbl.toString().toLowerCase() : pkg);
+        }));
+
+        JSONArray arr = new JSONArray();
+        for (ResolveInfo ri : list) {
+            try {
+                String pkg = ri.activityInfo.packageName;
+                CharSequence lbl = ri.loadLabel(pm);
+                String name = (lbl != null && lbl.length() > 0) ? lbl.toString() : pkg;
+
+                String cachedIcon = iconCache.get(pkg);
+                if (cachedIcon == null) {
+                    cachedIcon = encodeIcon(ri.loadIcon(pm));
+                    iconCache.put(pkg, cachedIcon);
+                }
+
+                JSONObject obj = new JSONObject();
+                obj.put("pkg", pkg);
+                obj.put("name", name);
+                obj.put("fav", favs.contains(pkg));
+                obj.put("hidden", hidden.contains(pkg));
+                obj.put("icon", cachedIcon);
+                arr.put(obj);
+            } catch (Exception ignored) {}
+        }
+        return arr.toString();
+    }
+
+    public String getLightweightAppsJson() {
+        try {
+            JSONArray full = new JSONArray(getInstalledAppsJson());
+            JSONArray light = new JSONArray();
+            for (int i = 0; i < full.length(); i++) {
+                JSONObject o = full.getJSONObject(i);
+                if (o.optBoolean("hidden", false)) continue;
+                JSONObject slim = new JSONObject();
+                slim.put("pkg", o.optString("pkg"));
+                slim.put("name", o.optString("name"));
+                slim.put("fav", o.optBoolean("fav", false));
+                light.put(slim);
+            }
+            return light.toString();
+        } catch (Exception e) {
+            return "[]";
+        }
+    }
+
+    public boolean openUrlOnTv(String rawUrl) {
+        if (rawUrl == null || rawUrl.trim().isEmpty()) return false;
+        String url = extractUrl(rawUrl.trim());
+        if (url.isEmpty()) return false;
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            url = "https://" + url;
+        }
+        // Primary: Open inside HomeOS Adaptive Cast Viewer (9:16 Portrait Theatre for TikTok/Reels/FB, 16:9 Cinema for Maps/Sites)
+        try {
+            Intent cast = new Intent(context, CastWebActivity.class);
+            cast.putExtra(CastWebActivity.EXTRA_URL, url);
+            cast.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            context.startActivity(cast);
+            return true;
+        } catch (Exception ignored) {}
+
+        PackageManager pm = context.getPackageManager();
+        Uri uri = Uri.parse(url);
+
+        // Priority browser packages (targeting a specific package skips Android's "Open with" chooser)
+        String[] preferredBrowsers = new String[] {
+            "com.bravetv.apple",
+            "com.tcl.browser",           // BrowseHere (TCL Android TV full browser with cursor + Maps)
+            "com.android.chrome",
+            "com.brave.browser",
+            "org.chromium.webview_shell"
+        };
+        for (String pkg : preferredBrowsers) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, uri);
+                i.setPackage(pkg);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                if (i.resolveActivity(pm) != null) {
+                    context.startActivity(i);
+                    return true;
+                }
+            } catch (Exception ignored) {}
+        }
+
+        // Last-resort: resolve first non-stub browser explicitly so no "Open with" dialog ever appears
+        try {
+            Intent query = new Intent(Intent.ACTION_VIEW, uri);
+            List<ResolveInfo> handlers = pm.queryIntentActivities(query, 0);
+            if (handlers != null) {
+                for (ResolveInfo ri : handlers) {
+                    if (ri.activityInfo == null) continue;
+                    String pkg = ri.activityInfo.packageName;
+                    if (pkg == null || pkg.contains("frameworkpackagestubs")) continue;
+                    Intent direct = new Intent(Intent.ACTION_VIEW, uri);
+                    direct.setClassName(pkg, ri.activityInfo.name);
+                    direct.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    context.startActivity(direct);
+                    return true;
+                }
+            }
+        } catch (Exception ignored) {}
+
+        try {
+            Intent fallback = new Intent(Intent.ACTION_VIEW, uri);
+            fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(fallback);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Extracts an http(s) URL even when pasted from a Share sheet like "SM Lanang https://maps.app.goo.gl/..." */
+    private String extractUrl(String input) {
+        int idx = input.indexOf("https://");
+        if (idx < 0) idx = input.indexOf("http://");
+        if (idx >= 0) {
+            String sub = input.substring(idx);
+            int end = sub.length();
+            for (int i = 0; i < sub.length(); i++) {
+                char c = sub.charAt(i);
+                if (Character.isWhitespace(c)) { end = i; break; }
+            }
+            return sub.substring(0, end);
+        }
+        return input;
+    }
+
+    public boolean launchApp(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
+        PackageManager pm = context.getPackageManager();
+        try {
+            Intent intent = pm.getLeanbackLaunchIntentForPackage(pkg);
+            if (intent == null) {
+                intent = pm.getLaunchIntentForPackage(pkg);
+            }
+            if (intent != null) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(intent);
+                return true;
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
+    public void openAppDetails(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return;
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            i.setData(Uri.parse("package:" + pkg));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(i);
+        } catch (Exception ignored) {}
+    }
+
+    public void openSystemSettings() {
+        try {
+            Intent i = new Intent(Settings.ACTION_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(i);
+        } catch (Exception ignored) {}
+    }
+
+    /** Lists real physical TV inputs (HDMI 1/2/3, AV, Live TV Tuner) via Android TV TvInputManager */
+    public String getTvInputsJson() {
+        JSONArray arr = new JSONArray();
+        try {
+            TvInputManager tim = (TvInputManager) context.getSystemService(Context.TV_INPUT_SERVICE);
+            if (tim != null) {
+                List<TvInputInfo> list = tim.getTvInputList();
+                if (list != null) {
+                    for (TvInputInfo info : list) {
+                        if (info == null) continue;
+                        int type = info.getType();
+                        boolean isHardware = info.isPassthroughInput()
+                            || type == TvInputInfo.TYPE_HDMI
+                            || type == TvInputInfo.TYPE_COMPOSITE
+                            || type == TvInputInfo.TYPE_COMPONENT
+                            || type == TvInputInfo.TYPE_VGA
+                            || type == TvInputInfo.TYPE_TUNER;
+                        if (!isHardware) continue;
+                        String id = info.getId();
+                        if (id == null) continue;
+                        // Skip virtual preview/app channels (Play Movies, VLC, etc.)
+                        if (id.contains("google.android.videos") || id.contains("videolan.vlc") || id.contains("channelplus")) continue;
+
+                        CharSequence customLbl = null;
+                        try { customLbl = info.loadCustomLabel(context); } catch (Exception ignored) {}
+                        CharSequence defLbl = null;
+                        try { defLbl = info.loadLabel(context); } catch (Exception ignored) {}
+                        String label = (customLbl != null && customLbl.length() > 0) ? customLbl.toString()
+                            : ((defLbl != null && defLbl.length() > 0) ? defLbl.toString() : "");
+                        if (label.isEmpty()) {
+                            if (type == TvInputInfo.TYPE_HDMI) label = "HDMI";
+                            else if (type == TvInputInfo.TYPE_COMPOSITE) label = "AV / Composite";
+                            else if (type == TvInputInfo.TYPE_TUNER) label = "Live TV";
+                            else label = "External Input";
+                        }
+
+                        int state = TvInputManager.INPUT_STATE_CONNECTED;
+                        try { state = tim.getInputState(id); } catch (Exception ignored) {}
+                        String kind = (type == TvInputInfo.TYPE_HDMI) ? "hdmi"
+                            : (type == TvInputInfo.TYPE_TUNER ? "tv" : "av");
+
+                        JSONObject obj = new JSONObject();
+                        obj.put("id", id);
+                        obj.put("label", label);
+                        obj.put("kind", kind);
+                        obj.put("passthrough", info.isPassthroughInput());
+                        obj.put("connected", state == TvInputManager.INPUT_STATE_CONNECTED);
+                        obj.put("state", state == TvInputManager.INPUT_STATE_CONNECTED ? "Connected"
+                            : (state == TvInputManager.INPUT_STATE_CONNECTED_STANDBY ? "Standby" : "No Signal"));
+                        arr.put(obj);
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return arr.toString();
+    }
+
+    /** Switches directly to a real physical HDMI / AV / Live TV source */
+    public boolean switchTvInput(String inputId, boolean isPassthrough) {
+        try {
+            if (inputId == null || inputId.isEmpty() || !isPassthrough) {
+                Intent tv = new Intent();
+                tv.setClassName("com.tcl.tv", "com.tcl.tv.TVActivity");
+                tv.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (tv.resolveActivity(context.getPackageManager()) != null) {
+                    context.startActivity(tv);
+                    return true;
+                }
+            }
+            if (inputId != null && !inputId.isEmpty()) {
+                Uri uri = TvContract.buildChannelUriForPassthroughInput(inputId);
+                Intent i = new Intent(Intent.ACTION_VIEW, uri);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(i);
+                return true;
+            }
+        } catch (Exception ignored) {}
+        return launchApp("com.tcl.tv");
+    }
+
+    public boolean openStockGoogleTv() {
+        try {
+            Intent i = new Intent(Intent.ACTION_MAIN);
+            i.setClassName("com.google.android.apps.tv.launcherx",
+                "com.google.android.apps.tv.launcherx.home.HomeActivity");
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(i);
+            return true;
+        } catch (Exception e) {
+            return launchApp("com.google.android.apps.tv.launcherx");
+        }
+    }
+
+    public boolean isDefaultHomeLauncher() {
+        try {
+            Intent i = new Intent(Intent.ACTION_MAIN);
+            i.addCategory(Intent.CATEGORY_HOME);
+            ResolveInfo ri = context.getPackageManager().resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
+            return ri != null && ri.activityInfo != null
+                && context.getPackageName().equals(ri.activityInfo.packageName);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private String encodeIcon(Drawable drawable) {
+        if (drawable == null) return "";
+        try {
+            int size = 192;
+            Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bmp);
+            canvas.setDrawFilter(new PaintFlagsDrawFilter(0, Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG));
+            drawable.setBounds(0, 0, size, size);
+            drawable.draw(canvas);
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, baos);
+            bmp.recycle();
+            return "data:image/png;base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+}
