@@ -362,14 +362,20 @@
     gap: 4px;
   }
   .hero-playing {
+    position: relative;
+    z-index: 1;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
     padding: 12px 14px;
     border-radius: 16px;
-    background: rgba(10, 12, 18, 0.72);
+    background: rgba(10, 12, 18, 0.78);
     border: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 26px rgba(0, 0, 0, 0.4);
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 10px;
   }
   .hero-stage.playing-mode .hero-idle { display: none; }
@@ -397,16 +403,11 @@
   }
   .hero-stage.playing-mode .hero-scrim { opacity: 1; }
 
-  .hero-idle, .hero-playing {
+  .hero-idle {
     position: relative;
     z-index: 1;
     width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
   }
-  .hero-stage.playing-mode .hero-idle { display: none; }
   .hero-stage:not(.playing-mode) .hero-playing { display: none; }
 
   .hero-left-idle { display: flex; align-items: baseline; gap: 18px; }
@@ -445,9 +446,10 @@
   .np-left {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
     min-width: 0;
-    flex: 1;
   }
   .np-art-wrap {
     width: 58px;
@@ -484,20 +486,21 @@
     color: var(--accent);
   }
   .np-title {
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 700;
     color: #FFFFFF;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.24;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-word;
     letter-spacing: -0.2px;
   }
   .np-artist {
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: break-word;
   }
   .np-prog-row {
     display: flex;
@@ -1721,16 +1724,15 @@
     flex-shrink: 0;
   }
   .amb-m-title {
-    font-size: 38px;
+    font-size: 36px;
     font-weight: 700;
     color: #FFFFFF;
-    line-height: 1.1;
-    letter-spacing: -0.9px;
+    line-height: 1.14;
+    letter-spacing: -0.8px;
     text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
   .amb-m-artist {
     font-size: 20px;
@@ -1925,54 +1927,136 @@
   .src-pill.on { background: var(--accent-soft); color: var(--accent); }
 
   /* App Context Modal (Long-press OK or INFO button) */
+  /* HomeOS by KPD Flagship App Options Side-Sheet (PS5 / Apple tvOS Aesthetic — Zero AI Slop) */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(9, 11, 15, 0.78);
-    display: none;
+    background: rgba(4, 6, 10, 0.68);
+    display: flex;
     align-items: center;
-    justify-content: center;
-    z-index: 50;
+    justify-content: flex-end;
+    padding: max(27px, 5vh) max(48px, 5vw);
+    z-index: 92;
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 200ms ease, visibility 200ms ease;
   }
-  .modal-backdrop.open { display: flex; }
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+  }
 
   .modal-sheet {
-    width: 340px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
-    padding: 18px;
+    width: 348px;
+    max-height: 100%;
+    background: linear-gradient(165deg, rgba(16, 20, 28, 0.98) 0%, rgba(9, 12, 17, 0.99) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    border-radius: 22px;
+    padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
+    transform: translateX(24px);
+    transition: transform 240ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+  .modal-backdrop.open .modal-sheet { transform: translateX(0); }
+
+  .modal-kicker {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
   }
 
   .modal-head {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
+    gap: 13px;
+    padding-bottom: 14px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
-  .modal-head img { width: 34px; height: 34px; border-radius: 8px; }
-  .modal-app-title { font-size: 15px; font-weight: 700; color: var(--text); }
-  .modal-app-pkg { font-size: 11px; color: var(--muted); }
+  .modal-head img {
+    width: 50px;
+    height: 50px;
+    border-radius: 13px;
+    background: #141820;
+    flex-shrink: 0;
+  }
+  .modal-app-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .modal-app-pkg {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .modal-badge {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .modal-badge.user { background: var(--accent-soft); color: var(--accent); }
 
   .modal-btn {
-    height: 40px;
-    padding: 0 14px;
-    border-radius: var(--r-sm);
-    background: #14171D;
-    border: 2px solid transparent;
-    color: var(--text);
+    height: 42px;
+    padding: 0 13px;
+    border-radius: 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: rgba(244, 247, 246, 0.86);
     font-size: 13px;
     font-weight: 600;
     display: flex;
     align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
   }
-  .modal-btn.focused {
-    background: var(--surface-focus);
-    border-color: var(--accent);
+  .modal-btn svg { width: 16px; height: 16px; opacity: 0.72; flex-shrink: 0; }
+  .modal-btn.focused, .modal-btn:hover {
+    background: #FFFFFF;
+    color: #090C11;
+    transform: translateX(-3px);
+  }
+  .modal-btn.focused svg, .modal-btn:hover svg { opacity: 1; }
+  .modal-btn.danger { color: #FCA5A5; }
+  .modal-btn.danger.focused, .modal-btn.danger:hover {
+    background: #EF4444;
+    color: #FFFFFF;
+  }
+  .modal-foot {
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 10px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
   }
 
   /* v5.7 True Apple tvOS 17/18 Modular Icon-Tile Control Center */
@@ -2136,7 +2220,10 @@
     contain: layout style paint;
   }
   .app-tile.focused { will-change: transform; }
-  body.pause-bg .cinema-photo-layer { animation-play-state: paused !important; }
+  body.pause-bg .cinema-photo-layer, body.nav-busy .cinema-photo-layer { animation-play-state: paused !important; }
+  .app-tile, .tv-trend-card, .tv-tcat, .tab-btn, .modal-btn, .cc-tile, .src-item, .layer-btn, .action-tile {
+    transition-duration: 75ms !important;
+  }
 
   /* Auto Day / Golden Hour / Night Cinema Adaptive Theme (Davao Sunrise & Sunset) */
   body.mode-day .cinema-bg { opacity: 0.72; }
@@ -2926,20 +3013,51 @@
     </div>
   </div>
 
-  <!-- App Context Action Sheet -->
+  <!-- HomeOS by KPD Branded App Options Side-Sheet (Hold OK or INFO/MENU) -->
   <div id="appModal" class="modal-backdrop">
     <div class="modal-sheet">
+      <div class="modal-kicker">
+        <svg width="14" height="14" viewBox="0 0 120 120" fill="none"><polygon points="30,28 45,28 45,92 30,84" fill="#F8FAFC"/><polygon points="75,36 90,28 90,92 75,92" fill="#F8FAFC"/><polygon points="45,51 90,39 90,54 45,66" fill="currentColor"/></svg>
+        <span>HomeOS by KPD · App Options</span>
+      </div>
       <div class="modal-head">
         <img id="modalIcon" src="" alt="" />
-        <div>
-          <div id="modalTitle" class="modal-app-title">App</div>
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <div id="modalTitle" class="modal-app-title">App</div>
+            <span id="modalBadge" class="modal-badge">App</span>
+          </div>
           <div id="modalPkg" class="modal-app-pkg"></div>
         </div>
       </div>
-      <div id="btnPin" class="modal-btn" data-act="pin">Pin to Favorites</div>
-      <div id="btnHide" class="modal-btn" data-act="hide">Hide from Grid</div>
-      <div id="btnInfo" class="modal-btn" data-act="info">Android App Info</div>
-      <div id="btnCancel" class="modal-btn" data-act="cancel">Cancel</div>
+      <div id="btnOpen" class="modal-btn" data-act="open">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <span>Open App</span>
+      </div>
+      <div id="btnPin" class="modal-btn" data-act="pin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+        <span id="btnPinLbl">Pin to Top Shelf</span>
+      </div>
+      <div id="btnHide" class="modal-btn" data-act="hide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        <span>Hide from HomeOS</span>
+      </div>
+      <div id="btnInfo" class="modal-btn" data-act="info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>Storage, Cache &amp; App Info</span>
+      </div>
+      <div id="btnUninstall" class="modal-btn danger" data-act="uninstall">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        <span>Uninstall App</span>
+      </div>
+      <div id="btnCancel" class="modal-btn" data-act="cancel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <span>Close</span>
+      </div>
+      <div class="modal-foot">
+        <span>▲ ▼ Navigate · OK Select</span>
+        <span>BACK Close</span>
+      </div>
     </div>
   </div>
 
@@ -2957,7 +3075,7 @@
   const countdownList = document.getElementById('countdownList');
   const noteList = document.getElementById('noteList');
   const appModal = document.getElementById('appModal');
-  const modalBtns = Array.from(appModal.querySelectorAll('.modal-btn'));
+  let modalBtns = Array.from(appModal.querySelectorAll('.modal-btn'));
 
   let activeTabIdx = 0;
   let inTabBar = false;
@@ -3489,7 +3607,11 @@
 
     if (npState && npState.active && npState.title) {
       ov.classList.add('music-stage');
-      document.getElementById('ambMTitle').textContent = npState.title;
+      const ambTitleEl = document.getElementById('ambMTitle');
+      ambTitleEl.textContent = npState.title;
+      // Adaptive font sizing so the ENTIRE title is always visible cleanly without ellipsis
+      const tLen = npState.title.length;
+      ambTitleEl.style.fontSize = tLen > 42 ? '24px' : (tLen > 28 ? '29px' : '36px');
       const artistTxt = (npState.artist || npState.appName || '');
       const appSuffix = (npState.appName && !artistTxt.toLowerCase().includes(npState.appName.toLowerCase())) ? (' · ' + npState.appName) : '';
       document.getElementById('ambMArtist').textContent = artistTxt + appSuffix;
@@ -4323,18 +4445,16 @@
   function scrollContainerToShow(container, el, isFirstRow) {
     if (!container || !el) return;
     if (isFirstRow) {
-      container.scrollTo({ top: 0, behavior: 'smooth' });
+      container.scrollTop = 0;
       return;
     }
     const cRect = container.getBoundingClientRect();
     const eRect = el.getBoundingClientRect();
     const pad = 16;
     if (eRect.top < cRect.top + pad) {
-      const nextTop = Math.max(0, container.scrollTop + (eRect.top - cRect.top) - pad);
-      container.scrollTo({ top: nextTop, behavior: 'smooth' });
+      container.scrollTop = Math.max(0, container.scrollTop + (eRect.top - cRect.top) - pad);
     } else if (eRect.bottom > cRect.bottom - pad) {
-      const nextTop = container.scrollTop + (eRect.bottom - cRect.bottom) + pad;
-      container.scrollTo({ top: nextTop, behavior: 'smooth' });
+      container.scrollTop = container.scrollTop + (eRect.bottom - cRect.bottom) + pad;
     }
   }
 
@@ -4373,45 +4493,50 @@
     renderFocus();
   }
 
+  let lastFocusedEl = null;
+  function setFocused(el) {
+    if (lastFocusedEl && lastFocusedEl !== el) lastFocusedEl.classList.remove('focused');
+    lastFocusedEl = el || null;
+    if (lastFocusedEl) lastFocusedEl.classList.add('focused');
+  }
+
   function renderFocus() {
-    document.querySelectorAll('.focused').forEach(el => el.classList.remove('focused'));
     if (confirmOpen) {
-      if (confirmBtns[confirmFocusIdx]) confirmBtns[confirmFocusIdx].classList.add('focused');
+      setFocused(confirmBtns[confirmFocusIdx]);
       return;
     }
     if (detailOpen) {
-      if (detailBtns[detailFocusIdx]) detailBtns[detailFocusIdx].classList.add('focused');
+      setFocused(detailBtns[detailFocusIdx]);
       return;
     }
     if (ccOpen) {
-      if (ccRows[ccRow] && ccRows[ccRow][ccCol]) ccRows[ccRow][ccCol].classList.add('focused');
+      setFocused(ccRows[ccRow] && ccRows[ccRow][ccCol]);
       return;
     }
     if (sourceOpen) {
-      if (sourceItems[sourceFocusIdx]) {
-        sourceItems[sourceFocusIdx].classList.add('focused');
-        sourceItems[sourceFocusIdx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }
+      const sEl = sourceItems[sourceFocusIdx];
+      setFocused(sEl);
+      if (sEl) sEl.scrollIntoView({ block: 'nearest' });
       return;
     }
     if (modalOpen) {
-      if (modalBtns[modalFocusIdx]) modalBtns[modalFocusIdx].classList.add('focused');
+      setFocused(modalBtns[modalFocusIdx]);
       return;
     }
     const appsPanel = document.getElementById('panel-apps');
     if (inTabBar || gridRows.length === 0) {
-      tabBtns[activeTabIdx].classList.add('focused');
+      setFocused(tabBtns[activeTabIdx]);
       if (appsPanel && tabBtns[activeTabIdx].dataset.tab === 'apps') {
-        appsPanel.scrollTo({ top: 0, behavior: 'smooth' });
+        appsPanel.scrollTop = 0;
       }
     } else if (gridRows[rowIdx] && gridRows[rowIdx][colIdx]) {
       const target = gridRows[rowIdx][colIdx];
-      target.classList.add('focused');
+      setFocused(target);
       const tabName = tabBtns[activeTabIdx].dataset.tab;
       if (tabName === 'apps') {
         updateSpotlightForElement(target);
         if (target.classList.contains('tv-trend-card')) {
-          try { target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+          try { target.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
         }
         scrollContainerToShow(appsPanel, target, rowIdx === 0);
       } else if (tabName === 'family') {
@@ -4435,6 +4560,7 @@
     }
   }
 
+  let modalOpenedAt = 0;
   function openAppMenu() {
     if (modalOpen || inTabBar || tabBtns[activeTabIdx].dataset.tab !== 'apps') return;
     const focusedTile = gridRows[rowIdx] && gridRows[rowIdx][colIdx];
@@ -4444,13 +4570,23 @@
 
     modalApp = app;
     modalOpen = true;
+    modalOpenedAt = Date.now();
     modalFocusIdx = 0;
     document.getElementById('modalIcon').src = app.icon || '';
     document.getElementById('modalTitle').textContent = app.name;
-    document.getElementById('modalPkg').textContent = app.pkg;
-    document.getElementById('btnPin').textContent = app.fav ? 'Unpin from Favorites' : 'Pin to Favorites';
-    document.getElementById('btnHide').textContent = 'Hide from Grid';
+    document.getElementById('modalPkg').textContent = app.pkg + (app.ver ? (' · v' + app.ver) : '');
+    const badge = document.getElementById('modalBadge');
+    if (badge) {
+      badge.textContent = app.canUninstall ? 'Installed' : 'System TV';
+      badge.className = 'modal-badge' + (app.canUninstall ? ' user' : '');
+    }
+    const pinLbl = document.getElementById('btnPinLbl');
+    if (pinLbl) pinLbl.textContent = app.fav ? 'Unpin from Top Shelf' : 'Pin to Top Shelf';
+    const unBtn = document.getElementById('btnUninstall');
+    if (unBtn) unBtn.style.display = app.canUninstall ? 'flex' : 'none';
+    modalBtns = Array.from(appModal.querySelectorAll('.modal-btn')).filter(b => b.style.display !== 'none');
     appModal.classList.add('open');
+    playUiTick('open');
     renderFocus();
   }
   window.openAppMenu = openAppMenu;
@@ -4465,12 +4601,15 @@
   function triggerModalAction(act) {
     if (!modalApp || !window.HomeOSBridge) { closeAppMenu(); return; }
     const pkg = modalApp.pkg;
-    if (act === 'pin') {
+    const appName = modalApp.name || pkg;
+    if (act === 'open') {
+      closeAppMenu();
+      HomeOSBridge.launchApp(pkg);
+    } else if (act === 'pin') {
       HomeOSBridge.toggleFavorite(pkg);
       closeAppMenu();
       loadAppsAndStats();
     } else if (act === 'hide') {
-      const appName = modalApp.name || pkg;
       closeAppMenu();
       openConfirmDialog('Hide App from Home?', 'Hide "' + appName + '" from your HomeOS app shelves? You can restore hidden apps anytime in System.', 'Hide App', () => {
         HomeOSBridge.toggleHidden(pkg);
@@ -4479,6 +4618,11 @@
     } else if (act === 'info') {
       closeAppMenu();
       HomeOSBridge.openAppInfo(pkg);
+    } else if (act === 'uninstall') {
+      closeAppMenu();
+      openConfirmDialog('Uninstall ' + appName + '?', 'Remove "' + appName + '" (' + pkg + ') from your TV? Android will ask for final confirmation.', 'Uninstall', () => {
+        HomeOSBridge.uninstallApp(pkg);
+      });
     } else {
       closeAppMenu();
     }
@@ -4576,6 +4720,23 @@
   }
 
   window.refreshHome = loadAppsAndStats;
+  // Instant 0ms resume: updates only lightweight telemetry/clock without wiping or rebuilding app shelves!
+  window.onHomeResume = function () {
+    updateClock();
+    applyDavaoDayNight();
+    if (window.HomeOSBridge && HomeOSBridge.getQuickStats) {
+      try {
+        const st = JSON.parse(HomeOSBridge.getQuickStats());
+        document.getElementById('ramText').textContent = st.freeRamMb + ' MB';
+        document.getElementById('sysRamVal').textContent = st.freeRamMb + ' / ' + st.totalRamMb + ' MB';
+        const alx = document.getElementById('alexaVal');
+        if (alx) alx.textContent = st.alexaLabel || (st.alexaRunning ? 'Live' : 'Standby');
+      } catch (e) {}
+    }
+    if (tabBtns[activeTabIdx] && tabBtns[activeTabIdx].dataset.tab === 'family') {
+      refreshBoard();
+    }
+  };
   loadAppsAndStats();
 
   // --- LIVE NOW PLAYING CARD (MediaSessionManager) ---
@@ -4658,7 +4819,10 @@
       (data.playing ? 'NOW PLAYING' : 'PAUSED') + (data.appName ? (' · ' + data.appName.toUpperCase()) : '');
     const dot = document.getElementById('npDot');
     if (dot) dot.classList.toggle('paused', !data.playing);
-    document.getElementById('npTitle').textContent = data.title || data.appName || 'Active Media';
+    const npTitleEl = document.getElementById('npTitle');
+    const fullTitle = data.title || data.appName || 'Active Media';
+    npTitleEl.textContent = fullTitle;
+    npTitleEl.style.fontSize = fullTitle.length > 36 ? '12px' : (fullTitle.length > 22 ? '13.5px' : '15px');
     document.getElementById('npArtist').textContent = data.artist || data.album || data.appName || '';
 
     const artEl = document.getElementById('npArt');
@@ -5029,8 +5193,12 @@
     }
   }));
 
+  let navBusyTimer = null;
   document.addEventListener('keydown', (e) => {
     resetIdleTimer();
+    document.body.classList.add('nav-busy');
+    clearTimeout(navBusyTimer);
+    navBusyTimer = setTimeout(() => document.body.classList.remove('nav-busy'), 500);
     if (blackoutOpen) { e.preventDefault(); window.setBlackoutSleep(false); return; }
     if (timerAlarmOpen) { e.preventDefault(); closeTimerAlarm(); return; }
     if (ambientOpen) { e.preventDefault(); closeAmbient(); return; }
@@ -5071,9 +5239,13 @@
       return;
     }
     if (modalOpen) {
-      if (e.key === 'ArrowUp') { e.preventDefault(); modalFocusIdx = (modalFocusIdx + modalBtns.length - 1) % modalBtns.length; renderFocus(); }
-      else if (e.key === 'ArrowDown') { e.preventDefault(); modalFocusIdx = (modalFocusIdx + 1) % modalBtns.length; renderFocus(); }
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerModalAction(modalBtns[modalFocusIdx].dataset.act); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); modalFocusIdx = (modalFocusIdx + modalBtns.length - 1) % modalBtns.length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); modalFocusIdx = (modalFocusIdx + 1) % modalBtns.length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (Date.now() - modalOpenedAt < 380) return; // Require deliberate press after releasing hold
+        triggerModalAction(modalBtns[modalFocusIdx].dataset.act);
+      }
       return;
     }
 
@@ -5126,6 +5298,10 @@
     buildNavRowsForActiveTab();
     renderFocus();
   });
+
+  window.handleShortOk = function () {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
+  };
 
   window.handleBack = function () {
     playUiTick('back');
