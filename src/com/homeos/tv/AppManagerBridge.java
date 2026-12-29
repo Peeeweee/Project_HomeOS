@@ -230,6 +230,41 @@ public class AppManagerBridge {
         }
     }
 
+    /** Opens a movie/anime trailer directly inside the TV's native YouTube TV app (no browser clicks!) */
+    public boolean openTrailerInNativeApp(String title) {
+        if (title == null || title.trim().isEmpty()) return false;
+        String q = title.trim() + " official trailer";
+        PackageManager pm = context.getPackageManager();
+        // 1. Native YouTube TV ACTION_SEARCH intent (jumps straight into YouTube TV search results!)
+        try {
+            Intent ytSearch = new Intent(Intent.ACTION_SEARCH);
+            ytSearch.setPackage("com.google.android.youtube.tv");
+            ytSearch.putExtra("query", q);
+            ytSearch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            if (ytSearch.resolveActivity(pm) != null) {
+                context.startActivity(ytSearch);
+                return true;
+            }
+        } catch (Exception ignored) {}
+        // 2. Native YouTube TV ACTION_VIEW deep link
+        try {
+            String enc = java.net.URLEncoder.encode(q, "UTF-8");
+            Intent ytView = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + enc));
+            ytView.setPackage("com.google.android.youtube.tv");
+            ytView.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            if (ytView.resolveActivity(pm) != null) {
+                context.startActivity(ytView);
+                return true;
+            }
+        } catch (Exception ignored) {}
+        // 3. Fallback to HomeOS Cast Viewer if YouTube TV is unavailable
+        try {
+            String enc = java.net.URLEncoder.encode(q, "UTF-8");
+            return openUrlOnTv("https://www.youtube.com/results?search_query=" + enc);
+        } catch (Exception ignored) {}
+        return false;
+    }
+
     public boolean openUrlOnTv(String rawUrl) {
         if (rawUrl == null || rawUrl.trim().isEmpty()) return false;
         String url = extractUrl(rawUrl.trim());
