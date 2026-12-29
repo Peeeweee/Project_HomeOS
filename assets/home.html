@@ -2424,6 +2424,787 @@
     color: var(--muted);
     flex-shrink: 0;
   }
+
+  /* --- FAMILY SUB-TABS (BOARD | BILLS | WATCHLIST | GAMES) — ANTI-AI-SLOP OLED --- */
+  #panel-family {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #panel-family.active { display: flex; }
+  .fam-subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .fam-subpills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fam-subbtn {
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: #10141D;
+    border: 1px solid rgba(255,255,255,0.09);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .fam-subbtn.active {
+    background: rgba(255,255,255,0.10);
+    border-color: rgba(255,255,255,0.24);
+    color: #FFFFFF;
+  }
+  .fam-subbtn.focused {
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+    color: #090C11;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .fam-sub-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .fam-sub-hint {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .fam-view {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .fam-view.active { display: flex; }
+
+  /* BILLS & CHORES — TV-NATIVE 2-COLUMN REACTIVE SPLIT STAGE */
+  .bills-stage {
+    display: grid;
+    grid-template-columns: 1.28fr 0.92fr;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+  .bills-left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .bills-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .bill-stat {
+    background: #0D1017;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 9px 12px;
+  }
+  .bill-stat-k {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .bill-stat-v {
+    margin-top: 2px;
+    font-size: 16px;
+    font-weight: 750;
+    color: #F8FAFC;
+    font-variant-numeric: tabular-nums;
+  }
+  .bills-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    padding: 3px 4px 6px 2px;
+    flex: 1;
+    min-height: 0;
+  }
+  .bill-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 15px;
+    border-radius: 13px;
+    background: #0D1017;
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  }
+  .bill-row.paid { opacity: 0.56; }
+  .bill-row.focused {
+    background: #161D2B;
+    border-color: #FFFFFF;
+    box-shadow: 0 0 0 2px var(--accent);
+    transform: translateX(3px);
+  }
+  .bill-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .bill-title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .bill-title { font-size: 14px; font-weight: 680; color: #F8FAFC; }
+  .bill-row.paid .bill-title { text-decoration: line-through; }
+  .bill-tag {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    color: #CBD5E1;
+  }
+  .bill-tag.receipt { background: rgba(56,189,248,0.16); color: #7DD3FC; }
+  .bill-tag.overdue { background: rgba(239,68,68,0.22); color: #FCA5A5; }
+  .bill-tag.paid-tag { background: rgba(16,185,129,0.18); color: #6EE7B7; }
+  .bill-sub { font-size: 11px; color: var(--muted); }
+  .bill-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .bill-amt {
+    font-size: 16px;
+    font-weight: 750;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+  .bill-preview {
+    background: #0B0F17;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 0;
+  }
+  .bp-top { display: flex; flex-direction: column; gap: 4px; }
+  .bp-title { font-size: 18px; font-weight: 750; color: #FFFFFF; line-height: 1.2; }
+  .bp-amt { font-size: 28px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .bp-meta { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .bp-img-wrap {
+    flex: 1;
+    min-height: 110px;
+    border-radius: 12px;
+    background: #070A10;
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 6px;
+  }
+  .bp-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+    display: none;
+  }
+  .bp-empty { font-size: 11.5px; color: var(--muted); text-align: center; padding: 10px; }
+  .bp-cue { font-size: 10.5px; color: var(--muted); text-align: right; }
+  .dlg-receipt-img {
+    display: none;
+    width: 100%;
+    max-height: 230px;
+    object-fit: contain;
+    background: #07090E;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 10px;
+    margin: 10px 0 4px;
+  }
+
+  /* FAMILY WATCHLIST — CLEAN ANTI-AI-SLOP APPLE TV CINEMA RAIL (ZERO CLUNKY BORDERS, ZERO CLIPPING) */
+  .wl-spotlight {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 13px 20px;
+    border-radius: 14px;
+    background: rgba(10,13,20,0.88);
+    border: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+  .wl-spotlight.winner-glow {
+    border-color: rgba(255,255,255,0.22);
+    background: rgba(14,19,29,0.94);
+  }
+  .wl-spot-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .wl-spot-kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .wl-spot-title { font-size: 21px; font-weight: 750; color: #F8FAFC; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wl-spot-meta { font-size: 11.5px; color: var(--muted); }
+  .wl-spot-actions { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+  .wl-rail {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 18px 14px 18px;
+    flex: 1;
+    min-height: 0;
+    scrollbar-width: none;
+  }
+  .wl-rail::-webkit-scrollbar { display: none; }
+  .wl-card {
+    position: relative;
+    flex: 0 0 132px;
+    aspect-ratio: 2 / 3;
+    max-height: 214px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0F131C;
+    border: 1px solid rgba(255,255,255,0.09);
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+  }
+  .wl-card.spin-hl {
+    border-color: var(--accent);
+    transform: translateY(-5px);
+    box-shadow: 0 14px 28px rgba(0,0,0,0.65), 0 0 0 1.5px var(--accent);
+  }
+  .wl-card.spin-win {
+    border-color: var(--accent);
+    transform: translateY(-6px);
+    box-shadow: 0 18px 34px rgba(0,0,0,0.75), 0 0 0 1.5px var(--accent);
+  }
+  .wl-card.focused {
+    border-color: rgba(255,255,255,0.88);
+    transform: translateY(-7px);
+    box-shadow: 0 20px 36px rgba(0,0,0,0.78);
+    z-index: 2;
+  }
+  .wl-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+  .wl-typo-bg {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(155deg, #161D2B 0%, #0B0F17 100%);
+    font-size: 42px;
+    font-weight: 800;
+    color: rgba(255,255,255,0.10);
+    letter-spacing: -0.04em;
+  }
+  .wl-kind-pill {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(7,9,14,0.78);
+    border: 1px solid rgba(255,255,255,0.12);
+    font-size: 8.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #CBD5E1;
+  }
+  .wl-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(5,7,11,0.96) 0%, rgba(5,7,11,0.52) 36%, transparent 68%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 9px 9px 8px;
+  }
+  .wl-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.22;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .wl-meta { font-size: 9.5px; color: rgba(203,213,225,0.72); margin-top: 2px; }
+
+  /* 3D MOVIE ARRIVAL CARD (PLAYS WHEN SOMEONE ADDS A MOVIE FROM :3850) */
+  .wl-arrival {
+    position: fixed;
+    right: max(48px, 5vw);
+    bottom: max(30px, 5.2vh);
+    z-index: 136;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: rgba(9,12,18,0.96);
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 24px 48px rgba(0,0,0,0.78);
+    max-width: 390px;
+    opacity: 0;
+    pointer-events: none;
+    transform: perspective(900px) rotateY(-28deg) translateY(24px) scale(0.92);
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+  }
+  .wl-arrival.show {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0deg) translateY(0) scale(1);
+  }
+  .wl-arrival-img {
+    width: 54px;
+    height: 80px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #141925;
+    flex-shrink: 0;
+  }
+
+  /* GAME LAUNCHER CARDS INSIDE FAMILY -> GAMES TAB */
+  .game-launcher-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .game-launch-card {
+    background: rgba(11,14,21,0.92);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+  }
+  .game-launch-card.focused {
+    background: #151C2B;
+    border-color: rgba(255,255,255,0.88);
+    transform: translateY(-4px);
+    box-shadow: 0 18px 34px rgba(0,0,0,0.68);
+  }
+  .glc-num { font-size: 10.5px; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  .glc-title { font-size: 22px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; margin-top: 6px; }
+  .glc-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
+  .glc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; font-size: 11px; color: #CBD5E1; font-weight: 650; }
+
+  /* FULL-SCREEN LIVING-ROOM GAME STUDIO OVERLAY (100% VIEWPORT, ZERO CRAMPED BARS) */
+  .game-fs {
+    position: fixed;
+    inset: 0;
+    z-index: 125;
+    background: #06080D;
+    padding: max(26px, 4.4vh) max(44px, 4.8vw);
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .game-fs.open { display: flex; }
+  .gfs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-shrink: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .gfs-brand { display: flex; align-items: center; gap: 10px; }
+  .gfs-title { font-size: 17px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.01em; }
+  .gfs-sub { font-size: 11.5px; color: var(--muted); }
+  .gfs-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .game-pane { display: none; flex: 1; min-height: 0; flex-direction: column; justify-content: space-between; gap: 14px; }
+  .game-pane.active { display: flex; }
+
+  /* FULL-SCREEN PINOY HENYO — BROADCAST SHOW REDESIGN */
+  .henyo-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+  .henyo-clock {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: #FFFFFF;
+    line-height: 1;
+  }
+  .henyo-clock.urgent { color: #F87171; }
+  .henyo-bar-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+  }
+  .henyo-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+  }
+  .henyo-word-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px 36px;
+    border-radius: 20px;
+    background: #0A0E17;
+    border: 1px solid rgba(255,255,255,0.09);
+  }
+  .henyo-cat { font-size: 13px; text-transform: uppercase; letter-spacing: 0.2em; color: var(--accent); font-weight: 750; }
+  .henyo-word { font-size: clamp(50px, 8.8vw, 106px); font-weight: 800; color: #FFFFFF; margin-top: 10px; letter-spacing: -0.03em; line-height: 1.04; }
+  .henyo-counters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .henyo-cnt {
+    background: #0D111A;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .henyo-cnt.oo { border-top: 3px solid #10B981; }
+  .henyo-cnt.hindi { border-top: 3px solid #F87171; }
+  .henyo-cnt.pwede { border-top: 3px solid #F59E0B; }
+  .henyo-cnt.focused { border-color: #FFFFFF; background: #172030; transform: translateY(-2px); }
+  .henyo-cnt-k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.1em; color: var(--muted); }
+  .henyo-cnt-v { font-size: 28px; font-weight: 800; color: #FFFFFF; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+  /* FULL-SCREEN ANONG ULAM ROULETTE */
+  .ulam-grid { display: grid; grid-template-columns: 360px 1fr; gap: 36px; align-items: center; flex: 1; min-height: 0; }
+  .ulam-wheel-wrap { position: relative; width: 340px; height: 340px; margin: 0 auto; }
+  .ulam-wheel-wrap canvas { width: 340px; height: 340px; display: block; }
+  .ulam-pointer {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 11px solid transparent;
+    border-right: 11px solid transparent;
+    border-top: 20px solid #FFFFFF;
+    z-index: 3;
+  }
+  .ulam-chips { display: flex; flex-wrap: wrap; gap: 8px; max-height: 170px; overflow-y: auto; }
+  .ulam-chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #101520;
+    border: 1px solid rgba(255,255,255,0.10);
+    font-size: 13px;
+    font-weight: 600;
+    color: #E2E8F0;
+  }
+  .ulam-winner {
+    font-size: clamp(28px, 3.6vw, 40px);
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    min-height: 44px;
+  }
+
+  /* FULL-SCREEN AUTO-SCORING TRIVIA (5 SETS, 15 PLAYERS, A/B/C/D) */
+  .trivia-sets { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+  .trivia-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+  .trivia-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tr-choice {
+    padding: 12px 15px;
+    border-radius: 12px;
+    background: #111622;
+    border: 1px solid rgba(255,255,255,0.10);
+    font-size: 14px;
+    font-weight: 650;
+    color: #F8FAFC;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tr-choice-ltr {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .tr-choice.correct {
+    background: rgba(16,185,129,0.22);
+    border-color: #10B981;
+  }
+  .tr-choice.dim { opacity: 0.42; }
+
+  /* WEBGL 2.0 3D PBR + GPU INSTANCING WINNER STAGE */
+  .pbr-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 145;
+    background: #05070B;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .pbr-overlay.open { display: flex; }
+  #pbrCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .pbr-hud {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    max-width: 780px;
+    padding: 26px 32px;
+    border-radius: 20px;
+    background: rgba(7,10,16,0.82);
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 32px 64px rgba(0,0,0,0.82);
+  }
+  .pbr-poster {
+    width: 140px;
+    height: 210px;
+    border-radius: 12px;
+    object-fit: cover;
+    display: none;
+    border: 1px solid rgba(255,255,255,0.18);
+    flex-shrink: 0;
+  }
+  .pbr-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+  .pbr-title { font-size: clamp(28px, 4vw, 44px); font-weight: 800; color: #FFFFFF; letter-spacing: -0.025em; line-height: 1.1; margin-top: 6px; }
+  .pbr-sub { font-size: 13.5px; color: #CBD5E1; margin-top: 8px; }
+  .pbr-actions { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+
+  /* MINI QR CODES (WATCHLIST + FULL-SCREEN GAME STUDIO) & TRIVIA LOBBY */
+  .mini-qr-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 5px 5px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.10);
+    flex-shrink: 0;
+  }
+  .mini-qr {
+    width: 46px;
+    height: 46px;
+    padding: 3px;
+    border-radius: 7px;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .mini-qr svg { width: 100%; height: 100%; display: block; }
+  .mini-qr-lbl { font-size: 9.5px; font-weight: 700; color: #CBD5E1; line-height: 1.3; }
+  .mini-qr-lbl strong { display: block; color: #FFFFFF; font-size: 10.5px; }
+
+  .trivia-lobby {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 24px;
+    align-items: center;
+    background: #0B0F18;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    padding: 20px 26px;
+  }
+  .tl-qr-box {
+    width: 152px;
+    height: 152px;
+    padding: 9px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    margin: 0 auto;
+  }
+  .tl-qr-box svg { width: 100%; height: 100%; display: block; }
+  .tl-players {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 120px;
+    overflow-y: auto;
+    margin: 12px 0 16px;
+  }
+  .tl-pill {
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: #141B29;
+    border: 1px solid rgba(16,185,129,0.45);
+    color: #F8FAFC;
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  /* PRESTIGE & ROYALTY HALL OF FAME VAULT (OBSIDIAN + BRUSHED CHAMPAGNE GOLD) */
+  .hof-vault {
+    background: linear-gradient(135deg, rgba(16,14,11,0.96) 0%, rgba(10,12,18,0.96) 100%);
+    border: 1px solid rgba(212,175,55,0.34);
+    border-radius: 16px;
+    padding: 13px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(243,226,179,0.14);
+  }
+  .hof-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .hof-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #E7CA78;
+  }
+  .hof-strip {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .hof-strip::-webkit-scrollbar { display: none; }
+  .hof-card {
+    flex: 0 0 auto;
+    min-width: 158px;
+    padding: 9px 13px;
+    border-radius: 11px;
+    background: rgba(15,17,24,0.92);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hof-card.rank-1 {
+    background: linear-gradient(135deg, rgba(42,33,14,0.88) 0%, rgba(18,16,12,0.94) 100%);
+    border-color: rgba(212,175,55,0.58);
+  }
+  .hof-card.rank-2 { border-color: rgba(203,213,225,0.32); }
+  .hof-card.rank-3 { border-color: rgba(205,127,50,0.38); }
+  .hof-rank {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #D4AF37;
+  }
+  .hof-name {
+    font-size: 13.5px;
+    font-weight: 750;
+    color: #F8FAFC;
+    margin-top: 1px;
+  }
+  .hof-wins {
+    font-size: 10px;
+    color: #C7B485;
+    margin-top: 1px;
+  }
+  .hof-pts {
+    font-size: 17px;
+    font-weight: 800;
+    color: #F3E2B3;
+    font-variant-numeric: tabular-nums;
+  }
+  .trivia-qcard {
+    background: #10141D;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .trivia-q { font-size: 19px; font-weight: 700; color: #FFFFFF; line-height: 1.32; }
+  .trivia-ans { font-size: 14px; font-weight: 700; color: var(--accent); padding: 8px 12px; border-radius: 8px; background: rgba(16,185,129,0.12); display: none; }
+  .trivia-ans.show { display: block; }
+  .trivia-buzz {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #1A2234;
+    border: 1px solid var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+    display: none;
+  }
+  .trivia-buzz.show { display: block; }
+  .trivia-scores {
+    background: #10141D;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-y: auto;
+  }
+  .trivia-srow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #141925;
+    font-size: 13px;
+    color: #F8FAFC;
+  }
+  .game-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .g-btn {
+    padding: 8px 15px;
+    border-radius: 999px;
+    background: #141A26;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #F8FAFC;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .g-btn.primary { background: var(--accent); border-color: var(--accent); color: #071014; }
+  .g-btn.focused { background: #FFFFFF; border-color: #FFFFFF; color: #090C11; box-shadow: 0 0 0 2px var(--accent); }
 </style>
 </head>
 <body>
@@ -2620,8 +3401,20 @@
         </div>
       </section>
 
-      <!-- TAB 2: FAMILY COMMAND BOARD (PHASE 2 LIVE) -->
+      <!-- TAB 2: FAMILY COMMAND BOARD (BOARD | BILLS | WATCHLIST | GAMES) -->
       <section id="panel-family" class="panel">
+        <div class="fam-subbar">
+          <div id="famSubPills" class="fam-subpills">
+            <div class="fam-subbtn active" data-fam="board">Board</div>
+            <div class="fam-subbtn" data-fam="bills">Bills &amp; Chores <span id="billsSubBadge" class="fam-sub-badge">0</span></div>
+            <div class="fam-subbtn" data-fam="watchlist">Watchlist <span id="wlSubBadge" class="fam-sub-badge">0</span></div>
+            <div class="fam-subbtn" data-fam="games">Living-Room Games</div>
+          </div>
+          <div class="fam-sub-hint">Phone sync live on :3850</div>
+        </div>
+
+        <!-- SUB-VIEW 1: BOARD -->
+        <div id="famView-board" class="fam-view active">
         <div class="board-layout">
           <!-- Column 1: Groceries & Errands -->
           <div class="board-col">
@@ -2662,6 +3455,98 @@
               <span id="srvLabel">Port 3850</span>
             </div>
           </aside>
+        </div>
+        </div>
+
+        <!-- SUB-VIEW 2: BILLS & CHORES TRACKER (TV-NATIVE 2-COLUMN SPLIT) -->
+        <div id="famView-bills" class="fam-view">
+          <div class="bills-stage">
+            <div class="bills-left-col">
+              <div class="bills-summary">
+                <div class="bill-stat"><div class="bill-stat-k">Unpaid Total</div><div id="billSumUnpaid" class="bill-stat-v">₱0</div></div>
+                <div class="bill-stat"><div class="bill-stat-k">Open Bills</div><div id="billSumOpen" class="bill-stat-v">0</div></div>
+                <div class="bill-stat"><div class="bill-stat-k">Paid</div><div id="billSumPaid" class="bill-stat-v">0</div></div>
+              </div>
+              <div id="billsList" class="bills-list"></div>
+            </div>
+            <aside id="billPreviewPane" class="bill-preview">
+              <div class="bp-top">
+                <div id="bpKicker" class="bill-stat-k" style="color:var(--accent);">LIVE BILL PREVIEW</div>
+                <div id="bpTitle" class="bp-title">Select a bill on the left</div>
+                <div id="bpAmt" class="bp-amt">--</div>
+                <div id="bpMeta" class="bp-meta">Upload Davao Light, Water, or Wi-Fi bills with receipt photos from :3850 → Board.</div>
+              </div>
+              <div class="bp-img-wrap">
+                <img id="bpImg" class="bp-img" alt="Bill receipt" />
+                <div id="bpEmpty" class="bp-empty">No receipt photo attached to this bill.</div>
+              </div>
+              <div class="bp-cue">Press OK on any bill to Mark Paid or Delete</div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW 3: SHARED FAMILY WATCHLIST (TV-NATIVE CINEMA SPOTLIGHT + 2:3 RAIL) -->
+        <div id="famView-watchlist" class="fam-view">
+          <div id="wlSpotlight" class="wl-spotlight">
+            <div class="wl-spot-left">
+              <div id="wlSpotKicker" class="wl-spot-kicker">FAMILY WATCHLIST · 0 SAVED</div>
+              <div id="wlSpotTitle" class="wl-spot-title">Add movies or anime on :3850</div>
+              <div id="wlSpotMeta" class="wl-spot-meta">Use Left / Right to browse posters · Press OK for Trailer or Remove</div>
+            </div>
+            <div class="wl-spot-actions">
+              <div class="mini-qr-wrap">
+                <div id="wlQrBox" class="mini-qr"></div>
+                <div class="mini-qr-lbl"><strong>Scan to Add</strong>Any film on :3850</div>
+              </div>
+              <div id="btnSpinWatchlist" class="g-btn primary">Spin Tonight's Pick</div>
+              <div id="btnWlTrailer" class="g-btn" style="display:none;">Watch Trailer</div>
+            </div>
+          </div>
+          <div id="watchlistGrid" class="wl-rail"></div>
+        </div>
+
+        <!-- SUB-VIEW 4: LIVING-ROOM GAMES LAUNCHER + ROYAL HALL OF FAME VAULT -->
+        <div id="famView-games" class="fam-view">
+          <div class="game-launcher-grid">
+            <div class="game-launch-card" data-launch-game="henyo">
+              <div>
+                <div class="glc-num">01 · PARTY WORD GAME</div>
+                <div class="glc-title">Pinoy Henyo</div>
+                <div class="glc-desc">Giant room-filling word board behind the guesser, smooth 2-minute countdown with studio ticks &amp; buzzer, plus phone word queue.</div>
+              </div>
+              <div class="glc-foot"><span>Up to 15 players on :3850</span><span style="color:var(--accent);">Press OK →</span></div>
+            </div>
+            <div class="game-launch-card" data-launch-game="ulam">
+              <div>
+                <div class="glc-num">02 · DINNER ROULETTE</div>
+                <div class="glc-title">Ma, Anong Ulam?</div>
+                <div class="glc-desc">Everyone submits food cravings from their browser. Spin the HiDPI wheel and celebrate tonight's winner in WebGL 3D PBR!</div>
+              </div>
+              <div class="glc-foot"><span>Up to 16 cravings</span><span style="color:var(--accent);">Press OK →</span></div>
+            </div>
+            <div class="game-launch-card" data-launch-game="trivia">
+              <div>
+                <div class="glc-num">03 · AUTO-SCORING QUIZ</div>
+                <div class="glc-title">Family Trivia Clash</div>
+                <div class="glc-desc">5 built-in quiz sets (1 pt each + 5 pt Bonus Round). Fresh 0-score lobby every game, with all-time scores banked in the Vault below.</div>
+              </div>
+              <div class="glc-foot"><span>5 Sets · 15 Players</span><span style="color:var(--accent);">Press OK →</span></div>
+            </div>
+          </div>
+
+          <!-- PRESTIGE & ROYALTY HALL OF FAME VAULT -->
+          <div class="hof-vault">
+            <div class="hof-head">
+              <div class="hof-brand">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#D4AF37"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+                <span>Hall of Fame Vault · All-Time Royalty</span>
+              </div>
+              <span class="sec-hint" style="color:#C7B485;">Permanent Living-Room Records</span>
+            </div>
+            <div id="hofStrip" class="hof-strip">
+              <div class="sec-hint">Play Family Trivia Clash to crown your first living-room champion.</div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -3006,11 +3891,162 @@
     <div id="volHudVal" class="vol-hud-val">--%</div>
   </div>
 
+  <!-- 3D Movie Arrival Notification Card -->
+  <div id="wlArrivalCard" class="wl-arrival">
+    <img id="wlArrivalImg" class="wl-arrival-img" alt="" />
+    <div style="min-width:0;">
+      <div id="wlArrivalKicker" class="pbr-kicker" style="font-size:9.5px;">ADDED TO WATCHLIST</div>
+      <div id="wlArrivalTitle" style="font-size:15px;font-weight:750;color:#FFF;margin-top:2px;">--</div>
+      <div id="wlArrivalMeta" style="font-size:11px;color:var(--muted);margin-top:3px;">--</div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Living-Room Games Studio Overlay (100% Viewport) -->
+  <div id="gameFsOverlay" class="game-fs">
+    <div class="gfs-head">
+      <div class="gfs-brand">
+        <div class="mini-qr-wrap">
+          <div id="gfsQrBox" class="mini-qr"></div>
+          <div class="mini-qr-lbl"><strong>Scan to Join</strong><span id="gfsQrUrl">:3850</span></div>
+        </div>
+        <div>
+          <div id="gfsTitle" class="gfs-title">Pinoy Henyo Studio</div>
+          <div id="gfsSub" class="gfs-sub">Press UP for Exit Game · Or press BACK on remote</div>
+        </div>
+      </div>
+      <div id="btnExitGameFs" class="g-btn">Exit Game (BACK)</div>
+    </div>
+    <div class="gfs-body">
+      <!-- FULL-SCREEN GAME 1: PINOY HENYO (GIANT WORD BOARD + STUDIO SOUNDS) -->
+      <div id="gamePane-henyo" class="game-pane active">
+        <div class="henyo-top">
+          <div>
+            <div id="henyoQueueBadge" class="bill-stat-k" style="color:var(--accent);">0 WORDS QUEUED FROM PHONES</div>
+            <div id="henyoMeta" class="sec-hint" style="margin-top:4px;">Guesser faces away from TV — crowd shouts OO / HINDI / PWEDE!</div>
+          </div>
+          <div id="henyoClock" class="henyo-clock">02:00</div>
+        </div>
+        <div class="henyo-bar-track"><div id="henyoTimeBar" class="henyo-bar-fill"></div></div>
+        <div class="henyo-word-box">
+          <div id="henyoCat" class="henyo-cat">READY</div>
+          <div id="henyoWord" class="henyo-word">Suggest a word on :3850 or press Random Word</div>
+        </div>
+        <div class="game-actions" style="justify-content:center;">
+          <div id="btnHenyoPopQueue" class="g-btn primary">Next Phone Word</div>
+          <div id="btnHenyoQuick" class="g-btn">Random Deck Word</div>
+          <div id="btnHenyoWon" class="g-btn">Got It!</div>
+          <div id="btnHenyoReset" class="g-btn">Reset</div>
+        </div>
+      </div>
+
+      <!-- FULL-SCREEN GAME 2: MA, ANONG ULAM? ROULETTE -->
+      <div id="gamePane-ulam" class="game-pane">
+        <div class="ulam-grid">
+          <div class="ulam-wheel-wrap">
+            <div class="ulam-pointer"></div>
+            <canvas id="ulamCanvas" width="680" height="680"></canvas>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div>
+              <div class="bill-stat-k">MA, ANONG ULAM? · UP TO 16 CRAVINGS FROM PHONES</div>
+              <div id="ulamWinnerTxt" class="ulam-winner">Ready to spin</div>
+            </div>
+            <div id="ulamChips" class="ulam-chips"></div>
+            <div class="game-actions">
+              <div id="btnUlamSpin" class="g-btn primary">Spin Dinner Wheel</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FULL-SCREEN GAME 3: AUTO-SCORING TRIVIA CLASH (LIVE LOBBY + 5 SETS + 15 PLAYERS) -->
+      <div id="gamePane-trivia" class="game-pane">
+        <div id="triviaSetBar" class="trivia-sets">
+          <div class="fam-subbtn active" data-tset="ph">Set 1 · PH &amp; Davao</div>
+          <div class="fam-subbtn" data-tset="movies">Set 2 · Movies</div>
+          <div class="fam-subbtn" data-tset="anime">Set 3 · Anime</div>
+          <div class="fam-subbtn" data-tset="music">Set 4 · Music</div>
+          <div class="fam-subbtn" data-tset="world">Set 5 · Science &amp; World</div>
+        </div>
+
+        <!-- PRE-GAME PLAYER LOBBY (VISIBLE WHEN IDLE SO HOST CAN VERIFY & MASS-APPROVE PLAYERS) -->
+        <div id="triviaLobby" class="trivia-lobby">
+          <div style="text-align:center;">
+            <div id="triviaLobbyQr" class="tl-qr-box"></div>
+            <div id="triviaLobbyUrl" class="sec-hint" style="margin-top:8px;">Scan with phone camera</div>
+          </div>
+          <div>
+            <div id="triviaLobbyCount" class="bill-stat-k" style="color:var(--accent);font-size:12px;">LOBBY · 0 / 15 PLAYERS JOINED</div>
+            <div style="font-size:26px;font-weight:800;color:#FFF;margin-top:4px;letter-spacing:-0.02em;">Waiting for Players to Join</div>
+            <div class="sec-hint" style="margin-top:4px;">Everyone scans the QR, enters their name, and opens Play → Trivia A/B/C/D.</div>
+            <div id="triviaLobbyPlayers" class="tl-players"></div>
+            <div class="game-actions">
+              <div id="btnTriviaApproveStart" class="g-btn primary">Approve &amp; Start Game (0 Players)</div>
+              <div id="btnTriviaLobbyReset" class="g-btn">Clear Lobby</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVE TRIVIA QUESTION STAGE (SHOWN AFTER HOST APPROVES START) -->
+        <div id="triviaActiveStage" style="display:none;flex:1;min-height:0;flex-direction:column;gap:12px;">
+          <div class="henyo-bar-track"><div id="triviaTimeBar" class="henyo-bar-fill"></div></div>
+          <div class="trivia-grid">
+            <div class="trivia-qcard">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div id="triviaCat" class="bill-stat-k" style="color:var(--accent);">SET 1 · PH &amp; DAVAO</div>
+                  <div id="triviaTimerText" style="font-size:18px;font-weight:800;color:#FFF;font-variant-numeric:tabular-nums;">15s</div>
+                </div>
+                <div id="triviaQ" class="trivia-q" style="margin-top:8px;">--</div>
+              </div>
+              <div id="triviaChoicesGrid" class="trivia-choices">
+                <div class="tr-choice" data-ci="0"><span class="tr-choice-ltr">A</span><span class="tr-choice-txt">--</span></div>
+                <div class="tr-choice" data-ci="1"><span class="tr-choice-ltr">B</span><span class="tr-choice-txt">--</span></div>
+                <div class="tr-choice" data-ci="2"><span class="tr-choice-ltr">C</span><span class="tr-choice-txt">--</span></div>
+                <div class="tr-choice" data-ci="3"><span class="tr-choice-ltr">D</span><span class="tr-choice-txt">--</span></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div id="triviaAnsCount" class="sec-hint">0 players answered</div>
+                <div class="game-actions">
+                  <div id="btnTriviaNext" class="g-btn primary">Next Question</div>
+                  <div id="btnTriviaReveal" class="g-btn">Reveal &amp; Auto-Score</div>
+                  <div id="btnTriviaReset" class="g-btn">Back to Lobby</div>
+                </div>
+              </div>
+            </div>
+            <div class="trivia-scores">
+              <div class="bill-stat-k" style="margin-bottom:4px;">LIVE LEADERBOARD (UP TO 15 PLAYERS)</div>
+              <div id="triviaScoreList" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WebGL 2.0 3D PBR + Procedural Geometry + GPU Instancing Winner Stage -->
+  <div id="pbrStageOverlay" class="pbr-overlay">
+    <canvas id="pbrCanvas"></canvas>
+    <div class="pbr-hud">
+      <img id="pbrPoster" class="pbr-poster" alt="" />
+      <div>
+        <div id="pbrKicker" class="pbr-kicker">TONIGHT'S CHOSEN WINNER</div>
+        <div id="pbrTitle" class="pbr-title">--</div>
+        <div id="pbrSub" class="pbr-sub">--</div>
+        <div class="pbr-actions">
+          <div id="btnPbrPrimary" class="g-btn primary" style="display:none;">Watch Trailer</div>
+          <div id="btnPbrClose" class="g-btn">Done (OK)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Family Detail Inspector Card (Expand to view full Description & Separate Actions) -->
   <div id="detailModal" class="dialog-backdrop">
     <div class="dialog-card">
       <div id="detailKicker" class="dlg-kicker">LIVING ROOM NOTE</div>
       <div id="detailTitle" class="dlg-title">--</div>
+      <img id="detailReceiptImg" class="dlg-receipt-img" alt="Uploaded bill receipt" />
       <div id="detailDesc" class="dlg-desc">--</div>
       <div id="detailMeta" class="dlg-meta">--</div>
       <div id="detailActions" class="dlg-actions">
@@ -4042,7 +5078,16 @@
         const qr = qrcode(0, 'M');
         qr.addData(url);
         qr.make();
-        qrBox.innerHTML = qr.createSvgTag({ scalable: true, margin: 0 });
+        const svg = qr.createSvgTag({ scalable: true, margin: 0 });
+        qrBox.innerHTML = svg;
+        ['gfsQrBox', 'wlQrBox', 'triviaLobbyQr'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = svg;
+        });
+        const gUrl = document.getElementById('gfsQrUrl');
+        if (gUrl) gUrl.textContent = url.replace(/^https?:\/\//, '');
+        const lUrl = document.getElementById('triviaLobbyUrl');
+        if (lUrl) lUrl.textContent = url.replace(/^https?:\/\//, '');
       }
     } catch (e) {}
   }
@@ -4303,11 +5348,1127 @@
       });
     }
 
+    renderBillsSection(Array.isArray(board.bills) ? board.bills : []);
+    renderWatchlistSection(Array.isArray(board.watchlist) ? board.watchlist : []);
+    renderHallOfFameVault(Array.isArray(board.hallOfFame) ? board.hallOfFame : []);
+    if (board.game) renderFamilyGameState(board.game);
+
     if (tabBtns[activeTabIdx].dataset.tab === 'family') {
       buildNavRowsForActiveTab();
       renderFocus();
     }
   }
+
+  // --- FAMILY SUB-TABS, BILLS + RECEIPTS, WATCHLIST SPIN PICK, AND 3 MINI-GAMES ---
+  let activeFamSub = 'board';
+  let activeGameTab = 'henyo';
+  let latestWatchlist = [];
+  let latestWatchlistWinner = null;
+  let wlSpinning = false;
+  let latestGameState = null;
+  let lastUlamSpinId = -1;
+  let ulamAngle = 0;
+  let ulamSpinning = false;
+  let lastKnownWatchlistTopId = null;
+  let gameFsOpen = false;
+  let gameFsRows = [];
+  let gameFsRow = 0;
+  let gameFsCol = 0;
+  let pbrOpen = false;
+  let pbrBtns = [];
+  let pbrFocusIdx = 0;
+  let pbrRafId = null;
+  let pbrPrimaryAction = null;
+
+  const HENYO_BANK = [
+    { cat: 'PH Food', word: 'Sinigang na Baboy' }, { cat: 'PH Food', word: 'Halo-Halo' },
+    { cat: 'PH Food', word: 'Lechon Kawali' }, { cat: 'PH Food', word: 'Balut' },
+    { cat: 'PH Food', word: 'Durian' }, { cat: 'Movies', word: 'Spider-Man' },
+    { cat: 'Movies', word: 'Interstellar' }, { cat: 'Anime', word: 'One Piece' },
+    { cat: 'Anime', word: 'Attack on Titan' }, { cat: 'Anime', word: 'Demon Slayer' },
+    { cat: 'Place', word: 'Mount Apo' }, { cat: 'Place', word: 'Siargao' },
+    { cat: 'Object', word: 'Electric Fan' }, { cat: 'Object', word: 'Rice Cooker' },
+    { cat: 'Animal', word: 'Philippine Eagle' }, { cat: 'Animal', word: 'Tarsier' }
+  ];
+
+  // 5 Curated Auto-Scoring Trivia Sets (10 Questions Each = 50 Questions Total)
+  const TRIVIA_SETS = {
+    ph: {
+      name: 'Set 1 · PH & Davao',
+      qs: [
+        { q: 'What is the highest mountain peak in the Philippines, right beside Davao?', c: ['Mount Pulag', 'Mount Apo', 'Mount Mayon', 'Mount Kanlaon'], a: 1 },
+        { q: 'What famous tropical fruit is Davao City nicknamed the capital of?', c: ['Mango', 'Rambutan', 'Durian', 'Lanzones'], a: 2 },
+        { q: 'Which rare raptor is the national bird of the Philippines, bred at the Davao Eagle Center?', c: ['Maya', 'Philippine Eagle', 'Hornbill', 'Peregrine Falcon'], a: 1 },
+        { q: 'What souring fruit is traditionally used in classic Filipino Sinigang?', c: ['Calamansi', 'Tamarind (Sampalok)', 'Green Papaya', 'Kamias'], a: 1 },
+        { q: 'In what year did the Philippines declare independence from Spain?', c: ['1896', '1898', '1901', '1946'], a: 1 },
+        { q: 'What annual August festival in Davao celebrates gratitude for a bountiful harvest?', c: ['Sinulog', 'Ati-Atihan', 'Kadayawan', 'Panagbenga'], a: 2 },
+        { q: 'Which island across the Davao Gulf is famous for white-sand beaches and resorts?', c: ['Samal Island', 'Camiguin', 'Bohol', 'Siquijor'], a: 0 },
+        { q: 'What is the longest river in the Philippines?', c: ['Pasig River', 'Davao River', 'Cagayan River', 'Agusan River'], a: 2 },
+        { q: 'Which Filipino dish is braised in soy sauce, vinegar, garlic, and bay leaves?', c: ['Kare-Kare', 'Adobo', 'Caldereta', 'Tinola'], a: 1 },
+        { q: 'How many major island groups make up the Philippines (Luzon, Visayas, Mindanao)?', c: ['2', '3', '4', '5'], a: 1 }
+      ]
+    },
+    movies: {
+      name: 'Set 2 · Movies',
+      qs: [
+        { q: 'Which 2019 South Korean film was the first non-English movie to win Oscar Best Picture?', c: ['Oldboy', 'Train to Busan', 'Parasite', 'Minari'], a: 2 },
+        { q: 'In Christopher Nolan\'s Interstellar, what is the name of the sarcastic rectangular robot?', c: ['HAL 9000', 'TARS', 'WALL-E', 'JARVIS'], a: 1 },
+        { q: 'Who composed the iconic film scores for Inception, Interstellar, and Dune?', c: ['John Williams', 'Hans Zimmer', 'Ludwig Goransson', 'Howard Shore'], a: 1 },
+        { q: 'What is the name of the fictional African nation in Marvel\'s Black Panther?', c: ['Sokovia', 'Genosha', 'Wakanda', 'Latveria'], a: 2 },
+        { q: 'In Home Alone, where does Kevin\'s family fly to for Christmas while leaving him behind?', c: ['London', 'Paris', 'Rome', 'Tokyo'], a: 1 },
+        { q: 'Which 2022 film won Best Picture starring Michelle Yeoh hopping across multiverses?', c: ['Oppenheimer', 'Dune', 'Everything Everywhere All at Once', 'The Fabelmans'], a: 2 },
+        { q: 'What is the name of the desert planet at the center of Dune?', c: ['Tatooine', 'Arrakis', 'Caladan', 'Pandora'], a: 1 },
+        { q: 'Which Studio Ghibli movie features a girl named Chihiro trapped in a spirit bathhouse?', c: ['My Neighbor Totoro', 'Howl\'s Moving Castle', 'Spirited Away', 'Ponyo'], a: 2 },
+        { q: 'In Toy Story, what is the name of Andy\'s neighbor who tortures toys?', c: ['Sid', 'Al', 'Buzz', 'Lotso'], a: 0 },
+        { q: 'Which director created Jurassic Park, Jaws, and Schindler\'s List?', c: ['James Cameron', 'Steven Spielberg', 'Ridley Scott', 'George Lucas'], a: 1 }
+      ]
+    },
+    anime: {
+      name: 'Set 3 · Anime',
+      qs: [
+        { q: 'In One Piece, what is the name of the Straw Hat Pirates\' second ship?', c: ['Going Merry', 'Thousand Sunny', 'Red Force', 'Moby Dick'], a: 1 },
+        { q: 'What is the name of Tanjiro Kamado\'s younger sister in Demon Slayer?', c: ['Kanao', 'Shinobu', 'Nezuko', 'Mitsuri'], a: 2 },
+        { q: 'In Jujutsu Kaisen, what is Satoru Gojo\'s Domain Expansion called?', c: ['Malevolent Shrine', 'Unlimited Void', 'Chimera Shadow Garden', 'Idle Death Gamble'], a: 1 },
+        { q: 'In Attack on Titan, who is known as "Humanity\'s Strongest Soldier"?', c: ['Erwin Smith', 'Eren Yeager', 'Levi Ackerman', 'Mikasa Ackerman'], a: 2 },
+        { q: 'What notebook gives Light Yagami the power to eliminate anyone whose name he writes?', c: ['Soul Note', 'Death Note', 'Grimoire', 'Shinigami Book'], a: 1 },
+        { q: 'In Naruto, what is the name of the Nine-Tailed Fox sealed inside Naruto?', c: ['Shukaku', 'Gyuki', 'Kurama', 'Matatabi'], a: 2 },
+        { q: 'In Solo Leveling, what is the name of the main protagonist who becomes the Shadow Monarch?', c: ['Sung Jin-Woo', 'Cha Hae-In', 'Go Gun-Hee', 'Yoo Jin-Ho'], a: 0 },
+        { q: 'In Spy x Family, what special power does Anya Forger secretly possess?', c: ['Invisibility', 'Telepathy (Mind Reading)', 'Super Strength', 'Time Travel'], a: 1 },
+        { q: 'Which volleyball high school does Shoyo Hinata play for in Haikyuu!!?', c: ['Nekoma', 'Aoba Johsai', 'Karasuno', 'Shiratorizawa'], a: 2 },
+        { q: 'In Dragon Ball Z, how many Dragon Balls are needed to summon Shenron?', c: ['5', '6', '7', '9'], a: 2 }
+      ]
+    },
+    music: {
+      name: 'Set 4 · Music',
+      qs: [
+        { q: 'Which legendary OPM band is famous for "Ang Huling El Bimbo" and "With a Smile"?', c: ['Parokya ni Edgar', 'Eraserheads', 'Rivermaya', 'Kamikazee'], a: 1 },
+        { q: 'Which Filipino artist sang "Pano", "Binibini", and "Isa Lang"?', c: ['Arthur Nery', 'Zack Tabudlo', 'Adie', 'TJ Monterde'], a: 1 },
+        { q: 'Which Davao-born singer is known for hits like "Pagsamo" and "Higa"?', c: ['Arthur Nery', 'Moira Dela Torre', 'Juan Karlos', 'Maki'], a: 0 },
+        { q: 'Which OPM girl group became a viral sensation with "Pantropiko" and "Salamin, Salamin"?', c: ['MNL48', 'BINI', 'G22', 'KAIA'], a: 1 },
+        { q: 'Which band released the iconic 2023-2024 OPM anthem "Raining in Manila"?', c: ['Ben&Ben', 'Lola Amour', 'Cup of Joe', 'IV of Spades'], a: 1 },
+        { q: 'Which global pop star holds the record for the highest-grossing concert tour (The Eras Tour)?', c: ['Beyonce', 'Taylor Swift', 'Bruno Mars', 'Coldplay'], a: 1 },
+        { q: 'Which Korean boy group broke global records with "Dynamite" and "Butter"?', c: ['EXO', 'SEVENTEEN', 'BTS', 'Stray Kids'], a: 2 },
+        { q: 'Which Filipino-American artist sang "Just the Way You Are" and "APT." with Rose?', c: ['Bruno Mars', 'H.E.R.', 'Olivia Rodrigo', 'Anderson .Paak'], a: 0 },
+        { q: 'How many strings does a standard acoustic guitar have?', c: ['4', '5', '6', '8'], a: 2 },
+        { q: 'Which OPM band sang "Leaves", "Kathang Isip", and "Maybe the Night"?', c: ['December Avenue', 'Ben&Ben', 'Silent Sanctuary', 'Sponge Cola'], a: 1 }
+      ]
+    },
+    world: {
+      name: 'Set 5 · Science & World',
+      qs: [
+        { q: 'Which planet in our solar system has the most confirmed moons?', c: ['Jupiter', 'Saturn', 'Uranus', 'Neptune'], a: 1 },
+        { q: 'What is the best-selling video game of all time?', c: ['Grand Theft Auto V', 'Tetris', 'Minecraft', 'Wii Sports'], a: 2 },
+        { q: 'Which country has the most natural lakes in the world?', c: ['Russia', 'Canada', 'Finland', 'Brazil'], a: 1 },
+        { q: 'What does "HTTP" stand for on the World Wide Web?', c: ['High Tech Transfer Program', 'HyperText Transfer Protocol', 'Host Terminal Text Path', 'Hyperlink Transmission Port'], a: 1 },
+        { q: 'What chemical element has the symbol "Au" on the periodic table?', c: ['Silver', 'Aluminum', 'Gold', 'Argon'], a: 2 },
+        { q: 'Which ocean is the largest and deepest on Earth?', c: ['Atlantic Ocean', 'Indian Ocean', 'Pacific Ocean', 'Arctic Ocean'], a: 2 },
+        { q: 'How many bones are in the adult human body?', c: ['186', '206', '226', '256'], a: 1 },
+        { q: 'What is the fastest land animal in the world?', c: ['Lion', 'Cheetah', 'Pronghorn', 'Greyhound'], a: 1 },
+        { q: 'Which continent has the most countries?', c: ['Asia', 'Europe', 'Africa', 'South America'], a: 2 },
+        { q: 'What gas do plants primarily absorb from the atmosphere for photosynthesis?', c: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Hydrogen'], a: 2 }
+      ]
+    }
+  };
+
+  function setFamilySubTab(sub) {
+    activeFamSub = sub || 'board';
+    document.querySelectorAll('#famSubPills .fam-subbtn').forEach(b => b.classList.toggle('active', b.dataset.fam === activeFamSub));
+    document.querySelectorAll('#panel-family .fam-view').forEach(v => v.classList.toggle('active', v.id === ('famView-' + activeFamSub)));
+    if (tabBtns[activeTabIdx].dataset.tab === 'family') {
+      buildNavRowsForActiveTab();
+      renderFocus();
+    }
+  }
+  document.querySelectorAll('#famSubPills .fam-subbtn').forEach(btn => {
+    btn.addEventListener('click', () => { playUiTick('select'); setFamilySubTab(btn.dataset.fam); });
+  });
+
+  function sendTvGameAction(obj) {
+    if (!window.HomeOSBridge || !HomeOSBridge.gameAction) return;
+    try {
+      const updated = JSON.parse(HomeOSBridge.gameAction(JSON.stringify(obj)));
+      renderBoard(updated);
+    } catch (e) {}
+  }
+
+  function rebuildGameFsRows() {
+    gameFsRows = [];
+    const exitBtn = document.getElementById('btnExitGameFs');
+    // Row 0 is ALWAYS Exit Game (top-right) so pressing UP goes straight up to Exit!
+    if (exitBtn) gameFsRows.push([exitBtn]);
+    if (activeGameTab === 'henyo') {
+      gameFsRows.push([document.getElementById('btnHenyoPopQueue'), document.getElementById('btnHenyoQuick'), document.getElementById('btnHenyoWon'), document.getElementById('btnHenyoReset')]);
+    } else if (activeGameTab === 'ulam') {
+      gameFsRows.push([document.getElementById('btnUlamSpin')]);
+    } else if (activeGameTab === 'trivia') {
+      gameFsRows.push(Array.from(document.querySelectorAll('#triviaSetBar .fam-subbtn')));
+      const st = latestGameState && latestGameState.trivia ? latestGameState.trivia.status : 'idle';
+      if (st === 'idle') {
+        gameFsRows.push([document.getElementById('btnTriviaApproveStart'), document.getElementById('btnTriviaLobbyReset')]);
+      } else {
+        gameFsRows.push([document.getElementById('btnTriviaNext'), document.getElementById('btnTriviaReveal'), document.getElementById('btnTriviaReset')]);
+      }
+    }
+    gameFsRow = Math.min(gameFsRow, Math.max(0, gameFsRows.length - 1));
+    gameFsCol = Math.min(gameFsCol, gameFsRows[gameFsRow] ? Math.max(0, gameFsRows[gameFsRow].length - 1) : 0);
+  }
+
+  function openGameFullscreen(g) {
+    activeGameTab = g || 'henyo';
+    gameFsOpen = true;
+    const titles = { henyo: 'Pinoy Henyo Studio', ulam: 'Ma, Anong Ulam? Roulette', trivia: 'Family Trivia Clash (Auto-Score)' };
+    document.getElementById('gfsTitle').textContent = titles[activeGameTab] || 'Living-Room Games';
+    document.querySelectorAll('#gameFsOverlay .game-pane').forEach(p => p.classList.toggle('active', p.id === ('gamePane-' + activeGameTab)));
+    document.getElementById('gameFsOverlay').classList.add('open');
+    gameFsRow = (activeGameTab === 'trivia') ? 2 : 1;
+    gameFsCol = 0;
+    rebuildGameFsRows();
+    sendTvGameAction({ game: activeGameTab, action: 'switch' });
+    if (activeGameTab === 'ulam') {
+      drawUlamWheel(latestGameState && latestGameState.ulam ? latestGameState.ulam.items : [], ulamAngle);
+    }
+    playUiTick('open');
+    renderFocus();
+  }
+
+  function closeGameFullscreen() {
+    gameFsOpen = false;
+    document.getElementById('gameFsOverlay').classList.remove('open');
+    renderFocus();
+  }
+
+  document.querySelectorAll('.game-launch-card').forEach(card => {
+    card.addEventListener('click', () => openGameFullscreen(card.dataset.launchGame));
+  });
+  document.getElementById('btnExitGameFs').addEventListener('click', () => { playUiTick('back'); closeGameFullscreen(); });
+  document.querySelectorAll('#triviaSetBar .fam-subbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playUiTick('select');
+      sendTvGameAction({ game: 'trivia', action: 'set', setId: btn.dataset.tset });
+    });
+  });
+
+  // --- STUDIO GAME AUDIO EFFECTS (TICKS, URGENT COUNTDOWN, BUZZER, FANFARE) ---
+  function playGameSfx(kind) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      if (kind === 'tick' || kind === 'urgent') {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = kind === 'urgent' ? 'triangle' : 'sine';
+        osc.frequency.value = kind === 'urgent' ? 987.77 : 740.0;
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(kind === 'urgent' ? 0.16 : 0.09, now + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.11);
+      } else if (kind === 'buzzer') {
+        [140, 147].forEach(f => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.75);
+        });
+      }
+      setTimeout(() => { try { ctx.close(); } catch (e) {} }, 900);
+    } catch (e) {}
+  }
+
+  function renderHallOfFameVault(list) {
+    const strip = document.getElementById('hofStrip');
+    if (!strip) return;
+    strip.innerHTML = '';
+    if (!list || list.length === 0) {
+      strip.innerHTML = '<div class="sec-hint" style="color:#C7B485;">Play Family Trivia Clash to crown your first all-time living-room champion.</div>';
+      return;
+    }
+    list.slice(0, 8).forEach((p, idx) => {
+      const card = document.createElement('div');
+      card.className = 'hof-card' + (idx < 3 ? (' rank-' + (idx + 1)) : '');
+      const crown = idx === 0 ? '👑 #1' : ('#' + (idx + 1));
+      const wTxt = (p.wins || 0) > 0 ? (p.wins + (p.wins === 1 ? ' Crown' : ' Crowns')) : 'Challenger';
+      card.innerHTML = '<div><div class="hof-rank">' + crown + '</div><div class="hof-name"></div><div class="hof-wins">' + wTxt + '</div></div><div class="hof-pts">' + (p.pts || 0) + '</div>';
+      card.querySelector('.hof-name').textContent = p.name || 'Player';
+      strip.appendChild(card);
+    });
+  }
+
+  // --- WEBGL 2.0 3D PBR + PROCEDURAL GEOMETRY + PROCEDURAL TEXTURES + GPU INSTANCING ---
+  function playFanfareChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + i * 0.085;
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.16, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.55);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.6);
+      });
+      setTimeout(() => { try { ctx.close(); } catch (e) {} }, 1200);
+    } catch (e) {}
+  }
+
+  function startWebGlPbrScene(accentRgb) {
+    const cv = document.getElementById('pbrCanvas');
+    if (!cv) return;
+    cv.width = Math.min(1280, window.innerWidth);
+    cv.height = Math.min(720, window.innerHeight);
+    const gl = cv.getContext('webgl2', { antialias: true, alpha: false });
+    if (!gl) return;
+
+    // 1. Procedural Geometry: Faceted 3D Octahedral-Prism Gem/Monolith (positions + normals + UVs)
+    function buildPrismGeo() {
+      const verts = [];
+      const sides = 8;
+      function pushTri(a, b, c) {
+        const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+        const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+        let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+        const l = Math.hypot(nx, ny, nz) || 1;
+        nx /= l; ny /= l; nz /= l;
+        [a, b, c].forEach((p, idx) => {
+          verts.push(p[0], p[1], p[2], nx, ny, nz, idx === 0 ? 0 : (idx === 1 ? 1 : 0.5), idx === 2 ? 1 : 0);
+        });
+      }
+      const top = [0, 1.35, 0], bot = [0, -1.35, 0];
+      for (let i = 0; i < sides; i++) {
+        const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2;
+        const p0 = [Math.cos(a0), 0.35, Math.sin(a0)], p1 = [Math.cos(a1), 0.35, Math.sin(a1)];
+        const q0 = [Math.cos(a0)*0.85, -0.35, Math.sin(a0)*0.85], q1 = [Math.cos(a1)*0.85, -0.35, Math.sin(a1)*0.85];
+        pushTri(top, p1, p0);
+        pushTri(p0, p1, q1);
+        pushTri(p0, q1, q0);
+        pushTri(bot, q0, q1);
+      }
+      return new Float32Array(verts);
+    }
+
+    // 2. Procedural Brushed Anodized Metal Texture via offscreen Canvas2D
+    const texCv = document.createElement('canvas');
+    texCv.width = 128; texCv.height = 128;
+    const tCtx = texCv.getContext('2d');
+    tCtx.fillStyle = '#d4d9e3';
+    tCtx.fillRect(0, 0, 128, 128);
+    for (let y = 0; y < 128; y++) {
+      const v = 185 + Math.floor(Math.sin(y * 0.7) * 24 + (Math.random() - 0.5) * 32);
+      tCtx.fillStyle = 'rgb(' + v + ',' + v + ',' + (v + 8) + ')';
+      tCtx.fillRect(0, y, 128, 1);
+    }
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texCv);
+    gl.generateMipmap(gl.TEXTURE_2D);
+
+    // 3. GLSL ES 3.00 Cook-Torrance PBR + GPU Instancing Shaders
+    const vsSrc = `#version 300 es
+      layout(location=0) in vec3 aPos;
+      layout(location=1) in vec3 aNorm;
+      layout(location=2) in vec2 aUv;
+      layout(location=3) in vec4 aInstPosScale;
+      layout(location=4) in vec4 aInstPhase;
+      uniform float uTime;
+      uniform float uAspect;
+      out vec3 vNorm;
+      out vec3 vWorld;
+      out vec2 vUv;
+      out float vKind;
+      mat3 rotY(float a){ float c=cos(a),s=sin(a); return mat3(c,0,s, 0,1,0, -s,0,c); }
+      mat3 rotX(float a){ float c=cos(a),s=sin(a); return mat3(1,0,0, 0,c,-s, 0,s,c); }
+      void main(){
+        float t = uTime * aInstPhase.y + aInstPhase.x;
+        mat3 R = rotY(t) * rotX(t * 0.65);
+        vec3 p = R * (aPos * aInstPosScale.w);
+        vec3 off = aInstPosScale.xyz;
+        if (aInstPhase.z > 0.5) {
+          off.y += sin(uTime * 0.9 + aInstPhase.x) * 0.35;
+          off.x += cos(uTime * 0.5 + aInstPhase.x) * 0.25;
+        }
+        vec3 world = p + off;
+        vWorld = world;
+        vNorm = normalize(R * aNorm);
+        vUv = aUv;
+        vKind = aInstPhase.z;
+        float z = world.z - 6.8;
+        float fov = 1.65;
+        gl_Position = vec4(world.x * fov / uAspect, world.y * fov, (-z * 0.05) - 0.1, -z);
+      }`;
+    const fsSrc = `#version 300 es
+      precision highp float;
+      in vec3 vNorm;
+      in vec3 vWorld;
+      in vec2 vUv;
+      in float vKind;
+      uniform sampler2D uTex;
+      uniform vec3 uAccent;
+      out vec4 fragColor;
+      void main(){
+        vec3 N = normalize(vNorm);
+        vec3 V = normalize(vec3(0.0, 0.0, 6.8) - vWorld);
+        vec3 L1 = normalize(vec3(3.2, 4.0, 5.0));
+        vec3 L2 = normalize(vec3(-4.0, -2.0, 3.0));
+        float metal = texture(uTex, vUv).r;
+        vec3 baseCol = mix(vec3(0.88, 0.74, 0.42), uAccent, step(0.5, vKind)) * (0.72 + 0.35 * metal);
+        // Cook-Torrance inspired metallic PBR lighting (GGX specular + Fresnel + dual rim)
+        vec3 H1 = normalize(L1 + V);
+        float NdotL1 = max(dot(N, L1), 0.0);
+        float NdotH1 = max(dot(N, H1), 0.0);
+        float rough = 0.24;
+        float spec1 = pow(NdotH1, 2.0 / (rough * rough)) * 1.4;
+        float NdotL2 = max(dot(N, L2), 0.0);
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+        vec3 col = baseCol * (0.18 + 0.78 * NdotL1 + 0.32 * NdotL2)
+                 + vec3(1.0, 0.96, 0.88) * spec1 * 0.65
+                 + uAccent * fresnel * 0.75;
+        col = col / (col + vec3(1.0));
+        fragColor = vec4(pow(col, vec3(0.92)), 1.0);
+      }`;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const geo = buildPrismGeo();
+    const vertCount = geo.length / 8;
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, geo, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 32, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 24);
+
+    // 4. GPU Instancing Buffer: 1 Hero Spinning Trophy + 240 Metallic Celebration Shards in ONE Draw Call!
+    const INSTANCE_COUNT = 241;
+    const instPos = new Float32Array(INSTANCE_COUNT * 4);
+    const instPhase = new Float32Array(INSTANCE_COUNT * 4);
+    // Instance 0: Hero spinning 3D PBR monolith behind the HUD
+    instPos[0] = -2.4; instPos[1] = 0.0; instPos[2] = 0.8; instPos[3] = 1.25;
+    instPhase[0] = 0.0; instPhase[1] = 0.85; instPhase[2] = 0.0; instPhase[3] = 0.0;
+    for (let i = 1; i < INSTANCE_COUNT; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const rad = 1.8 + Math.random() * 5.2;
+      instPos[i*4]   = Math.cos(ang) * rad;
+      instPos[i*4+1] = (Math.random() - 0.5) * 5.2;
+      instPos[i*4+2] = (Math.random() - 0.5) * 4.5 - 0.5;
+      instPos[i*4+3] = 0.06 + Math.random() * 0.13;
+      instPhase[i*4]   = Math.random() * 6.28;
+      instPhase[i*4+1] = 0.6 + Math.random() * 1.8;
+      instPhase[i*4+2] = (i % 3 === 0) ? 1.0 : 0.0;
+      instPhase[i*4+3] = 0.0;
+    }
+    const ibo1 = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, ibo1);
+    gl.bufferData(gl.ARRAY_BUFFER, instPos, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(3, 1);
+
+    const ibo2 = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, ibo2);
+    gl.bufferData(gl.ARRAY_BUFFER, instPhase, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(4, 1);
+
+    const uTime = gl.getUniformLocation(prog, 'uTime');
+    const uAspect = gl.getUniformLocation(prog, 'uAspect');
+    const uAccent = gl.getUniformLocation(prog, 'uAccent');
+    gl.enable(gl.DEPTH_TEST);
+
+    const tStart = performance.now();
+    function loop(now) {
+      if (!pbrOpen) return;
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.clearColor(0.02, 0.027, 0.045, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform1f(uTime, (now - tStart) * 0.001);
+      gl.uniform1f(uAspect, cv.width / Math.max(1, cv.height));
+      gl.uniform3f(uAccent, accentRgb[0], accentRgb[1], accentRgb[2]);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, vertCount, INSTANCE_COUNT);
+      pbrRafId = requestAnimationFrame(loop);
+    }
+    pbrRafId = requestAnimationFrame(loop);
+  }
+
+  function openPbrWinnerStage(cfg) {
+    pbrOpen = true;
+    pbrPrimaryAction = cfg.onPrimary || null;
+    document.getElementById('pbrKicker').textContent = cfg.kicker || 'TONIGHT\'S CHOSEN WINNER';
+    document.getElementById('pbrTitle').textContent = cfg.title || '--';
+    document.getElementById('pbrSub').textContent = cfg.sub || '';
+    const pImg = document.getElementById('pbrPoster');
+    if (cfg.poster) { pImg.src = cfg.poster; pImg.style.display = 'block'; }
+    else { pImg.style.display = 'none'; }
+    const pBtn = document.getElementById('btnPbrPrimary');
+    const cBtn = document.getElementById('btnPbrClose');
+    pbrBtns = [];
+    if (cfg.primaryLabel && cfg.onPrimary) {
+      pBtn.textContent = cfg.primaryLabel;
+      pBtn.style.display = 'inline-flex';
+      pbrBtns.push(pBtn);
+    } else {
+      pBtn.style.display = 'none';
+    }
+    pbrBtns.push(cBtn);
+    pbrFocusIdx = 0;
+    document.getElementById('pbrStageOverlay').classList.add('open');
+    playFanfareChime();
+    startWebGlPbrScene(cfg.accentRgb || [0.06, 0.73, 0.51]);
+    renderFocus();
+  }
+
+  function closePbrWinnerStage() {
+    pbrOpen = false;
+    if (pbrRafId) { cancelAnimationFrame(pbrRafId); pbrRafId = null; }
+    document.getElementById('pbrStageOverlay').classList.remove('open');
+    renderFocus();
+  }
+  document.getElementById('btnPbrPrimary').addEventListener('click', () => {
+    const fn = pbrPrimaryAction;
+    closePbrWinnerStage();
+    if (fn) fn();
+  });
+  document.getElementById('btnPbrClose').addEventListener('click', () => { playUiTick('back'); closePbrWinnerStage(); });
+
+  let wlArrivalTimer = null;
+  function showMovieArrival3D(w) {
+    if (!w) return;
+    const el = document.getElementById('wlArrivalCard');
+    if (!el) return;
+    const img = document.getElementById('wlArrivalImg');
+    if (w.poster) { img.src = w.poster; img.style.display = 'block'; } else { img.style.display = 'none'; }
+    document.getElementById('wlArrivalKicker').textContent = 'NEW ' + (w.kind || 'MOVIE').toUpperCase() + ' ADDED';
+    document.getElementById('wlArrivalTitle').textContent = w.title + (w.year ? (' (' + w.year + ')') : '');
+    document.getElementById('wlArrivalMeta').textContent = 'Added by ' + (w.by || 'Family') + ' from :3850';
+    el.classList.add('show');
+    playFanfareChime();
+    if (wlArrivalTimer) clearTimeout(wlArrivalTimer);
+    wlArrivalTimer = setTimeout(() => el.classList.remove('show'), 5200);
+  }
+
+  function parseDueStatus(dueDate, paid) {
+    if (paid) return { text: 'PAID', cls: 'paid-tag', sort: 9999 };
+    if (!dueDate || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return { text: 'No due date', cls: '', sort: 500 };
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const p = dueDate.split('-');
+    const target = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    const diff = Math.round((target - today) / 86400000);
+    if (diff < 0) return { text: 'OVERDUE ' + Math.abs(diff) + 'd', cls: 'overdue', sort: diff };
+    if (diff === 0) return { text: 'DUE TODAY', cls: 'overdue', sort: 0 };
+    if (diff === 1) return { text: 'Due tomorrow', cls: '', sort: 1 };
+    return { text: 'Due in ' + diff + 'd', cls: '', sort: diff };
+  }
+
+  function renderBillsSection(bills) {
+    const list = document.getElementById('billsList');
+    if (!list) return;
+    let unpaidSum = 0, openCount = 0, paidCount = 0;
+    bills.forEach(b => {
+      const n = parseFloat(String(b.amount || '0').replace(/,/g, '')) || 0;
+      if (b.paid) paidCount++;
+      else { openCount++; unpaidSum += n; }
+    });
+    const bBadge = document.getElementById('billsSubBadge');
+    if (bBadge) bBadge.textContent = String(openCount);
+    const elUnpaid = document.getElementById('billSumUnpaid');
+    const elOpen = document.getElementById('billSumOpen');
+    const elPaid = document.getElementById('billSumPaid');
+    if (elUnpaid) elUnpaid.textContent = '₱' + unpaidSum.toLocaleString('en-PH', { maximumFractionDigits: 2 });
+    if (elOpen) elOpen.textContent = String(openCount);
+    if (elPaid) elPaid.textContent = String(paidCount);
+
+    list.innerHTML = '';
+    if (bills.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'No household bills or chores yet. Upload a Davao Light, Water, or Wi-Fi bill from :3850 → Board.';
+      list.appendChild(empty);
+      return;
+    }
+    const sorted = bills.slice().sort((a, b) => parseDueStatus(a.dueDate, a.paid).sort - parseDueStatus(b.dueDate, b.paid).sort);
+    sorted.forEach(b => {
+      const st = parseDueStatus(b.dueDate, b.paid);
+      const row = document.createElement('div');
+      row.className = 'bill-row' + (b.paid ? ' paid' : '');
+      row._billData = b;
+      const amtStr = b.amount ? ('₱' + b.amount) : 'Chore';
+      row.innerHTML =
+        '<div class="bill-left">'
+        + '<div class="bill-title-row"><span class="bill-title"></span>'
+        + '<span class="bill-tag ' + st.cls + '">' + st.text + '</span>'
+        + (b.hasReceipt ? '<span class="bill-tag receipt">Receipt</span>' : '')
+        + '</div>'
+        + '<div class="bill-sub"></div>'
+        + '</div>'
+        + '<div class="bill-right"><div class="bill-amt">' + amtStr + '</div></div>';
+      row.querySelector('.bill-title').textContent = b.title || 'Bill';
+      row.querySelector('.bill-sub').textContent = (b.cycle ? (b.cycle.toUpperCase() + ' · ') : '') + (b.dueDate || 'Flexible') + (b.notes ? (' · ' + b.notes) : '');
+      row.addEventListener('click', () => {
+        openDetailInspector({
+          kicker: 'HOUSEHOLD BILL / CHORE',
+          title: (b.title || 'Bill') + (b.amount ? (' · ₱' + b.amount) : ''),
+          desc: b.notes || (b.hasReceipt ? 'Uploaded bill receipt attached above.' : 'No extra notes attached.'),
+          meta: (b.dueDate ? ('Due ' + b.dueDate + ' · ') : '') + (b.cycle || 'monthly') + ' · ' + (b.paid ? 'Paid' : 'Unpaid'),
+          receiptUrl: b.hasReceipt ? ('http://127.0.0.1:3850/api/bill/receipt/' + encodeURIComponent(b.id) + '?t=' + (b.ts || 0)) : '',
+          primaryLabel: b.paid ? 'Mark Unpaid' : 'Mark Paid',
+          onPrimary: () => {
+            if (window.HomeOSBridge && HomeOSBridge.toggleBillPaid) {
+              renderBoard(JSON.parse(HomeOSBridge.toggleBillPaid(b.id)));
+            }
+          },
+          onDelete: () => {
+            openConfirmDialog('Delete Bill?', 'Remove "' + (b.title || 'Bill') + '" and any uploaded receipt photo?', 'Delete Bill', () => {
+              if (window.HomeOSBridge && HomeOSBridge.deleteBill) {
+                renderBoard(JSON.parse(HomeOSBridge.deleteBill(b.id)));
+              }
+            });
+          }
+        });
+      });
+      list.appendChild(row);
+    });
+    updateBillPreview(sorted[0] || null);
+  }
+
+  function updateBillPreview(b) {
+    const t = document.getElementById('bpTitle');
+    const a = document.getElementById('bpAmt');
+    const m = document.getElementById('bpMeta');
+    const k = document.getElementById('bpKicker');
+    const img = document.getElementById('bpImg');
+    const emp = document.getElementById('bpEmpty');
+    if (!t || !a || !m || !img || !emp) return;
+    if (!b) {
+      k.textContent = 'LIVE BILL PREVIEW';
+      t.textContent = 'No bills saved yet';
+      a.textContent = '₱0';
+      m.textContent = 'Upload Davao Light, Water, or Wi-Fi bills with receipt photos from :3850 → Board.';
+      img.style.display = 'none';
+      emp.style.display = 'block';
+      return;
+    }
+    const st = parseDueStatus(b.dueDate, b.paid);
+    k.textContent = (b.cycle || 'MONTHLY').toUpperCase() + ' · ' + st.text;
+    t.textContent = b.title || 'Bill';
+    a.textContent = b.amount ? ('₱' + b.amount) : 'Household Chore';
+    m.textContent = (b.dueDate ? ('Due ' + b.dueDate) : 'Flexible schedule') + (b.notes ? (' · ' + b.notes) : '');
+    if (b.hasReceipt) {
+      img.src = 'http://127.0.0.1:3850/api/bill/receipt/' + encodeURIComponent(b.id) + '?t=' + (b.ts || 0);
+      img.style.display = 'block';
+      emp.style.display = 'none';
+    } else {
+      img.removeAttribute('src');
+      img.style.display = 'none';
+      emp.style.display = 'block';
+    }
+  }
+
+  function updateWatchlistSpotlight(w, isWinner) {
+    const spot = document.getElementById('wlSpotlight');
+    const k = document.getElementById('wlSpotKicker');
+    const t = document.getElementById('wlSpotTitle');
+    const m = document.getElementById('wlSpotMeta');
+    const trBtn = document.getElementById('btnWlTrailer');
+    if (!spot || !k || !t || !m) return;
+    spot.classList.toggle('winner-glow', !!isWinner);
+    if (!w) {
+      k.textContent = 'FAMILY WATCHLIST · ' + latestWatchlist.length + ' SAVED';
+      t.textContent = latestWatchlist.length > 0 ? 'Browse your saved titles below' : 'Add movies or anime on :3850';
+      m.textContent = 'Use Left / Right to browse posters · Press OK for Trailer or Remove';
+      if (trBtn) trBtn.style.display = 'none';
+      return;
+    }
+    latestWatchlistWinner = w;
+    k.textContent = (isWinner ? 'TONIGHT\'S PICK · ' : 'FAMILY WATCHLIST · ') + (w.kind || 'MOVIE').toUpperCase() + (w.year ? (' · ' + w.year) : '');
+    t.textContent = w.title || '';
+    m.textContent = 'Added by ' + (w.by || 'Family') + ' · Press OK on poster to watch trailer or mark watched';
+    if (trBtn) trBtn.style.display = 'inline-flex';
+  }
+
+  function renderWatchlistSection(items) {
+    if (items.length > 0) {
+      if (lastKnownWatchlistTopId !== null && items[0].id !== lastKnownWatchlistTopId) {
+        showMovieArrival3D(items[0]);
+      }
+      lastKnownWatchlistTopId = items[0].id;
+    } else {
+      lastKnownWatchlistTopId = '';
+    }
+    latestWatchlist = items;
+    const grid = document.getElementById('watchlistGrid');
+    const bBadge = document.getElementById('wlSubBadge');
+    if (bBadge) bBadge.textContent = String(items.length);
+    if (!grid) return;
+    grid.innerHTML = '';
+    if (items.length === 0) {
+      updateWatchlistSpotlight(null, false);
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.style.width = '100%';
+      empty.textContent = 'Watchlist is empty. Search ANY movie, show, or anime on :3850 to add with its official poster!';
+      grid.appendChild(empty);
+      return;
+    }
+    items.forEach(w => {
+      const card = document.createElement('div');
+      card.className = 'wl-card';
+      card.dataset.id = w.id;
+      card._wlData = w;
+      const mono = (w.title || '?').trim().slice(0, 2).toUpperCase();
+      card.innerHTML = (w.poster ? '<img class="wl-poster" loading="lazy" alt="" />' : ('<div class="wl-typo-bg">' + escapeHtml(mono) + '</div>'))
+        + '<span class="wl-kind-pill">' + escapeHtml(w.kind || 'Movie') + (w.year ? (' · ' + escapeHtml(w.year)) : '') + '</span>'
+        + '<div class="wl-scrim"><div class="wl-title"></div><div class="wl-meta"></div></div>';
+      const img = card.querySelector('img.wl-poster');
+      if (img) img.src = w.poster;
+      card.querySelector('.wl-title').textContent = w.title || '';
+      card.querySelector('.wl-meta').textContent = w.by ? ('By ' + w.by) : 'Family pick';
+      card.addEventListener('click', () => {
+        openDetailInspector({
+          kicker: 'FAMILY WATCHLIST · ' + (w.kind || 'MOVIE').toUpperCase() + (w.year ? (' · ' + w.year) : ''),
+          title: w.title || '',
+          desc: 'Saved to your household watchlist. Open the official trailer directly on your TV or remove once watched.',
+          meta: 'Added by ' + (w.by || 'Family'),
+          primaryLabel: 'Watch Trailer (YouTube TV)',
+          onPrimary: () => {
+            if (window.HomeOSBridge && HomeOSBridge.openTrailer) {
+              HomeOSBridge.openTrailer(w.title || '');
+            } else if (window.HomeOSBridge && HomeOSBridge.openUrlOnTv) {
+              HomeOSBridge.openUrlOnTv('https://www.youtube.com/results?search_query=' + encodeURIComponent((w.title || '') + ' official trailer'));
+            }
+          },
+          onDelete: () => {
+            openConfirmDialog('Remove from Watchlist?', 'Mark "' + (w.title || '') + '" as watched and remove it?', 'Remove', () => {
+              if (window.HomeOSBridge && HomeOSBridge.deleteWatchlistItem) {
+                renderBoard(JSON.parse(HomeOSBridge.deleteWatchlistItem(w.id)));
+              }
+            });
+          }
+        });
+      });
+      grid.appendChild(card);
+    });
+    updateWatchlistSpotlight(items[0], false);
+  }
+
+  function spinWatchlistPick() {
+    if (wlSpinning || latestWatchlist.length === 0) {
+      if (latestWatchlist.length === 0) showToast('Add movies to Watchlist on :3850 first');
+      return;
+    }
+    wlSpinning = true;
+    const cards = Array.from(document.querySelectorAll('#watchlistGrid .wl-card'));
+    cards.forEach(c => c.classList.remove('spin-hl', 'spin-win'));
+    const winIdx = Math.floor(Math.random() * latestWatchlist.length);
+    const totalSteps = 14 + winIdx;
+    let step = 0;
+    function tick() {
+      cards.forEach(c => c.classList.remove('spin-hl'));
+      const cur = step % cards.length;
+      if (cards[cur]) {
+        cards[cur].classList.add('spin-hl');
+        try { cards[cur].scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+      }
+      playUiTick('nav');
+      step++;
+      if (step <= totalSteps) {
+        setTimeout(tick, 60 + step * 13);
+      } else {
+        cards.forEach(c => c.classList.remove('spin-hl'));
+        if (cards[winIdx]) {
+          cards[winIdx].classList.add('spin-win');
+          try { cards[winIdx].scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+        }
+        const win = latestWatchlist[winIdx];
+        updateWatchlistSpotlight(win, true);
+        wlSpinning = false;
+        openPbrWinnerStage({
+          kicker: 'TONIGHT\'S CHOSEN FILM · ' + (win.kind || 'MOVIE').toUpperCase() + (win.year ? (' · ' + win.year) : ''),
+          title: win.title || '',
+          sub: 'Chosen from your Family Watchlist · Added by ' + (win.by || 'Family'),
+          poster: win.poster || '',
+          accentRgb: [0.06, 0.73, 0.51],
+          primaryLabel: 'Watch Trailer (YouTube TV)',
+          onPrimary: () => {
+            if (window.HomeOSBridge && HomeOSBridge.openTrailer) {
+              HomeOSBridge.openTrailer(win.title || '');
+            } else if (window.HomeOSBridge && HomeOSBridge.openUrlOnTv) {
+              HomeOSBridge.openUrlOnTv('https://www.youtube.com/results?search_query=' + encodeURIComponent((win.title || '') + ' official trailer'));
+            }
+          }
+        });
+      }
+    }
+    tick();
+  }
+  document.getElementById('btnSpinWatchlist').addEventListener('click', spinWatchlistPick);
+  document.getElementById('btnWlTrailer').addEventListener('click', () => {
+    if (latestWatchlistWinner && window.HomeOSBridge && HomeOSBridge.openTrailer) {
+      HomeOSBridge.openTrailer(latestWatchlistWinner.title || '');
+    } else if (latestWatchlistWinner && window.HomeOSBridge && HomeOSBridge.openUrlOnTv) {
+      HomeOSBridge.openUrlOnTv('https://www.youtube.com/results?search_query=' + encodeURIComponent(latestWatchlistWinner.title + ' official trailer'));
+    }
+  });
+
+  // --- MINI-GAME 1 (PINOY HENYO), 2 (MA, ANONG ULAM?), 3 (AUTO-SCORING 5-SET TRIVIA) ---
+  function renderFamilyGameState(g) {
+    latestGameState = g;
+    if (!g) return;
+    // 1. Pinoy Henyo (Giant Word Board)
+    const h = g.henyo || {};
+    const qArr = Array.isArray(h.queue) ? h.queue : [];
+    const qBadge = document.getElementById('henyoQueueBadge');
+    if (qBadge) qBadge.textContent = qArr.length + (qArr.length === 1 ? ' WORD QUEUED FROM PHONES' : ' WORDS QUEUED FROM PHONES');
+    if (h.status === 'playing') {
+      document.getElementById('henyoCat').textContent = (h.category || 'GENERAL').toUpperCase() + ' · SET BY ' + (h.setter || 'PHONE').toUpperCase();
+      document.getElementById('henyoWord').textContent = h.word || '';
+      document.getElementById('henyoMeta').textContent = 'Guesser faces away from TV — crowd shouts OO / HINDI / PWEDE!';
+    } else if (h.status === 'won') {
+      document.getElementById('henyoCat').textContent = 'GUESSED IT!';
+      document.getElementById('henyoWord').textContent = h.word || 'Victory!';
+      document.getElementById('henyoMeta').textContent = 'Round complete · Press Next Phone Word or Random Deck Word';
+    } else if (h.status === 'timeout') {
+      document.getElementById('henyoCat').textContent = 'TIME\'S UP';
+      document.getElementById('henyoWord').textContent = h.word || 'Time expired';
+      document.getElementById('henyoMeta').textContent = 'Better luck next round!';
+    } else {
+      document.getElementById('henyoCat').textContent = 'READY';
+      document.getElementById('henyoWord').textContent = qArr.length > 0 ? (qArr.length + ' phone words ready!') : 'Suggest a word on :3850';
+      document.getElementById('henyoMeta').textContent = 'Up to 15 family members can queue secret words from their browser';
+    }
+    updateHenyoClock();
+
+    // 2. Ma, Anong Ulam? Roulette
+    const u = g.ulam || {};
+    const uItems = Array.isArray(u.items) ? u.items : [];
+    const chips = document.getElementById('ulamChips');
+    if (chips) {
+      chips.innerHTML = '';
+      uItems.forEach(it => {
+        const sp = document.createElement('span');
+        sp.className = 'ulam-chip';
+        sp.textContent = it.text + (it.by && it.by !== 'House' ? (' · ' + it.by) : '');
+        chips.appendChild(sp);
+      });
+    }
+    if (lastUlamSpinId === -1) {
+      lastUlamSpinId = u.spinId || 0;
+      document.getElementById('ulamWinnerTxt').textContent = u.winner ? ('Winner: ' + u.winner) : 'Ready to spin';
+      drawUlamWheel(uItems, ulamAngle);
+    } else if ((u.spinId || 0) > lastUlamSpinId) {
+      lastUlamSpinId = u.spinId;
+      animateUlamWheel(uItems, u.winnerIdx || 0, u.winner || '');
+    } else if (!ulamSpinning) {
+      drawUlamWheel(uItems, ulamAngle);
+    }
+
+    // 3. Auto-Scoring 5-Set Family Trivia Clash (with Live Pre-Game Lobby!)
+    const tr = g.trivia || {};
+    const setId = TRIVIA_SETS[tr.setId] ? tr.setId : 'ph';
+    const setObj = TRIVIA_SETS[setId];
+    document.querySelectorAll('#triviaSetBar .fam-subbtn').forEach(b => b.classList.toggle('active', b.dataset.tset === setId));
+    const qObj = setObj.qs[(tr.qIdx || 0) % setObj.qs.length];
+    const answers = tr.answers || {};
+    const ansCount = Object.keys(answers).length;
+    const playerNames = Array.from(new Set(Object.keys(tr.players || {}).concat(Object.keys(tr.scores || {}))));
+
+    const lobbyEl = document.getElementById('triviaLobby');
+    const stageEl = document.getElementById('triviaActiveStage');
+    const isLobby = (tr.status === 'idle');
+    if (lobbyEl) lobbyEl.style.display = isLobby ? 'grid' : 'none';
+    if (stageEl) stageEl.style.display = isLobby ? 'none' : 'flex';
+
+    const lc = document.getElementById('triviaLobbyCount');
+    if (lc) lc.textContent = 'LOBBY · ' + playerNames.length + ' / 15 PLAYERS JOINED';
+    const lp = document.getElementById('triviaLobbyPlayers');
+    if (lp) {
+      lp.innerHTML = '';
+      if (playerNames.length === 0) {
+        lp.innerHTML = '<div class="sec-hint">No players joined yet — scan the QR code on the left!</div>';
+      } else {
+        playerNames.slice(0, 15).forEach(nm => {
+          const pill = document.createElement('span');
+          pill.className = 'tl-pill';
+          pill.textContent = nm;
+          lp.appendChild(pill);
+        });
+      }
+    }
+    const appBtn = document.getElementById('btnTriviaApproveStart');
+    if (appBtn) {
+      appBtn.textContent = playerNames.length > 0
+        ? ('Approve & Start Game (' + playerNames.length + (playerNames.length === 1 ? ' Player)' : ' Players)'))
+        : 'Start Solo / Open Round';
+    }
+
+    document.getElementById('triviaAnsCount').textContent = ansCount + ' / ' + Math.max(ansCount, playerNames.length) + ' answered';
+    const choiceEls = Array.from(document.querySelectorAll('#triviaChoicesGrid .tr-choice'));
+    const qNum = ((tr.qIdx || 0) % setObj.qs.length) + 1;
+    const isBonusQ = (qNum === setObj.qs.length);
+    const votesObj = tr.nextVotes || {};
+    const voteCount = Object.keys(votesObj).length;
+    const neededVotes = Math.max(1, Math.ceil(Math.max(1, playerNames.length) / 2));
+    const nextBtn = document.getElementById('btnTriviaNext');
+    if (nextBtn) {
+      nextBtn.textContent = (tr.status === 'revealed' && voteCount > 0)
+        ? ('Next Question (' + voteCount + '/' + neededVotes + ' voted)')
+        : 'Next Question';
+    }
+    if (!isLobby) {
+      const catEl = document.getElementById('triviaCat');
+      catEl.textContent = setObj.name.toUpperCase() + ' · Q' + qNum + '/' + setObj.qs.length + (isBonusQ ? ' · ★ BONUS ROUND (+5 PTS)' : ' · +1 PT');
+      catEl.style.color = isBonusQ ? '#F59E0B' : 'var(--accent)';
+      document.getElementById('triviaQ').textContent = qObj.q;
+      choiceEls.forEach((el, idx) => {
+        el.querySelector('.tr-choice-txt').textContent = qObj.c[idx] || '';
+        el.classList.toggle('correct', tr.status === 'revealed' && idx === qObj.a);
+        el.classList.toggle('dim', tr.status === 'revealed' && idx !== qObj.a);
+      });
+      // Auto-reveal immediately if every joined player has locked in an answer!
+      if (tr.status === 'question' && tr.allAnswered && gameFsOpen && activeGameTab === 'trivia') {
+        playFanfareChime();
+        sendTvGameAction({ game: 'trivia', action: 'reveal_score', correctIdx: qObj.a, bonus: isBonusQ });
+        return;
+      }
+    }
+    updateTriviaClock();
+    if (gameFsOpen && activeGameTab === 'trivia') {
+      rebuildGameFsRows();
+      renderFocus();
+    }
+
+    const sList = document.getElementById('triviaScoreList');
+    if (sList) {
+      sList.innerHTML = '';
+      const entries = Object.entries(tr.scores || {}).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        sList.innerHTML = '<div class="sec-hint">Players appear automatically as soon as they open :3850 → Play!</div>';
+      } else {
+        entries.slice(0, 15).forEach(([name, pts], idx) => {
+          const answered = !!answers[name];
+          const r = document.createElement('div');
+          r.className = 'trivia-srow';
+          r.innerHTML = '<span>#' + (idx + 1) + ' ' + escapeHtml(name) + (answered && tr.status === 'question' ? ' · ✓' : '') + '</span><strong style="color:var(--accent);font-variant-numeric:tabular-nums;">' + pts + ' pts</strong>';
+          sList.appendChild(r);
+        });
+      }
+    }
+  }
+
+  let lastTriviaSec = -1;
+  let lastHenyoSec = -1;
+
+  function updateTriviaClock() {
+    const tEl = document.getElementById('triviaTimerText');
+    const bEl = document.getElementById('triviaTimeBar');
+    if (!tEl || !bEl) return;
+    const tr = latestGameState && latestGameState.trivia ? latestGameState.trivia : {};
+    if (tr.status !== 'question' || !tr.endsAt) {
+      lastTriviaSec = -1;
+      tEl.textContent = tr.status === 'revealed' ? 'DONE' : '15s';
+      bEl.style.width = tr.status === 'revealed' ? '0%' : '100%';
+      return;
+    }
+    const msLeft = Math.max(0, tr.endsAt - Date.now());
+    const rem = Math.ceil(msLeft / 1000);
+    bEl.style.width = Math.min(100, (msLeft / 15000) * 100).toFixed(2) + '%';
+    if (rem !== lastTriviaSec) {
+      lastTriviaSec = rem;
+      tEl.textContent = rem + 's';
+      if (gameFsOpen && activeGameTab === 'trivia' && rem > 0 && rem <= 10) {
+        playGameSfx(rem <= 5 ? 'urgent' : 'tick');
+      }
+    }
+    if (msLeft === 0 && gameFsOpen && activeGameTab === 'trivia') {
+      const setId = TRIVIA_SETS[tr.setId] ? tr.setId : 'ph';
+      const setQs = TRIVIA_SETS[setId].qs;
+      const idx = (tr.qIdx || 0) % setQs.length;
+      playFanfareChime();
+      sendTvGameAction({ game: 'trivia', action: 'reveal_score', correctIdx: setQs[idx].a, bonus: idx === (setQs.length - 1) });
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function updateHenyoClock() {
+    const el = document.getElementById('henyoClock');
+    const bar = document.getElementById('henyoTimeBar');
+    if (!el) return;
+    const h = latestGameState && latestGameState.henyo ? latestGameState.henyo : {};
+    if (h.status !== 'playing' || !h.endsAt) {
+      lastHenyoSec = -1;
+      el.textContent = h.status === 'won' ? 'DONE' : '02:00';
+      el.classList.remove('urgent');
+      if (bar) bar.style.width = h.status === 'won' ? '100%' : '0%';
+      return;
+    }
+    const msLeft = Math.max(0, h.endsAt - Date.now());
+    const rem = Math.ceil(msLeft / 1000);
+    if (bar) bar.style.width = Math.min(100, (msLeft / 120000) * 100).toFixed(2) + '%';
+    if (rem !== lastHenyoSec) {
+      lastHenyoSec = rem;
+      const m = Math.floor(rem / 60), s = rem % 60;
+      el.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      el.classList.toggle('urgent', rem <= 15);
+      if (gameFsOpen && activeGameTab === 'henyo' && rem > 0 && rem <= 10) {
+        playGameSfx(rem <= 5 ? 'urgent' : 'tick');
+      }
+    }
+    if (msLeft === 0) {
+      if (gameFsOpen && activeGameTab === 'henyo') playGameSfx('buzzer');
+      sendTvGameAction({ game: 'henyo', action: 'timeout' });
+    }
+  }
+  // Exact 120ms precision ticker: smooth 1-second steps (never skips by 2s!) & zero CPU when closed
+  setInterval(() => {
+    if (!gameFsOpen) return;
+    if (activeGameTab === 'trivia') updateTriviaClock();
+    else if (activeGameTab === 'henyo') updateHenyoClock();
+  }, 120);
+
+  document.getElementById('btnHenyoPopQueue').addEventListener('click', () => {
+    const qArr = latestGameState && latestGameState.henyo && Array.isArray(latestGameState.henyo.queue) ? latestGameState.henyo.queue : [];
+    if (qArr.length > 0) { playUiTick('open'); sendTvGameAction({ game: 'henyo', action: 'pop_queue' }); }
+    else { document.getElementById('btnHenyoQuick').click(); }
+  });
+  document.getElementById('btnHenyoQuick').addEventListener('click', () => {
+    const pick = HENYO_BANK[Math.floor(Math.random() * HENYO_BANK.length)];
+    playUiTick('open');
+    sendTvGameAction({ game: 'henyo', action: 'start', word: pick.word, category: pick.cat, by: 'TV Deck', seconds: 120 });
+  });
+  document.getElementById('btnHenyoWon').addEventListener('click', () => { playFanfareChime(); sendTvGameAction({ game: 'henyo', action: 'won' }); });
+  document.getElementById('btnHenyoReset').addEventListener('click', () => { playUiTick('back'); sendTvGameAction({ game: 'henyo', action: 'reset' }); });
+
+  const WHEEL_PALETTE = ['#151C2C', '#1D273B', '#112926', '#232018', '#172233', '#1E1B2E'];
+  function drawUlamWheel(items, angleRad) {
+    const cv = document.getElementById('ulamCanvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const cx = 340, cy = 340, r = 322;
+    ctx.clearRect(0, 0, 680, 680);
+    const list = (items && items.length > 0) ? items : [{ text: 'Add cravings' }];
+    const slice = (Math.PI * 2) / list.length;
+    for (let i = 0; i < list.length; i++) {
+      const a0 = angleRad + i * slice - Math.PI / 2;
+      const a1 = a0 + slice;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = WHEEL_PALETTE[i % WHEEL_PALETTE.length];
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a0 + slice / 2);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = '700 26px sans-serif';
+      const lbl = String(list[i].text || '').slice(0, 15);
+      ctx.fillText(lbl, r - 30, 9);
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+    ctx.fillStyle = '#090C11';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.34)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+  }
+
+  function animateUlamWheel(items, winIdx, winText) {
+    if (!items || items.length === 0) return;
+    ulamSpinning = true;
+    document.getElementById('ulamWinnerTxt').textContent = 'Spinning...';
+    const slice = (Math.PI * 2) / items.length;
+    const targetOffset = (Math.PI * 2) - ((winIdx + 0.5) * slice);
+    const startAngle = ulamAngle;
+    const endAngle = startAngle + (Math.PI * 2 * 5) + ((targetOffset - (startAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2));
+    const t0 = performance.now();
+    const dur = 3200;
+    let lastSliceTick = -1;
+    function frame(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      ulamAngle = startAngle + (endAngle - startAngle) * ease;
+      drawUlamWheel(items, ulamAngle);
+      const curSlice = Math.floor((ulamAngle / slice) % items.length);
+      if (curSlice !== lastSliceTick) { lastSliceTick = curSlice; playUiTick('nav'); }
+      if (p < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        ulamSpinning = false;
+        document.getElementById('ulamWinnerTxt').textContent = 'Tonight\'s Ulam: ' + winText;
+        openPbrWinnerStage({
+          kicker: 'MA, ANONG ULAM? · TONIGHT\'S WINNER',
+          title: winText || 'Dinner Decided!',
+          sub: 'Chosen by the Family Dinner Roulette Wheel · Kain na!',
+          poster: '',
+          accentRgb: [0.96, 0.62, 0.04]
+        });
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  document.getElementById('btnUlamSpin').addEventListener('click', () => {
+    if (!ulamSpinning) sendTvGameAction({ game: 'ulam', action: 'spin' });
+  });
+
+  document.getElementById('btnTriviaApproveStart').addEventListener('click', () => {
+    playFanfareChime();
+    sendTvGameAction({ game: 'trivia', action: 'start' });
+    gameFsRow = 2; gameFsCol = 0;
+    rebuildGameFsRows();
+    renderFocus();
+  });
+  document.getElementById('btnTriviaLobbyReset').addEventListener('click', () => {
+    playUiTick('back');
+    sendTvGameAction({ game: 'trivia', action: 'reset' });
+  });
+  document.getElementById('btnTriviaNext').addEventListener('click', () => {
+    const st = latestGameState && latestGameState.trivia ? latestGameState.trivia.status : 'idle';
+    playUiTick('select');
+    sendTvGameAction({ game: 'trivia', action: st === 'idle' ? 'start' : 'next' });
+  });
+  document.getElementById('btnTriviaReveal').addEventListener('click', () => {
+    const tr = latestGameState && latestGameState.trivia ? latestGameState.trivia : {};
+    const setId = TRIVIA_SETS[tr.setId] ? tr.setId : 'ph';
+    const setQs = TRIVIA_SETS[setId].qs;
+    const idx = (tr.qIdx || 0) % setQs.length;
+    const qObj = setQs[idx];
+    playFanfareChime();
+    sendTvGameAction({ game: 'trivia', action: 'reveal_score', correctIdx: qObj.a, bonus: idx === (setQs.length - 1) });
+  });
+  document.getElementById('btnTriviaReset').addEventListener('click', () => { playUiTick('back'); sendTvGameAction({ game: 'trivia', action: 'reset' }); });
 
   function refreshBoard() {
     if (!window.HomeOSBridge) return;
@@ -4328,6 +6489,16 @@
     detailOpen = true;
     document.getElementById('detailKicker').textContent = cfg.kicker || 'DETAILS';
     document.getElementById('detailTitle').textContent = cfg.title || '';
+    const rImg = document.getElementById('detailReceiptImg');
+    if (rImg) {
+      if (cfg.receiptUrl) {
+        rImg.src = cfg.receiptUrl;
+        rImg.style.display = 'block';
+      } else {
+        rImg.removeAttribute('src');
+        rImg.style.display = 'none';
+      }
+    }
     document.getElementById('detailDesc').textContent = cfg.desc || '';
     document.getElementById('detailMeta').textContent = cfg.meta || '';
     const pBtn = document.getElementById('detailPrimaryBtn');
@@ -4437,16 +6608,34 @@
         for (let i = 0; i < tiles.length; i += cols) gridRows.push(tiles.slice(i, i + cols));
       });
     } else if (tabName === 'family') {
-      const leftCol = Array.from(groceryList.querySelectorAll('.grocery-row'));
-      if (clearDoneBtn.style.display !== 'none') leftCol.push(clearDoneBtn);
-      const rightCol = Array.from(countdownList.querySelectorAll('.cd-row'))
-        .concat(Array.from(noteList.querySelectorAll('.note-item')));
-      const maxLen = Math.max(leftCol.length, rightCol.length);
-      for (let i = 0; i < maxLen; i++) {
-        const pair = [];
-        if (leftCol[i]) pair.push(leftCol[i]);
-        if (rightCol[i]) pair.push(rightCol[i]);
-        if (pair.length > 0) gridRows.push(pair);
+      const subPills = Array.from(document.querySelectorAll('#famSubPills .fam-subbtn'));
+      if (subPills.length > 0) gridRows.push(subPills);
+      if (activeFamSub === 'board') {
+        const leftCol = Array.from(groceryList.querySelectorAll('.grocery-row'));
+        if (clearDoneBtn.style.display !== 'none') leftCol.push(clearDoneBtn);
+        const rightCol = Array.from(countdownList.querySelectorAll('.cd-row'))
+          .concat(Array.from(noteList.querySelectorAll('.note-item')));
+        const maxLen = Math.max(leftCol.length, rightCol.length);
+        for (let i = 0; i < maxLen; i++) {
+          const pair = [];
+          if (leftCol[i]) pair.push(leftCol[i]);
+          if (rightCol[i]) pair.push(rightCol[i]);
+          if (pair.length > 0) gridRows.push(pair);
+        }
+      } else if (activeFamSub === 'bills') {
+        Array.from(document.querySelectorAll('#billsList .bill-row')).forEach(r => gridRows.push([r]));
+      } else if (activeFamSub === 'watchlist') {
+        const spinBtn = document.getElementById('btnSpinWatchlist');
+        const trBtn = document.getElementById('btnWlTrailer');
+        const actRow = [];
+        if (spinBtn) actRow.push(spinBtn);
+        if (trBtn && trBtn.style.display !== 'none') actRow.push(trBtn);
+        if (actRow.length > 0) gridRows.push(actRow);
+        const cards = Array.from(document.querySelectorAll('#watchlistGrid .wl-card'));
+        if (cards.length > 0) gridRows.push(cards);
+      } else if (activeFamSub === 'games') {
+        const cards = Array.from(document.querySelectorAll('#famView-games .game-launch-card'));
+        if (cards.length > 0) gridRows.push(cards);
       }
     } else if (tabName === 'radar') {
       // Row 0: Left radar controls + Right Davao weather cards on ONE horizontal row (press Right to jump straight to Davao Temp!)
@@ -4538,6 +6727,14 @@
   }
 
   function renderFocus() {
+    if (pbrOpen) {
+      setFocused(pbrBtns[pbrFocusIdx]);
+      return;
+    }
+    if (gameFsOpen) {
+      setFocused(gameFsRows[gameFsRow] && gameFsRows[gameFsRow][gameFsCol]);
+      return;
+    }
     if (confirmOpen) {
       setFocused(confirmBtns[confirmFocusIdx]);
       return;
@@ -4548,6 +6745,28 @@
     }
     if (ccOpen) {
       setFocused(ccRows[ccRow] && ccRows[ccRow][ccCol]);
+      return;
+    }
+    if (pbrOpen) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        pbrFocusIdx = (pbrFocusIdx + 1) % Math.max(1, pbrBtns.length);
+        playUiTick('move'); renderFocus();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (pbrBtns[pbrFocusIdx]) pbrBtns[pbrFocusIdx].click();
+      } else if (e.key === 'Escape') {
+        e.preventDefault(); closePbrWinnerStage();
+      }
+      return;
+    }
+    if (gameFsOpen) {
+      if (e.key === 'ArrowUp') { e.preventDefault(); gameFsRow = (gameFsRow + gameFsRows.length - 1) % gameFsRows.length; gameFsCol = Math.min(gameFsCol, gameFsRows[gameFsRow].length - 1); playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); gameFsRow = (gameFsRow + 1) % gameFsRows.length; gameFsCol = Math.min(gameFsCol, gameFsRows[gameFsRow].length - 1); playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); gameFsCol = (gameFsCol + gameFsRows[gameFsRow].length - 1) % gameFsRows[gameFsRow].length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); gameFsCol = (gameFsCol + 1) % gameFsRows[gameFsRow].length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const b = gameFsRows[gameFsRow] && gameFsRows[gameFsRow][gameFsCol]; if (b) b.click(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeGameFullscreen(); }
       return;
     }
     if (sourceOpen) {
@@ -4577,9 +6796,15 @@
         }
         scrollContainerToShow(appsPanel, target, rowIdx === 0);
       } else if (tabName === 'family') {
-        if (target.classList.contains('note-item')) {
+        if (target.classList.contains('wl-card')) {
+          if (target._wlData) updateWatchlistSpotlight(target._wlData, false);
+          try { target.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+        } else if (target.classList.contains('bill-row')) {
+          if (target._billData) updateBillPreview(target._billData);
+          scrollContainerToShow(document.getElementById('billsList'), target, rowIdx <= 1);
+        } else if (target.classList.contains('note-item')) {
           scrollContainerToShow(noteList, target, rowIdx === 0);
-        } else {
+        } else if (target.classList.contains('grocery-row')) {
           scrollContainerToShow(groceryList, target, rowIdx === 0);
         }
       } else if (tabName === 'radar') {
@@ -5269,6 +7494,28 @@
       else if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); closeAlexaManual(); }
       return;
     }
+    if (pbrOpen) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        pbrFocusIdx = (pbrFocusIdx + 1) % Math.max(1, pbrBtns.length);
+        playUiTick('move'); renderFocus();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (pbrBtns[pbrFocusIdx]) pbrBtns[pbrFocusIdx].click();
+      } else if (e.key === 'Escape') {
+        e.preventDefault(); closePbrWinnerStage();
+      }
+      return;
+    }
+    if (gameFsOpen) {
+      if (e.key === 'ArrowUp') { e.preventDefault(); gameFsRow = (gameFsRow + gameFsRows.length - 1) % gameFsRows.length; gameFsCol = Math.min(gameFsCol, gameFsRows[gameFsRow].length - 1); playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); gameFsRow = (gameFsRow + 1) % gameFsRows.length; gameFsCol = Math.min(gameFsCol, gameFsRows[gameFsRow].length - 1); playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); gameFsCol = (gameFsCol + gameFsRows[gameFsRow].length - 1) % gameFsRows[gameFsRow].length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); gameFsCol = (gameFsCol + 1) % gameFsRows[gameFsRow].length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const b = gameFsRows[gameFsRow] && gameFsRows[gameFsRow][gameFsCol]; if (b) b.click(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeGameFullscreen(); }
+      return;
+    }
     if (sourceOpen) {
       if (e.key === 'ArrowUp') { e.preventDefault(); sourceFocusIdx = (sourceFocusIdx + sourceItems.length - 1) % sourceItems.length; playUiTick('move'); renderFocus(); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); sourceFocusIdx = (sourceFocusIdx + 1) % sourceItems.length; playUiTick('move'); renderFocus(); }
@@ -5352,11 +7599,35 @@
 
   window.handleBack = function () {
     playUiTick('back');
+    if (pbrOpen) { closePbrWinnerStage(); return "handled"; }
+    if (gameFsOpen) { closeGameFullscreen(); return "handled"; }
     if (confirmOpen) { closeConfirmDialog(); return "handled"; }
     if (timerAlarmOpen) { closeTimerAlarm(); return "handled"; }
     if (detailOpen) { closeDetailInspector(); return "handled"; }
     if (blackoutOpen) { window.setBlackoutSleep(false); return "handled"; }
     if (ambientOpen) { closeAmbient(); return "handled"; }
+    if (pbrOpen) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        pbrFocusIdx = (pbrFocusIdx + 1) % Math.max(1, pbrBtns.length);
+        playUiTick('move'); renderFocus();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (pbrBtns[pbrFocusIdx]) pbrBtns[pbrFocusIdx].click();
+      } else if (e.key === 'Escape') {
+        e.preventDefault(); closePbrWinnerStage();
+      }
+      return;
+    }
+    if (gameFsOpen) {
+      if (e.key === 'ArrowUp') { e.preventDefault(); gameFsRow = (gameFsRow + gameFsRows.length - 1) % gameFsRows.length; gameFsCol = Math.min(gameFsCol, gameFsRows[gameFsRow].length - 1); playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); gameFsRow = (gameFsRow + 1) % gameFsRows.length; gameFsCol = Math.min(gameFsCol, gameFsRows[gameFsRow].length - 1); playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); gameFsCol = (gameFsCol + gameFsRows[gameFsRow].length - 1) % gameFsRows[gameFsRow].length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); gameFsCol = (gameFsCol + 1) % gameFsRows[gameFsRow].length; playUiTick('move'); renderFocus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const b = gameFsRows[gameFsRow] && gameFsRows[gameFsRow][gameFsCol]; if (b) b.click(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeGameFullscreen(); }
+      return;
+    }
     if (sourceOpen) { closeSourceOverlay(); return "handled"; }
     if (ccOpen) { closeControlCenter(); return "handled"; }
     if (manualOpen) { closeAlexaManual(); return "handled"; }
