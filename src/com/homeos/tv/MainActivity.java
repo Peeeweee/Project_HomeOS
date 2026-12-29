@@ -245,6 +245,11 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
             return true;
         }
 
+        // Physical TV Remote: Dedicated App Shortcut Buttons (YouTube, Prime Video, Netflix, WeTV, TCL Channel, iQIYI)
+        if (handlePhysicalRemoteAppKey(event)) {
+            return true;
+        }
+
         // Physical TV Remote: Color shortcut buttons (Red=Ambient, Green=Sources, Yellow=Control)
         if (action == KeyEvent.ACTION_DOWN) {
             if (code == KeyEvent.KEYCODE_PROG_RED) {
@@ -284,6 +289,77 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
         }
 
         return super.dispatchKeyEvent(event);
+    }
+
+    /**
+     * Handles physical TCL remote dedicated app buttons (YouTube, Prime Video, Netflix,
+     * WeTV, TCL Channel, iQIYI) using both TCL's vendor keycode names and exact Linux
+     * hardware scan codes from /system/usr/keylayout/{IR_rca,mtkinp,Generic}.kl.
+     */
+    private boolean handlePhysicalRemoteAppKey(KeyEvent event) {
+        int code = event.getKeyCode();
+        int scan = event.getScanCode();
+        int action = event.getAction();
+        String keyName = KeyEvent.keyCodeToString(code);
+        if (keyName == null) keyName = "";
+        String upper = keyName.toUpperCase(java.util.Locale.US);
+
+        String targetPkg = null;
+        String fallbackPkg = null;
+        String appLabel = null;
+
+        if (upper.contains("YOUTUBE") || scan == 569 || scan == 245) {
+            targetPkg = "com.google.android.youtube.tv";
+            appLabel = "YouTube";
+        } else if (upper.contains("PRIME") || upper.contains("AMAZON") || scan == 752) {
+            targetPkg = "com.amazon.amazonvideo.livingroom";
+            appLabel = "Prime Video";
+        } else if (upper.contains("NETFLIX") || scan == 758 || scan == 242 || scan == 761) {
+            targetPkg = "com.netflix.ninja";
+            appLabel = "Netflix";
+        } else if (upper.contains("WETV") || scan == 747) {
+            targetPkg = "com.tencent.qqlivei18n";
+            appLabel = "WeTV";
+        } else if (upper.contains("TVPLUS") || upper.contains("GALAVIEW") || upper.contains("TCL_CHANNEL")
+                || scan == 650 || scan == 655) {
+            targetPkg = "com.tcl.waterfall.overseas";
+            fallbackPkg = "com.tcl.channelplus";
+            appLabel = "TCL Channel";
+        } else if (upper.contains("IQIYI") || scan == 759) {
+            targetPkg = "com.iqiyi.i18n.tv";
+            appLabel = "iQIYI";
+        } else if (upper.contains("DISNEY") || scan == 762) {
+            targetPkg = "com.disneyplus.ph";
+            appLabel = "Disney+";
+        } else if (upper.contains("APPLETV") || scan == 652) {
+            targetPkg = "com.apple.atve.androidtv.appletv";
+            appLabel = "Apple TV";
+        } else if (upper.contains("TCL_SET") || upper.contains("TCL_QUICK_MENU") || upper.contains("TCL_DASHBOARD")
+                || scan == 561 || scan == 233 || scan == 456 || scan == 227 || scan == 204) {
+            if (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && webView != null) {
+                webView.evaluateJavascript("if(window.toggleControlCenterFromRemote) window.toggleControlCenterFromRemote();", null);
+            }
+            return true;
+        }
+
+        if (targetPkg != null) {
+            if (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                android.util.Log.i("HomeOSKey", "Launching " + appLabel + " (code=" + code + " " + keyName + " scan=" + scan + ")");
+                boolean ok = appMgr().launchApp(targetPkg);
+                if (!ok && fallbackPkg != null) ok = appMgr().launchApp(fallbackPkg);
+                if (webView != null) {
+                    String msg = ok ? ("Opening " + appLabel) : (appLabel + " not installed");
+                    webView.evaluateJavascript("if(window.showToast) window.showToast('" + msg + "');", null);
+                }
+            }
+            return true;
+        }
+
+        // Log any unknown/vendor remote key on ACTION_DOWN so we can map rare remote variants instantly
+        if (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && code > 250) {
+            android.util.Log.d("HomeOSKey", "Unhandled vendor key: code=" + code + " name=" + keyName + " scan=" + scan);
+        }
+        return false;
     }
 
     /** Adjusts real TV volume without showing stock Android's grey bar so HomeOS's branded HUD shines */
