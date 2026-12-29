@@ -2233,21 +2233,61 @@
   body.mode-night .cinema-photo-layer.show { opacity: 0.44; }
   body.mode-night .cinema-bg { opacity: 0.94; }
 
-  .timer-pill {
-    display: none;
+  /* True OLED Dynamic Island Timer & Morphing Alarm Capsule (Inspired by SmartIsland + Apple tvOS — Zero Overlap!) */
+  .timer-island {
+    position: fixed;
+    left: max(48px, 5vw);
+    bottom: max(30px, 5.2vh);
+    z-index: 132;
+    display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 99px;
-    background: var(--accent-soft);
-    border: 1px solid var(--accent);
-    color: #FFFFFF;
-    font-family: "JetBrains Mono", ui-monospace, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    gap: 11px;
+    padding: 8px 14px 8px 10px;
+    border-radius: 999px;
+    background: #05070B;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(18px) scale(0.92);
+    transition: opacity 220ms ease, transform 280ms cubic-bezier(0.2, 0.9, 0.2, 1), border-color 200ms ease, padding 220ms ease;
+    max-width: 420px;
   }
-  .timer-pill.active { display: inline-flex; }
+  .timer-island.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+  .timer-island.alarm {
+    border-color: var(--accent);
+    padding: 10px 12px 10px 14px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--accent);
+  }
+  .ti-ring {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    transform: rotate(-90deg);
+  }
+  .ti-ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 2.6; }
+  .ti-ring-fg { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; transition: stroke-dashoffset 250ms linear; }
+  .ti-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .ti-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+  .timer-island.alarm .ti-lbl { color: var(--accent); }
+  .ti-time { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 15px; font-weight: 700; color: #FFFFFF; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .ti-dismiss {
+    display: none;
+    margin-left: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #090C11;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .timer-island.alarm .ti-dismiss { display: inline-flex; align-items: center; }
 
   /* Top 10 Discovery Shelf at Top of TV Apps Tab */
   .tv-trend-head {
@@ -2428,7 +2468,6 @@
         </nav>
       </div>
       <div class="status-right">
-        <span id="timerHudPill" class="timer-pill"></span>
         <span id="sleepBadge" class="weather" style="display:none;"></span>
         <span id="weatherText" class="weather">Davao · --°C</span>
         <span id="clockText" class="clock">12:00 AM</span>
@@ -2998,19 +3037,17 @@
     </div>
   </div>
 
-  <!-- HomeOS Branded Timer Alarm Card (Pops when any Living-Room Timer finishes) -->
-  <div id="timerAlarmModal" class="dialog-backdrop" style="z-index:110;">
-    <div class="dialog-card" style="border-color:var(--accent);">
-      <div class="dlg-kicker">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M5 3L2 6M22 6l-3-3"/></svg>
-        <span>HomeOS Timer Alarm</span>
-      </div>
-      <div id="timerAlarmTitle" class="dlg-title">Time's Up!</div>
-      <div id="timerAlarmDesc" class="dlg-desc">Your living-room timer has finished.</div>
-      <div class="dlg-actions">
-        <div id="timerAlarmDismissBtn" class="dlg-btn focused" onclick="closeTimerAlarm()">Dismiss (OK)</div>
-      </div>
+  <!-- True OLED Dynamic Island Timer & Morphing Alarm Capsule (Zero Overlap, Works Over HomeOS & Ambient Mode) -->
+  <div id="timerIsland" class="timer-island">
+    <svg class="ti-ring" viewBox="0 0 28 28">
+      <circle class="ti-ring-bg" cx="14" cy="14" r="11"/>
+      <circle id="tiRingFg" class="ti-ring-fg" cx="14" cy="14" r="11" stroke-dasharray="69.1" stroke-dashoffset="0"/>
+    </svg>
+    <div class="ti-meta">
+      <span id="tiLabel" class="ti-lbl">Timer</span>
+      <span id="tiTime" class="ti-time">0:00</span>
     </div>
+    <div id="tiDismissBtn" class="ti-dismiss" onclick="closeTimerAlarm()">Dismiss (OK)</div>
   </div>
 
   <!-- HomeOS by KPD Branded App Options Side-Sheet (Hold OK or INFO/MENU) -->
@@ -4900,22 +4937,30 @@
   }
 
   function renderTimerHudPill() {
-    const pill = document.getElementById('timerHudPill');
-    if (!pill) return;
+    const island = document.getElementById('timerIsland');
+    if (!island) return;
+    if (timerAlarmOpen) return; // Alarm state owns the island until dismissed
     const now = Date.now();
     const live = activeTimersCache
       .map(t => ({ ...t, rem: Math.max(0, Math.ceil((t.endMs - now) / 1000)) }))
       .filter(t => t.rem > 0)
       .sort((a, b) => a.rem - b.rem);
     if (live.length === 0) {
-      pill.classList.remove('active');
-      pill.textContent = '';
+      island.classList.remove('active', 'alarm');
       return;
     }
     const next = live[0];
-    const extra = live.length > 1 ? (' +' + (live.length - 1)) : '';
-    pill.textContent = next.label + ' · ' + formatTimerClock(next.rem) + extra;
-    pill.classList.add('active');
+    const extra = live.length > 1 ? (' · +' + (live.length - 1)) : '';
+    document.getElementById('tiLabel').textContent = next.label + extra;
+    document.getElementById('tiTime').textContent = formatTimerClock(next.rem);
+    const ring = document.getElementById('tiRingFg');
+    if (ring) {
+      const total = Math.max(1, next.totalSec || next.rem);
+      const frac = Math.max(0, Math.min(1, next.rem / total));
+      ring.setAttribute('stroke-dashoffset', (69.1 * (1 - frac)).toFixed(1));
+    }
+    island.classList.remove('alarm');
+    island.classList.add('active');
   }
 
   window.onTimersUpdate = function (arr) {
@@ -4925,18 +4970,20 @@
 
   window.showTimerAlarmCard = function (label) {
     timerAlarmOpen = true;
-    const t = document.getElementById('timerAlarmTitle');
-    const d = document.getElementById('timerAlarmDesc');
-    if (t) t.textContent = (label || 'Timer') + ' — Time\'s Up!';
-    if (d) d.textContent = 'Your HomeOS living-room timer "' + (label || 'Timer') + '" has finished.';
-    const m = document.getElementById('timerAlarmModal');
-    if (m) m.classList.add('open');
+    const island = document.getElementById('timerIsland');
+    if (!island) return;
+    document.getElementById('tiLabel').textContent = 'TIME\'S UP';
+    document.getElementById('tiTime').textContent = label || 'Timer Finished';
+    const ring = document.getElementById('tiRingFg');
+    if (ring) ring.setAttribute('stroke-dashoffset', '0');
+    island.classList.add('active', 'alarm');
   };
 
   function closeTimerAlarm() {
     timerAlarmOpen = false;
-    const m = document.getElementById('timerAlarmModal');
-    if (m) m.classList.remove('open');
+    const island = document.getElementById('timerIsland');
+    if (island) island.classList.remove('alarm', 'active');
+    renderTimerHudPill();
     renderFocus();
   }
 
