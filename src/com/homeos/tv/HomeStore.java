@@ -34,6 +34,8 @@ public class HomeStore {
     private static final String KEY_CAST_HISTORY = "cast_history";
     private static final String KEY_PINNED_LINKS = "pinned_links";
     private static final String KEY_WATCHLIST = "watchlist";
+    private static final String KEY_BILLS = "bills";
+    private static final String KEY_HALL_OF_FAME = "hall_of_fame";
 
     private static final int MAX_GROCERIES = 40;
     private static final int MAX_NOTES = 12;
@@ -42,15 +44,23 @@ public class HomeStore {
     private static final int MAX_CAST_HISTORY = 10;
     private static final int MAX_PINNED_LINKS = 12;
     private static final int MAX_WATCHLIST = 24;
+    private static final int MAX_BILLS = 24;
 
     private final SharedPreferences prefs;
     private final File photosDir;
+    private final File billsDir;
+
+    // In-memory live state for the 3 Family Mini-Games (zero disk wear, instant TV <-> Phone sync)
+    private final JSONObject gameState = new JSONObject();
 
     public HomeStore(Context context) {
         Context app = context.getApplicationContext();
         this.prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         this.photosDir = new File(app.getFilesDir(), "photos");
         if (!this.photosDir.exists()) this.photosDir.mkdirs();
+        this.billsDir = new File(app.getFilesDir(), "bills");
+        if (!this.billsDir.exists()) this.billsDir.mkdirs();
+        initDefaultGameState();
     }
 
     private JSONArray loadArray(String key) {
@@ -232,6 +242,9 @@ public class HomeStore {
             root.put("castHistory", loadArray(KEY_CAST_HISTORY));
             root.put("pinnedLinks", loadArray(KEY_PINNED_LINKS));
             root.put("watchlist", loadArray(KEY_WATCHLIST));
+            root.put("bills", loadArray(KEY_BILLS));
+            root.put("hallOfFame", getHallOfFameArray());
+            root.put("game", new JSONObject(gameState.toString()));
             root.put("deviceNames", getDeviceNamesObject());
             root.put("accent", getAccent());
             root.put("tvIp", tvIp != null ? tvIp : "");
@@ -315,6 +328,10 @@ public class HomeStore {
     }
 
     public synchronized boolean addWatchlistItem(String title, String kind, String poster, String by) {
+        return addWatchlistItem(title, kind, poster, by, "");
+    }
+
+    public synchronized boolean addWatchlistItem(String title, String kind, String poster, String by, String year) {
         String t = clean(title, 90);
         if (t.isEmpty()) return false;
         try {
@@ -324,6 +341,7 @@ public class HomeStore {
             item.put("id", makeId());
             item.put("title", t);
             item.put("kind", clean(kind, 24));
+            item.put("year", clean(year, 12));
             item.put("poster", clean(poster, 320));
             item.put("by", clean(by, 24));
             item.put("ts", System.currentTimeMillis());
@@ -570,5 +588,440 @@ public class HomeStore {
         } catch (Exception e) {
             return new JSONObject();
         }
+    }
+
+    // --- HOUSEHOLD BILLS & CHORES (WITH OPTIONAL RECEIPT PHOTO) ---
+
+    public synchronized boolean addBill(String title, String amountPhp, String dueDate, String cycle, String notes, String receiptBase64) {
+        String t = clean(title, 64);
+        if (t.isEmpty()) return false;
+        String amt = clean(amountPhp, 20).replaceAll("[^0-9.,]", "");
+        String due = clean(dueDate, 16);
+        String cyc = clean(cycle, 16).toLowerCase();
+        if (!"monthly".equals(cyc) && !"weekly".equals(cyc) && !"once".equals(cyc)) cyc = "monthly";
+        String nt = clean(notes, 220);
+        try {
+            String id = makeId();
+            boolean hasReceipt = false;
+            if (receiptBase64 != null && receiptBase64.length() > 80) {
+                String cleanB64 = receiptBase64;
+                int comma = cleanB64.indexOf(',');
+                if (comma >= 0) cleanB64 = cleanB64.substring(comma + 1);
+                byte[] bytes = Base64.decode(cleanB64, Base64.DEFAULT);
+                if (bytes != null && bytes.length >= 200 && bytes.length <= 2_500_000) {
+                    File out = new File(billsDir, id + ".jpg");
+                    try (FileOutputStream fos = new FileOutputStream(out)) {
+                        fos.write(bytes);
+                    }
+                    hasReceipt = true;
+                }
+            }
+            JSONArray old = loadArray(KEY_BILLS);
+            JSONArray next = new JSONArray();
+            JSONObject item = new JSONObject();
+            item.put("id", id);
+            item.put("title", t);
+            item.put("amount", amt);
+            item.put("dueDate", due);
+            item.put("cycle", cyc);
+            item.put("notes", nt);
+            item.put("paid", false);
+            item.put("hasReceipt", hasReceipt);
+            item.put("ts", System.currentTimeMillis());
+            next.put(item);
+            for (int i = 0; i < old.length() && next.length() < MAX_BILLS; i++) {
+                next.put(old.get(i));
+            }
+            saveArray(KEY_BILLS, next);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public synchronized boolean toggleBillPaid(String id) {
+        if (id == null || id.isEmpty()) return false;
+        try {
+            JSONArray arr = loadArray(KEY_BILLS);
+            boolean changed = false;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                if (id.equals(o.optString("id"))) {
+                    boolean nextPaid = !o.optBoolean("paid", false);
+                    o.put("paid", nextPaid);
+                    o.put("paidAt", nextPaid ? System.currentTimeMillis() : 0);
+                    changed = true;
+                    break;
+                }
+            }
+            if (changed) saveArray(KEY_BILLS, arr);
+            return changed;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public synchronized boolean deleteBill(String id) {
+        if (id == null || id.isEmpty()) return false;
+        try {
+            JSONArray arr = loadArray(KEY_BILLS);
+            JSONArray next = new JSONArray();
+            boolean removed = false;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                if (id.equals(o.optString("id"))) {
+                    removed = true;
+                    File f = new File(billsDir, id + ".jpg");
+                    if (f.exists()) f.delete();
+                } else {
+                    next.put(o);
+                }
+            }
+            if (removed) saveArray(KEY_BILLS, next);
+            return removed;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public synchronized byte[] getBillReceiptBytes(String id) {
+        if (id == null || !id.matches("[a-zA-Z0-9_-]{4,24}")) return null;
+        File f = new File(billsDir, id + ".jpg");
+        if (!f.exists() || !f.isFile()) return null;
+        try (FileInputStream fis = new FileInputStream(f);
+             ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = fis.read(buf)) > 0) bos.write(buf, 0, n);
+            return bos.toByteArray();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    // --- LIVING-ROOM MINI-GAMES (PINOY HENYO, ANONG ULAM ROULETTE, FAMILY TRIVIA) ---
+
+    private synchronized void initDefaultGameState() {
+        try {
+            JSONObject henyo = new JSONObject();
+            henyo.put("word", "");
+            henyo.put("category", "General");
+            henyo.put("setter", "");
+            henyo.put("status", "idle"); // idle | playing | won | timeout
+            henyo.put("endsAt", 0L);
+            henyo.put("oo", 0);
+            henyo.put("hindi", 0);
+            henyo.put("pwede", 0);
+            henyo.put("queue", new JSONArray());
+
+            JSONObject ulam = new JSONObject();
+            JSONArray defaults = new JSONArray();
+            String[] starters = new String[]{ "Sinigang", "Adobo", "Sisig", "Fried Chicken", "Kare-Kare", "Ramen" };
+            for (String s : starters) {
+                JSONObject u = new JSONObject();
+                u.put("id", makeId());
+                u.put("text", s);
+                u.put("by", "House");
+                defaults.put(u);
+            }
+            ulam.put("items", defaults);
+            ulam.put("winner", "");
+            ulam.put("spinId", 0);
+
+            JSONObject trivia = new JSONObject();
+            trivia.put("status", "idle"); // idle | question | revealed
+            trivia.put("setId", "ph");    // ph | movies | anime | music | world
+            trivia.put("qIdx", 0);
+            trivia.put("startedAt", 0L);
+            trivia.put("endsAt", 0L);
+            trivia.put("answers", new JSONObject());
+            trivia.put("lastCorrectIdx", -1);
+            trivia.put("scores", new JSONObject());
+            trivia.put("players", new JSONObject());
+
+            gameState.put("activeGame", "henyo"); // henyo | ulam | trivia
+            gameState.put("henyo", henyo);
+            gameState.put("ulam", ulam);
+            gameState.put("trivia", trivia);
+            gameState.put("ts", System.currentTimeMillis());
+        } catch (Exception ignored) {}
+    }
+
+    public synchronized String getGameStateJson() {
+        return gameState.toString();
+    }
+
+    public synchronized String handleGameAction(JSONObject req) {
+        if (req == null) return gameState.toString();
+        String game = clean(req.optString("game", ""), 16).toLowerCase();
+        String act = clean(req.optString("action", ""), 24).toLowerCase();
+        try {
+            if ("switch".equals(act) && ("henyo".equals(game) || "ulam".equals(game) || "trivia".equals(game))) {
+                gameState.put("activeGame", game);
+            } else if ("henyo".equals(game)) {
+                gameState.put("activeGame", "henyo");
+                JSONObject h = gameState.getJSONObject("henyo");
+                if (!h.has("queue")) h.put("queue", new JSONArray());
+                JSONArray q = h.getJSONArray("queue");
+                if ("start".equals(act)) {
+                    String word = clean(req.optString("word", ""), 48);
+                    String cat = clean(req.optString("category", "General"), 24);
+                    String by = clean(req.optString("by", "Phone"), 20);
+                    int durSec = Math.max(30, Math.min(300, req.optInt("seconds", 120)));
+                    if (!word.isEmpty()) {
+                        h.put("word", word);
+                        h.put("category", cat.isEmpty() ? "General" : cat);
+                        h.put("setter", by.isEmpty() ? "Phone" : by);
+                        h.put("status", "playing");
+                        h.put("endsAt", System.currentTimeMillis() + (durSec * 1000L));
+                        h.put("oo", 0);
+                        h.put("hindi", 0);
+                        h.put("pwede", 0);
+                    }
+                } else if ("suggest".equals(act)) {
+                    String word = clean(req.optString("word", ""), 48);
+                    String cat = clean(req.optString("category", "General"), 24);
+                    String by = clean(req.optString("by", "Phone"), 20);
+                    if (!word.isEmpty() && q.length() < 20) {
+                        JSONObject item = new JSONObject();
+                        item.put("id", makeId());
+                        item.put("word", word);
+                        item.put("category", cat.isEmpty() ? "General" : cat);
+                        item.put("by", by.isEmpty() ? "Phone" : by);
+                        q.put(item);
+                    }
+                } else if ("pop_queue".equals(act)) {
+                    if (q.length() > 0) {
+                        JSONObject first = q.getJSONObject(0);
+                        JSONArray nextQ = new JSONArray();
+                        for (int i = 1; i < q.length(); i++) nextQ.put(q.get(i));
+                        h.put("queue", nextQ);
+                        h.put("word", first.optString("word", ""));
+                        h.put("category", first.optString("category", "General"));
+                        h.put("setter", first.optString("by", "Phone"));
+                        h.put("status", "playing");
+                        h.put("endsAt", System.currentTimeMillis() + 120_000L);
+                        h.put("oo", 0);
+                        h.put("hindi", 0);
+                        h.put("pwede", 0);
+                    }
+                } else if ("oo".equals(act)) {
+                    h.put("oo", h.optInt("oo", 0) + 1);
+                } else if ("hindi".equals(act)) {
+                    h.put("hindi", h.optInt("hindi", 0) + 1);
+                } else if ("pwede".equals(act)) {
+                    h.put("pwede", h.optInt("pwede", 0) + 1);
+                } else if ("won".equals(act)) {
+                    h.put("status", "won");
+                } else if ("timeout".equals(act)) {
+                    h.put("status", "timeout");
+                } else if ("reset".equals(act)) {
+                    h.put("word", "");
+                    h.put("status", "idle");
+                    h.put("endsAt", 0L);
+                    h.put("oo", 0);
+                    h.put("hindi", 0);
+                    h.put("pwede", 0);
+                }
+            } else if ("ulam".equals(game)) {
+                gameState.put("activeGame", "ulam");
+                JSONObject u = gameState.getJSONObject("ulam");
+                JSONArray items = u.getJSONArray("items");
+                if ("add".equals(act)) {
+                    String txt = clean(req.optString("text", ""), 32);
+                    String by = clean(req.optString("by", "Family"), 20);
+                    if (!txt.isEmpty() && items.length() < 16) {
+                        JSONObject entry = new JSONObject();
+                        entry.put("id", makeId());
+                        entry.put("text", txt);
+                        entry.put("by", by.isEmpty() ? "Family" : by);
+                        items.put(entry);
+                    }
+                } else if ("delete".equals(act)) {
+                    String id = req.optString("id", "");
+                    JSONArray next = new JSONArray();
+                    for (int i = 0; i < items.length(); i++) {
+                        JSONObject it = items.getJSONObject(i);
+                        if (!id.equals(it.optString("id"))) next.put(it);
+                    }
+                    u.put("items", next);
+                } else if ("clear".equals(act)) {
+                    u.put("items", new JSONArray());
+                    u.put("winner", "");
+                } else if ("spin".equals(act)) {
+                    if (items.length() > 0) {
+                        int pick = new java.util.Random().nextInt(items.length());
+                        u.put("winner", items.getJSONObject(pick).optString("text", ""));
+                        u.put("winnerIdx", pick);
+                        u.put("spinId", u.optInt("spinId", 0) + 1);
+                    }
+                }
+            } else if ("trivia".equals(game)) {
+                gameState.put("activeGame", "trivia");
+                JSONObject tr = gameState.getJSONObject("trivia");
+                JSONObject scores = tr.getJSONObject("scores");
+                if (!tr.has("answers")) tr.put("answers", new JSONObject());
+                if (!tr.has("players")) tr.put("players", new JSONObject());
+                JSONObject answers = tr.getJSONObject("answers");
+                JSONObject players = tr.getJSONObject("players");
+
+                if (!tr.has("nextVotes")) tr.put("nextVotes", new JSONObject());
+                JSONObject nextVotes = tr.getJSONObject("nextVotes");
+
+                if ("set".equals(act)) {
+                    String sid = clean(req.optString("setId", "ph"), 16).toLowerCase();
+                    if (!"ph".equals(sid) && !"movies".equals(sid) && !"anime".equals(sid) && !"music".equals(sid) && !"world".equals(sid)) sid = "ph";
+                    tr.put("setId", sid);
+                    tr.put("qIdx", 0);
+                    tr.put("status", "idle");
+                    tr.put("answers", new JSONObject());
+                    tr.put("nextVotes", new JSONObject());
+                    tr.put("allAnswered", false);
+                    tr.put("lastCorrectIdx", -1);
+                } else if ("join".equals(act)) {
+                    String p = clean(req.optString("player", ""), 22);
+                    if (!p.isEmpty()) {
+                        players.put(p, System.currentTimeMillis());
+                        if (!scores.has(p)) scores.put(p, 0);
+                    }
+                } else if ("start".equals(act) || "next".equals(act)) {
+                    int nextIdx = "start".equals(act) ? 0 : (tr.optInt("qIdx", 0) + 1);
+                    // Reset every player's match score to 0 at the start of every new game!
+                    if ("start".equals(act)) {
+                        JSONObject freshScores = new JSONObject();
+                        Iterator<String> pk = players.keys();
+                        while (pk.hasNext()) freshScores.put(pk.next(), 0);
+                        tr.put("scores", freshScores);
+                        scores = freshScores;
+                    }
+                    long now = System.currentTimeMillis();
+                    tr.put("qIdx", nextIdx);
+                    tr.put("status", "question");
+                    tr.put("startedAt", now);
+                    tr.put("endsAt", now + 15_000L);
+                    tr.put("answers", new JSONObject());
+                    tr.put("nextVotes", new JSONObject());
+                    tr.put("allAnswered", false);
+                    tr.put("lastCorrectIdx", -1);
+                } else if ("answer".equals(act)) {
+                    String player = clean(req.optString("player", "Player"), 22);
+                    int choice = req.optInt("choice", -1);
+                    if ("question".equals(tr.optString("status")) && !player.isEmpty() && choice >= 0 && choice <= 3 && !answers.has(player)) {
+                        JSONObject aObj = new JSONObject();
+                        aObj.put("choice", choice);
+                        aObj.put("ms", Math.max(0L, System.currentTimeMillis() - tr.optLong("startedAt", System.currentTimeMillis())));
+                        answers.put(player, aObj);
+                        players.put(player, System.currentTimeMillis());
+                        if (!scores.has(player)) scores.put(player, 0);
+                        int pCount = Math.max(players.length(), scores.length());
+                        tr.put("allAnswered", pCount > 0 && answers.length() >= pCount);
+                    }
+                } else if ("reveal_score".equals(act)) {
+                    if ("question".equals(tr.optString("status"))) {
+                        int correctIdx = req.optInt("correctIdx", -1);
+                        boolean isBonus = ((tr.optInt("qIdx", 0) % 10) == 9) || req.optBoolean("bonus", false);
+                        int ptsAward = isBonus ? 5 : 1;
+                        tr.put("lastCorrectIdx", correctIdx);
+                        tr.put("lastPointsAwarded", ptsAward);
+                        tr.put("nextVotes", new JSONObject());
+                        Iterator<String> keys = answers.keys();
+                        while (keys.hasNext()) {
+                            String pName = keys.next();
+                            JSONObject aObj = answers.optJSONObject(pName);
+                            if (aObj != null && aObj.optInt("choice", -1) == correctIdx) {
+                                scores.put(pName, scores.optInt(pName, 0) + ptsAward);
+                                bankHallOfFamePoints(pName, ptsAward, false);
+                            }
+                        }
+                        // At the end of Q10 (Bonus Round), crown the #1 match winner in the permanent Hall of Fame Vault!
+                        if (isBonus) {
+                            String bestName = "";
+                            int bestPts = 0;
+                            Iterator<String> sk = scores.keys();
+                            while (sk.hasNext()) {
+                                String pn = sk.next();
+                                int pv = scores.optInt(pn, 0);
+                                if (pv > bestPts) { bestPts = pv; bestName = pn; }
+                            }
+                            if (!bestName.isEmpty() && bestPts > 0) {
+                                bankHallOfFamePoints(bestName, 0, true);
+                            }
+                        }
+                        tr.put("status", "revealed");
+                    }
+                } else if ("vote_next".equals(act)) {
+                    String player = clean(req.optString("player", "Player"), 22);
+                    if ("revealed".equals(tr.optString("status")) && !player.isEmpty()) {
+                        nextVotes.put(player, true);
+                        int totalPlayers = Math.max(1, Math.max(players.length(), scores.length()));
+                        int needed = Math.max(1, (int) Math.ceil(totalPlayers / 2.0));
+                        if (nextVotes.length() >= needed) {
+                            long now = System.currentTimeMillis();
+                            tr.put("qIdx", tr.optInt("qIdx", 0) + 1);
+                            tr.put("status", "question");
+                            tr.put("startedAt", now);
+                            tr.put("endsAt", now + 15_000L);
+                            tr.put("answers", new JSONObject());
+                            tr.put("nextVotes", new JSONObject());
+                            tr.put("allAnswered", false);
+                            tr.put("lastCorrectIdx", -1);
+                        }
+                    }
+                } else if ("reset".equals(act)) {
+                    tr.put("status", "idle");
+                    tr.put("qIdx", 0);
+                    tr.put("answers", new JSONObject());
+                    tr.put("nextVotes", new JSONObject());
+                    tr.put("allAnswered", false);
+                    tr.put("scores", new JSONObject());
+                    tr.put("players", new JSONObject());
+                    tr.put("lastCorrectIdx", -1);
+                }
+            }
+            gameState.put("ts", System.currentTimeMillis());
+        } catch (Exception ignored) {}
+        return gameState.toString();
+    }
+
+    // --- PERMANENT HALL OF FAME VAULT (ALL-TIME POINTS & ROYAL CROWN WINS) ---
+
+    private synchronized void bankHallOfFamePoints(String player, int addPts, boolean addWin) {
+        String p = clean(player, 22);
+        if (p.isEmpty()) return;
+        try {
+            JSONObject vault = new JSONObject(prefs.getString(KEY_HALL_OF_FAME, "{}"));
+            JSONObject rec = vault.optJSONObject(p);
+            if (rec == null) rec = new JSONObject();
+            rec.put("pts", rec.optInt("pts", 0) + Math.max(0, addPts));
+            rec.put("wins", rec.optInt("wins", 0) + (addWin ? 1 : 0));
+            rec.put("lastTs", System.currentTimeMillis());
+            vault.put(p, rec);
+            prefs.edit().putString(KEY_HALL_OF_FAME, vault.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    public synchronized JSONArray getHallOfFameArray() {
+        JSONArray out = new JSONArray();
+        try {
+            JSONObject vault = new JSONObject(prefs.getString(KEY_HALL_OF_FAME, "{}"));
+            java.util.List<JSONObject> list = new java.util.ArrayList<>();
+            Iterator<String> keys = vault.keys();
+            while (keys.hasNext()) {
+                String name = keys.next();
+                JSONObject rec = vault.optJSONObject(name);
+                if (rec == null) continue;
+                JSONObject item = new JSONObject();
+                item.put("name", name);
+                item.put("pts", rec.optInt("pts", 0));
+                item.put("wins", rec.optInt("wins", 0));
+                list.add(item);
+            }
+            list.sort((a, b) -> {
+                int cmp = Integer.compare(b.optInt("pts", 0), a.optInt("pts", 0));
+                return cmp != 0 ? cmp : Integer.compare(b.optInt("wins", 0), a.optInt("wins", 0));
+            });
+            for (int i = 0; i < list.size() && i < 15; i++) out.put(list.get(i));
+        } catch (Exception ignored) {}
+        return out;
     }
 }
