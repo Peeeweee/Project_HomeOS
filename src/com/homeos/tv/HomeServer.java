@@ -2,6 +2,7 @@ package com.homeos.tv;
 
 import android.content.Context;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedInputStream;
@@ -112,7 +113,7 @@ public class HomeServer {
     public void start() {
         if (running) return;
         running = true;
-        pool = Executors.newFixedThreadPool(8);
+        pool = Executors.newFixedThreadPool(24);
         acceptThread = new Thread(() -> {
             try {
                 serverSocket = new ServerSocket(PORT);
@@ -337,6 +338,30 @@ public class HomeServer {
                     socket.close();
                     return;
                 }
+                if (path.startsWith("/api/bill/receipt/")) {
+                    String id = path.substring("/api/bill/receipt/".length());
+                    byte[] img = store.getBillReceiptBytes(id);
+                    if (img != null) {
+                        sendResponse(out, 200, "image/jpeg", img);
+                    } else {
+                        sendResponse(out, 404, "text/plain", "Not Found".getBytes(StandardCharsets.UTF_8));
+                    }
+                    socket.close();
+                    return;
+                }
+                if ("/api/game/state".equals(path)) {
+                    String json = store.getGameStateJson();
+                    sendResponse(out, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
+                    socket.close();
+                    return;
+                }
+                if ("/api/movie/search".equals(path)) {
+                    String q = extractQueryParam(query, "q");
+                    String json = searchMediaMetadata(q);
+                    sendResponse(out, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
+                    socket.close();
+                    return;
+                }
             }
 
             if ("POST".equalsIgnoreCase(method)) {
@@ -386,17 +411,62 @@ public class HomeServer {
                     case "/api/link/unpin":
                         mutated = store.unpinLink(req.optString("id"));
                         break;
-                    case "/api/watchlist/add":
-                        mutated = store.addWatchlistItem(
-                            req.optString("title", ""),
-                            req.optString("kind", "Movie"),
-                            req.optString("poster", ""),
-                            req.optString("by", "Family"));
-                        if (mutated && actions != null) actions.onAlert("Added to Watchlist: " + req.optString("title", ""), "Board · Watchlist");
+                    case "/api/watchlist/add": {
+                        String wTitle = req.optString("title", "").trim();
+                        String wKind = req.optString("kind", "Movie").trim();
+                        String wPoster = req.optString("poster", "").trim();
+                        String wYear = req.optString("year", "").trim();
+                        String wBy = req.optString("by", "Family").trim();
+                        // Auto-lookup official Title, Year, and Poster for ANY film/series/anime typed manually!
+                        if (!wTitle.isEmpty() && wPoster.isEmpty()) {
+                            try {
+                                JSONArray hits = new JSONArray(searchMediaMetadata(wTitle));
+                                if (hits.length() > 0) {
+                                    JSONObject top = hits.getJSONObject(0);
+                                    if (!top.optString("title", "").isEmpty()) wTitle = top.optString("title");
+                                    if (!top.optString("poster", "").isEmpty()) wPoster = top.optString("poster");
+                                    if (wYear.isEmpty()) wYear = top.optString("year", "");
+                                    if (!top.optString("kind", "").isEmpty()) wKind = top.optString("kind");
+                                }
+                            } catch (Exception ignored) {}
+                        }
+                        mutated = store.addWatchlistItem(wTitle, wKind, wPoster, wBy, wYear);
+                        if (mutated && actions != null) {
+                            actions.onAlert("Added to Watchlist: " + wTitle + (wYear.isEmpty() ? "" : (" (" + wYear + ")")), "Watchlist · " + (wBy.isEmpty() ? "Family" : wBy));
+                        }
                         break;
+                    }
                     case "/api/watchlist/delete":
                         mutated = store.deleteWatchlistItem(req.optString("id"));
                         break;
+                    case "/api/bill/add": {
+                        String bTitle = req.optString("title", "");
+                        String bAmt = req.optString("amount", "");
+                        mutated = store.addBill(
+                            bTitle, bAmt,
+                            req.optString("dueDate", ""),
+                            req.optString("cycle", "monthly"),
+                            req.optString("notes", ""),
+                            req.optString("receipt", ""));
+                        if (mutated && actions != null) {
+                            String amtTxt = bAmt.isEmpty() ? "" : (" · ₱" + bAmt);
+                            actions.onAlert("New bill: " + bTitle + amtTxt, "Board · Bills");
+                        }
+                        break;
+                    }
+                    case "/api/bill/toggle":
+                        mutated = store.toggleBillPaid(req.optString("id"));
+                        break;
+                    case "/api/bill/delete":
+                        mutated = store.deleteBill(req.optString("id"));
+                        break;
+                    case "/api/game/action": {
+                        String gJson = store.handleGameAction(req);
+                        if (actions != null) actions.onBoardChanged();
+                        sendResponse(out, 200, "application/json; charset=utf-8", gJson.getBytes(StandardCharsets.UTF_8));
+                        socket.close();
+                        return;
+                    }
                     case "/api/timer/add": {
                         int secs = req.has("seconds") ? req.optInt("seconds", 60) : (req.optInt("minutes", 10) * 60);
                         String tJson = actions != null ? actions.onAddTimer(req.optString("label", ""), secs) : "[]";
@@ -683,6 +753,63 @@ public class HomeServer {
             trendTs.put(kind, System.currentTimeMillis());
         }
         return json;
+    }
+
+    /** Resolves ANY film, series, or anime worldwide into Official Title, Year, Kind, and High-Res Poster (zero API keys) */
+    private String searchMediaMetadata(String rawQuery) {
+        JSONArray out = new JSONArray();
+        if (rawQuery == null || rawQuery.trim().length() < 2) return "[]";
+        try {
+            String enc = java.net.URLEncoder.encode(rawQuery.trim(), "UTF-8").replace("+", "%20");
+            String[] endpoints = new String[] {
+                "https://v3-cinemeta.strem.io/catalog/movie/top/search=" + enc + ".json",
+                "https://v3-cinemeta.strem.io/catalog/series/top/search=" + enc + ".json"
+            };
+            String[] kinds = new String[] { "Movie", "Series" };
+            for (int e = 0; e < endpoints.length && out.length() < 8; e++) {
+                String raw = simpleHttp("GET", endpoints[e], null);
+                if (raw == null) continue;
+                JSONArray metas = new JSONObject(raw).optJSONArray("metas");
+                if (metas == null) continue;
+                for (int i = 0; i < metas.length() && out.length() < 8; i++) {
+                    JSONObject m = metas.optJSONObject(i);
+                    if (m == null) continue;
+                    String name = m.optString("name", "").trim();
+                    String poster = m.optString("poster", "").trim();
+                    if (name.isEmpty()) continue;
+                    String yr = m.optString("releaseInfo", m.optString("year", "")).trim();
+                    if (yr.length() > 9) yr = yr.substring(0, 9);
+                    JSONObject item = new JSONObject();
+                    item.put("title", name);
+                    item.put("year", yr);
+                    item.put("kind", kinds[e]);
+                    item.put("poster", poster);
+                    out.put(item);
+                }
+            }
+            if (out.length() < 4) {
+                String qEsc = rawQuery.trim().replace("\\", "\\\\").replace("\"", "\\\"");
+                String gql = "{\"query\":\"{ Page(perPage:4){ media(search:\\\"" + qEsc + "\\\", type:ANIME){ title{english romaji} seasonYear coverImage{large} } } }\"}";
+                String aRaw = simpleHttp("POST", "https://graphql.anilist.co", gql);
+                if (aRaw != null) {
+                    JSONArray list = new JSONObject(aRaw).getJSONObject("data").getJSONObject("Page").getJSONArray("media");
+                    for (int i = 0; i < list.length() && out.length() < 8; i++) {
+                        JSONObject m = list.getJSONObject(i);
+                        JSONObject tt = m.getJSONObject("title");
+                        String name = tt.optString("english", "");
+                        if (name.isEmpty() || "null".equals(name)) name = tt.optString("romaji", "");
+                        if (name.isEmpty()) continue;
+                        JSONObject item = new JSONObject();
+                        item.put("title", name);
+                        item.put("year", m.optInt("seasonYear", 0) > 0 ? String.valueOf(m.optInt("seasonYear")) : "");
+                        item.put("kind", "Anime");
+                        item.put("poster", m.getJSONObject("coverImage").optString("large", ""));
+                        out.put(item);
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return out.toString();
     }
 
     private String simpleHttp(String method, String urlStr, String jsonBody) {
