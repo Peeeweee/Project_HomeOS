@@ -462,6 +462,24 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
             store().deleteCountdown(id);
             return store().getBoardJson(HomeServer.getLocalIpAddress(), HomeServer.PORT);
         }
+        @JavascriptInterface public String toggleBillPaid(String id) {
+            store().toggleBillPaid(id);
+            return store().getBoardJson(HomeServer.getLocalIpAddress(), HomeServer.PORT);
+        }
+        @JavascriptInterface public String deleteBill(String id) {
+            store().deleteBill(id);
+            return store().getBoardJson(HomeServer.getLocalIpAddress(), HomeServer.PORT);
+        }
+        @JavascriptInterface public String deleteWatchlistItem(String id) {
+            store().deleteWatchlistItem(id);
+            return store().getBoardJson(HomeServer.getLocalIpAddress(), HomeServer.PORT);
+        }
+        @JavascriptInterface public String gameAction(String json) {
+            try {
+                store().handleGameAction(new org.json.JSONObject(json));
+            } catch (Exception ignored) {}
+            return store().getBoardJson(HomeServer.getLocalIpAddress(), HomeServer.PORT);
+        }
         @JavascriptInterface public String setAccent(String accent) { return store().setAccent(accent); }
         @JavascriptInterface public String getTelemetrySample() { return telemetry().getTelemetrySampleJson(); }
         @JavascriptInterface public String getDroppedFilesJson() { return telemetry().listDroppedFilesJson(); }
@@ -509,6 +527,9 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
         }
         @JavascriptInterface public void openUrlOnTv(String url) {
             runOnUiThread(() -> appMgr().openUrlOnTv(url));
+        }
+        @JavascriptInterface public void openTrailer(String title) {
+            runOnUiThread(() -> appMgr().openTrailerInNativeApp(title));
         }
 
         @JavascriptInterface public void boostMemory() {
