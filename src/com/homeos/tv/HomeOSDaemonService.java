@@ -88,9 +88,10 @@ public class HomeOSDaemonService extends Service {
         final String id;
         final String label;
         final long endMs;
+        final int totalSec;
         final Runnable task;
-        NamedTimer(String id, String label, long endMs, Runnable task) {
-            this.id = id; this.label = label; this.endMs = endMs; this.task = task;
+        NamedTimer(String id, String label, long endMs, int totalSec, Runnable task) {
+            this.id = id; this.label = label; this.endMs = endMs; this.totalSec = totalSec; this.task = task;
         }
     }
     private final Map<String, NamedTimer> namedTimers = new ConcurrentHashMap<>();
@@ -776,6 +777,7 @@ public class HomeOSDaemonService extends Service {
                 o.put("id", nt.id);
                 o.put("label", nt.label);
                 o.put("endMs", nt.endMs);
+                o.put("totalSec", nt.totalSec);
                 o.put("remainingSec", remSec);
                 arr.put(o);
             } catch (Exception ignored) {}
@@ -804,14 +806,19 @@ public class HomeOSDaemonService extends Service {
                 mainHandler.post(() -> showSystemOverlayBanner("Timer Finished: " + finalLabel, "ALARM · HOMEOS TIMER"));
             }
             if (sinricClient != null && sinricClient.isConnected()) {
-                sinricClient.notifyAlexaAsync("Timer finished: " + finalLabel, "HomeOS Timer");
+                sinricClient.notifyAlexaAsync("HomeOS Timer", "Timer finished: " + finalLabel);
             }
         };
 
-        namedTimers.put(id, new NamedTimer(id, finalLabel, endMs, fire));
+        namedTimers.put(id, new NamedTimer(id, finalLabel, endMs, secs, fire));
         mainHandler.postDelayed(fire, delayMs);
         notifyTimersChanged();
-        triggerAlert("Timer started: " + finalLabel + " (" + durTxt + ")", "Timer");
+        // Local-only TV toast on start so we do NOT consume Amazon Alexa's ~60s DoorbellPress cooldown
+        // before the timer finishes and needs to chime the Echo Dot.
+        UiListener l = uiListener;
+        if (l != null) {
+            mainHandler.post(() -> l.onAlert("Timer started: " + finalLabel + " (" + durTxt + ")", "Timer"));
+        }
         return getNamedTimersJson();
     }
 
