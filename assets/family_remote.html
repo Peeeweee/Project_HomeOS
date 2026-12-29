@@ -548,9 +548,111 @@
     transform: translate(-50%, 0);
     opacity: 1;
   }
+
+  /* FIRST-VISIT NAME ONBOARDING GATE (ANTI-AI-SLOP) */
+  .name-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(6, 8, 13, 0.96);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .name-gate.open { display: flex; }
+  .ng-card {
+    width: 100%;
+    max-width: 380px;
+    background: #0D1119;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 28px 60px rgba(0,0,0,0.75);
+  }
+  .ng-title { font-size: 22px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; }
+  .ng-sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+  /* UNIVERSAL MOVIE SEARCH RESULTS + TRIVIA A/B/C/D PAD */
+  .msearch-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .msearch-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: #0E121B;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .msearch-img {
+    width: 42px;
+    height: 62px;
+    border-radius: 7px;
+    object-fit: cover;
+    background: #161C28;
+    flex-shrink: 0;
+  }
+  .trivia-pad {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .tp-btn {
+    height: 62px;
+    border-radius: 14px;
+    background: #111622;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .tp-btn.picked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #071014;
+  }
+  .tabs {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  .tab {
+    font-size: 10.5px !important;
+    padding: 8px 2px !important;
+  }
 </style>
 </head>
 <body>
+  <!-- Sleek First-Visit Name Onboarding Sheet -->
+  <div id="nameGate" class="name-gate">
+    <form id="nameGateForm" class="ng-card">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <svg width="30" height="30" viewBox="0 0 120 120" fill="none">
+          <rect x="4" y="4" width="112" height="112" rx="28" fill="rgba(12,23,21,0.9)" stroke="var(--accent)" stroke-opacity="0.5" stroke-width="3"/>
+          <polygon points="30,28 45,28 45,92 30,84" fill="#F8FAFC"/>
+          <polygon points="75,36 90,28 90,92 75,92" fill="#F8FAFC"/>
+          <polygon points="45,51 90,39 90,54 45,66" fill="var(--accent)"/>
+        </svg>
+        <span style="font-size:12px;font-weight:750;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);">HomeOS by KPD</span>
+      </div>
+      <div class="ng-title">Who's joining?</div>
+      <div class="ng-sub">Enter your name once so your movie picks, Pinoy Henyo words, dinner cravings, Trivia scores, and notes show up on the living-room TV.</div>
+      <input id="ngInput" type="text" placeholder="Your name (e.g. Paulo, Mom, Ate)" maxlength="22" autocomplete="off" style="height:46px;font-size:15px;" />
+      <button type="submit" class="btn-primary" style="height:46px;font-size:14.5px;font-weight:750;">Enter Living Room</button>
+    </form>
+  </div>
   <header>
     <div class="brand">
       <svg width="26" height="26" viewBox="0 0 120 120" fill="none" style="flex-shrink:0;">
@@ -567,7 +669,15 @@
   </header>
 
   <nav class="tabs">
-    <button class="tab active" data-sec="board">
+    <button class="tab active" data-sec="play">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+      Play
+    </button>
+    <button class="tab" data-sec="watch">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="8" x2="22" y2="8"/><line x1="2" y1="16" x2="22" y2="16"/></svg>
+      Watch
+    </button>
+    <button class="tab" data-sec="board">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
       Board
     </button>
@@ -581,12 +691,102 @@
     </button>
     <button class="tab" data-sec="wifi">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
-      Wi-Fi
+      Setup
     </button>
   </nav>
 
-  <!-- TAB 1: FAMILY BOARD -->
-  <section id="sec-board" class="section active">
+  <!-- TAB 1: LIVING-ROOM GAMES HUB (10-15 CONCURRENT PLAYERS) -->
+  <section id="sec-play" class="section active">
+    <div>
+      <div class="sub-label">Living-Room Games (Live 15-Player Controller)</div>
+      <div class="chip-row" style="margin-bottom:12px;">
+        <button type="button" class="chip active" data-pg="henyo" onclick="switchPhoneGame('henyo')">1 · Pinoy Henyo</button>
+        <button type="button" class="chip" data-pg="ulam" onclick="switchPhoneGame('ulam')">2 · Ma, Anong Ulam?</button>
+        <button type="button" class="chip" data-pg="trivia" onclick="switchPhoneGame('trivia')">3 · Trivia A/B/C/D</button>
+      </div>
+
+      <!-- Phone Game 1: Pinoy Henyo -->
+      <div id="pg-henyo" class="list" style="gap:9px;">
+        <div class="composer">
+          <input id="phHenyoWord" type="text" placeholder="Type a secret word (e.g. Sinigang)" maxlength="48" autocomplete="off" />
+          <input id="phHenyoCat" type="text" placeholder="Category" maxlength="20" value="Food" style="max-width:96px;" />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" style="flex:1;" onclick="suggestHenyoFromPhone()">Suggest to Queue</button>
+          <button type="button" class="btn-sec" style="flex:1;" onclick="startHenyoFromPhone()">Start Immediately</button>
+        </div>
+        <div id="phHenyoQueueInfo" class="row-meta">0 words queued for TV</div>
+        <button type="button" class="btn-primary" style="width:100%;" onclick="sendPhoneGame({game:'henyo',action:'won'})">Got It! (Victory Sound on TV)</button>
+      </div>
+
+      <!-- Phone Game 2: Ma, Anong Ulam? Roulette -->
+      <div id="pg-ulam" class="list" style="gap:9px;display:none;">
+        <form id="ulamForm" class="composer">
+          <input id="phUlamInput" type="text" placeholder="Add your food craving (e.g. Samgyupsal)" maxlength="32" autocomplete="off" />
+          <button type="submit" class="btn-primary">Add</button>
+        </form>
+        <div id="phUlamList" class="chip-row"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" style="flex:1;" onclick="sendPhoneGame({game:'ulam',action:'spin'})">Spin Wheel on TV</button>
+          <button type="button" class="btn-sec" onclick="sendPhoneGame({game:'ulam',action:'clear'})">Clear All</button>
+        </div>
+      </div>
+
+      <!-- Phone Game 3: Auto-Scoring Trivia A/B/C/D Pad -->
+      <div id="pg-trivia" class="list" style="gap:10px;display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:#0E131D;border:1px solid rgba(255,255,255,0.10);">
+          <div>
+            <div id="phTriviaPlayerLbl" style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);">YOUR SCORE</div>
+            <div id="phTriviaRankLbl" style="font-size:12px;color:#CBD5E1;margin-top:2px;">Waiting in lobby...</div>
+          </div>
+          <div id="phTriviaPtsBig" style="font-size:26px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;">0 pts</div>
+        </div>
+        <div id="phTriviaBonusBadge" style="display:none;padding:7px 12px;border-radius:10px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#FCD34D;font-size:12px;font-weight:800;text-align:center;letter-spacing:0.08em;">★ BONUS ROUND · +5 POINTS ★</div>
+        <div id="phTriviaStatus" class="row-meta" style="font-size:13px;color:#F8FAFC;font-weight:650;">Waiting for TV Trivia question...</div>
+        <div class="trivia-pad">
+          <button type="button" class="tp-btn" data-tchoice="0" onclick="answerTriviaFromPhone(0)">A</button>
+          <button type="button" class="tp-btn" data-tchoice="1" onclick="answerTriviaFromPhone(1)">B</button>
+          <button type="button" class="tp-btn" data-tchoice="2" onclick="answerTriviaFromPhone(2)">C</button>
+          <button type="button" class="tp-btn" data-tchoice="3" onclick="answerTriviaFromPhone(3)">D</button>
+        </div>
+        <button type="button" id="phVoteNextBtn" class="btn-primary" style="display:none;width:100%;height:46px;font-size:14px;font-weight:750;" onclick="voteNextTriviaFromPhone()">Vote Next Question</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: UNIVERSAL FILM SEARCH + WATCHLIST -->
+  <section id="sec-watch" class="section">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="sub-label" style="margin:0;">Find Any Movie, Series, or Anime</div>
+        <button type="button" class="btn-sec" style="height:28px;font-size:11.5px;padding:0 10px;" onclick="spinWatchlistPick()">Spin Pick</button>
+      </div>
+      <form id="wlForm" class="composer">
+        <input id="wlInput" type="text" placeholder="Search ANY film (e.g. Interstellar, Dune, Demon Slayer)..." maxlength="80" autocomplete="off" />
+        <button type="button" class="btn-sec" onclick="searchAnyMovie()">Search</button>
+        <button type="submit" class="btn-primary">Add</button>
+      </form>
+      <div id="movieSearchResults" class="msearch-grid"></div>
+      <div class="sub-label" style="margin-top:14px;">Shared Family Watchlist</div>
+      <div id="wlList" class="list" style="margin-top:6px;"></div>
+
+      <div class="sub-label" style="margin-top:14px;">Live Trending Picks</div>
+      <div class="chip-row" id="trendTabs" style="margin-top:6px;">
+        <button type="button" class="chip active" data-tr="movies" onclick="loadTrending('movies')">Movies</button>
+        <button type="button" class="chip" data-tr="series" onclick="loadTrending('series')">Shows</button>
+        <button type="button" class="chip" data-tr="music" onclick="loadTrending('music')">PH Songs</button>
+        <button type="button" class="chip" data-tr="global_music" onclick="loadTrending('global_music')">Global Songs</button>
+        <button type="button" class="chip" data-tr="anime" onclick="loadTrending('anime')">Anime</button>
+        <button type="button" class="chip" data-tr="videos" onclick="loadTrending('videos')">Videos</button>
+      </div>
+      <div id="trendGrid" class="rec-grid">
+        <div class="empty" style="grid-column:1/-1;">Tap a category above to load live trending picks...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: FAMILY BOARD & BILLS -->
+  <section id="sec-board" class="section">
     <div>
       <div class="sub-label">Groceries &amp; Errands</div>
       <form id="groceryForm" class="composer stack">
@@ -626,27 +826,29 @@
     </div>
 
     <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <div class="sub-label" style="margin:0;">Movie Night Watchlist &amp; Trending Picks</div>
-        <button type="button" class="btn-sec" style="height:28px;font-size:11.5px;padding:0 10px;" onclick="spinWatchlistPick()">Spin Pick</button>
-      </div>
-      <form id="wlForm" class="composer">
-        <input id="wlInput" type="text" placeholder="Add movie, anime, or show idea..." maxlength="80" autocomplete="off" />
-        <button type="submit" class="btn-primary">Add</button>
+      <div class="sub-label">Household Bills &amp; Chores (Upload Bill Photo)</div>
+      <form id="billForm" class="composer stack">
+        <div class="composer">
+          <input id="billTitle" type="text" placeholder="Bill / Chore (e.g. Davao Light, PLDT)" maxlength="64" autocomplete="off" />
+          <input id="billAmt" type="text" placeholder="₱ Amount" maxlength="16" autocomplete="off" style="max-width:110px;" />
+        </div>
+        <div class="composer">
+          <input id="billDue" type="date" />
+          <select id="billCycle" style="background:#141821;color:#F8FAFC;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:0 10px;height:40px;font-size:13px;">
+            <option value="monthly">Monthly</option>
+            <option value="weekly">Weekly</option>
+            <option value="once">One-Time</option>
+          </select>
+        </div>
+        <input id="billNotes" type="text" placeholder="Optional account # or note..." maxlength="200" autocomplete="off" style="height:36px;font-size:12.5px;" />
+        <div class="composer">
+          <input id="billReceiptFile" type="file" accept="image/*" style="display:none;" />
+          <button type="button" id="pickBillReceiptBtn" class="btn-sec" style="flex:1;">Attach Bill Photo</button>
+          <button type="submit" class="btn-primary">Save Bill</button>
+        </div>
+        <div id="billReceiptName" class="row-meta" style="display:none;"></div>
       </form>
-      <div id="wlList" class="list" style="margin-top:8px;"></div>
-
-      <div class="chip-row" id="trendTabs" style="margin-top:12px;">
-        <button type="button" class="chip active" data-tr="movies" onclick="loadTrending('movies')">Movies</button>
-        <button type="button" class="chip" data-tr="series" onclick="loadTrending('series')">Shows</button>
-        <button type="button" class="chip" data-tr="music" onclick="loadTrending('music')">PH Songs</button>
-        <button type="button" class="chip" data-tr="global_music" onclick="loadTrending('global_music')">Global Songs</button>
-        <button type="button" class="chip" data-tr="anime" onclick="loadTrending('anime')">Anime</button>
-        <button type="button" class="chip" data-tr="videos" onclick="loadTrending('videos')">Videos</button>
-      </div>
-      <div id="trendGrid" class="rec-grid">
-        <div class="empty" style="grid-column:1/-1;">Tap a category above to load live trending picks...</div>
-      </div>
+      <div id="billList" class="list" style="margin-top:8px;"></div>
     </div>
   </section>
 
@@ -1123,9 +1325,325 @@
       });
     }
 
+    renderBills(data.bills || []);
+    renderPhoneGameState(data.game || null);
     renderWatchlist(data.watchlist || []);
     renderCastLinks(data.pinnedLinks || [], data.castHistory || []);
   }
+
+  // --- HOUSEHOLD BILLS (WITH RECEIPT PHOTO RESIZE + UPLOAD) ---
+  let pendingBillReceiptB64 = '';
+  const billReceiptFileEl = document.getElementById('billReceiptFile');
+  const pickBillReceiptBtn = document.getElementById('pickBillReceiptBtn');
+  const billReceiptNameEl = document.getElementById('billReceiptName');
+
+  if (pickBillReceiptBtn && billReceiptFileEl) {
+    pickBillReceiptBtn.addEventListener('click', () => billReceiptFileEl.click());
+    billReceiptFileEl.addEventListener('change', () => {
+      const f = billReceiptFileEl.files && billReceiptFileEl.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1200;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
+            else { w = Math.round(w * (maxSide / h)); h = maxSide; }
+          }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          pendingBillReceiptB64 = cv.toDataURL('image/jpeg', 0.80);
+          billReceiptNameEl.textContent = 'Receipt attached: ' + f.name + ' (' + w + 'x' + h + ')';
+          billReceiptNameEl.style.display = 'block';
+          pickBillReceiptBtn.textContent = 'Change Photo';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+
+  const billFormEl = document.getElementById('billForm');
+  if (billFormEl) {
+    billFormEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('billTitle').value.trim();
+      if (!title) { setStatus('Enter a bill or chore name'); return; }
+      const amount = document.getElementById('billAmt').value.trim();
+      const dueDate = document.getElementById('billDue').value.trim();
+      const cycle = document.getElementById('billCycle').value;
+      const notes = document.getElementById('billNotes').value.trim();
+      setStatus('Saving bill...');
+      await refreshBoard('/api/bill/add', { title, amount, dueDate, cycle, notes, receipt: pendingBillReceiptB64 });
+      document.getElementById('billTitle').value = '';
+      document.getElementById('billAmt').value = '';
+      document.getElementById('billNotes').value = '';
+      pendingBillReceiptB64 = '';
+      if (billReceiptFileEl) billReceiptFileEl.value = '';
+      if (billReceiptNameEl) billReceiptNameEl.style.display = 'none';
+      if (pickBillReceiptBtn) pickBillReceiptBtn.textContent = 'Attach Bill Photo';
+      setStatus('Bill synced to TV!');
+    });
+  }
+
+  function renderBills(bills) {
+    const list = document.getElementById('billList');
+    if (!list) return;
+    list.innerHTML = '';
+    if (bills.length === 0) {
+      list.innerHTML = '<div class="empty">No bills or chores yet. Add Davao Light, Water, or PLDT above!</div>';
+      return;
+    }
+    bills.forEach(b => {
+      const row = document.createElement('div');
+      row.className = 'row' + (b.paid ? ' done' : '');
+      const chk = document.createElement('button');
+      chk.className = 'chk';
+      chk.textContent = b.paid ? '✓' : '';
+      chk.onclick = () => refreshBoard('/api/bill/toggle', { id: b.id });
+      const main = document.createElement('div');
+      main.className = 'row-main';
+      main.innerHTML = '<div class="row-text"></div><div class="row-meta"></div>';
+      main.children[0].textContent = (b.title || 'Bill') + (b.amount ? (' · ₱' + b.amount) : '');
+      main.children[1].textContent = (b.dueDate || 'Flexible') + ' · ' + (b.cycle || 'monthly') + (b.hasReceipt ? ' · 📎 Receipt' : '') + (b.notes ? (' · ' + b.notes) : '');
+      const del = document.createElement('button');
+      del.className = 'del-btn';
+      del.textContent = 'Remove';
+      del.onclick = () => armConfirm(del, 'Remove', 'Confirm?', () => refreshBoard('/api/bill/delete', { id: b.id }));
+      row.appendChild(chk); row.appendChild(main);
+      if (b.hasReceipt) {
+        const viewBtn = document.createElement('a');
+        viewBtn.className = 'btn-sec';
+        viewBtn.style.cssText = 'height:28px;line-height:28px;padding:0 9px;font-size:11px;text-decoration:none;';
+        viewBtn.href = '/api/bill/receipt/' + encodeURIComponent(b.id);
+        viewBtn.target = '_blank';
+        viewBtn.textContent = 'View';
+        row.appendChild(viewBtn);
+      }
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  // --- FIRST-VISIT NAME ONBOARDING + UNIVERSAL MOVIE SEARCH + 15-PLAYER PLAY HUB ---
+  function getPlayerName() {
+    const v = (document.getElementById('myName') && document.getElementById('myName').value.trim())
+      || localStorage.getItem('homeos_author') || '';
+    return v || 'Guest';
+  }
+  (function initNameOnboarding() {
+    const saved = (localStorage.getItem('homeos_author') || '').trim();
+    const gate = document.getElementById('nameGate');
+    const ngForm = document.getElementById('nameGateForm');
+    const ngInput = document.getElementById('ngInput');
+    if (!saved && gate) {
+      gate.classList.add('open');
+      setTimeout(() => { try { ngInput.focus(); } catch (e) {} }, 120);
+    } else if (saved) {
+      if (document.getElementById('myName')) document.getElementById('myName').value = saved;
+      setTimeout(() => api('/api/game/action', { game: 'trivia', action: 'join', player: saved }).catch(() => {}), 800);
+    }
+    if (ngForm) {
+      ngForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nm = (ngInput.value || '').trim();
+        if (!nm) return;
+        localStorage.setItem('homeos_author', nm);
+        if (document.getElementById('myName')) document.getElementById('myName').value = nm;
+        gate.classList.remove('open');
+        api('/api/game/action', { game: 'trivia', action: 'join', player: nm }).catch(() => {});
+        setStatus('Welcome, ' + nm + '!');
+      });
+    }
+  })();
+
+  async function searchAnyMovie() {
+    const inp = document.getElementById('wlInput');
+    const box = document.getElementById('movieSearchResults');
+    const q = inp ? inp.value.trim() : '';
+    if (q.length < 2) { setStatus('Type at least 2 letters of a movie, show, or anime'); return; }
+    box.innerHTML = '<div class="empty">Searching official titles & posters...</div>';
+    try {
+      const res = await fetch('/api/movie/search?q=' + encodeURIComponent(q) + '&_t=' + Date.now(), { cache: 'no-store' });
+      const hits = await res.json();
+      box.innerHTML = '';
+      if (!Array.isArray(hits) || hits.length === 0) {
+        box.innerHTML = '<div class="empty">No official poster found — tap Add to save it anyway!</div>';
+        return;
+      }
+      hits.forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'msearch-row';
+        row.innerHTML = '<img class="msearch-img" alt="" /><div class="row-main"><div class="row-text"></div><div class="row-meta"></div></div><button type="button" class="btn-primary" style="height:34px;padding:0 12px;font-size:12px;">+ TV</button>';
+        row.querySelector('img').src = m.poster || '';
+        row.querySelector('.row-text').textContent = m.title || '';
+        row.querySelector('.row-meta').textContent = (m.kind || 'Movie') + (m.year ? (' · ' + m.year) : '');
+        row.querySelector('button').onclick = async () => {
+          await refreshBoard('/api/watchlist/add', { title: m.title, kind: m.kind || 'Movie', year: m.year || '', poster: m.poster || '', by: getPlayerName() });
+          box.innerHTML = '';
+          inp.value = '';
+          setStatus('Sent "' + m.title + '" to TV!');
+        };
+        box.appendChild(row);
+      });
+    } catch (e) {
+      box.innerHTML = '<div class="empty">Search unavailable right now — tap Add to save directly.</div>';
+    }
+  }
+
+  let activePhoneGame = 'henyo';
+  function switchPhoneGame(g) {
+    activePhoneGame = g;
+    document.querySelectorAll('[data-pg]').forEach(c => c.classList.toggle('active', c.dataset.pg === g));
+    ['henyo', 'ulam', 'trivia'].forEach(k => {
+      const el = document.getElementById('pg-' + k);
+      if (el) el.style.display = (k === g) ? 'flex' : 'none';
+    });
+    if (g === 'trivia') {
+      sendPhoneGame({ game: 'trivia', action: 'join', player: getPlayerName() });
+    }
+  }
+
+  async function sendPhoneGame(payload) {
+    try {
+      await api('/api/game/action', payload);
+      const st = await fetch('/api/game/state?_t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+      renderPhoneGameState(st);
+    } catch (e) { setStatus('Could not reach TV'); }
+  }
+
+  function suggestHenyoFromPhone() {
+    const word = document.getElementById('phHenyoWord').value.trim();
+    const cat = document.getElementById('phHenyoCat').value.trim() || 'General';
+    if (!word) { setStatus('Type a secret word first!'); return; }
+    sendPhoneGame({ game: 'henyo', action: 'suggest', word, category: cat, by: getPlayerName() });
+    document.getElementById('phHenyoWord').value = '';
+    setStatus('Word queued for TV!');
+  }
+
+  function startHenyoFromPhone() {
+    const word = document.getElementById('phHenyoWord').value.trim();
+    const cat = document.getElementById('phHenyoCat').value.trim() || 'General';
+    if (!word) { setStatus('Type a secret word first!'); return; }
+    sendPhoneGame({ game: 'henyo', action: 'start', word, category: cat, by: getPlayerName(), seconds: 120 });
+    document.getElementById('phHenyoWord').value = '';
+    setStatus('Pinoy Henyo started on TV!');
+  }
+
+  const ulamFormEl = document.getElementById('ulamForm');
+  if (ulamFormEl) {
+    ulamFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('phUlamInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      sendPhoneGame({ game: 'ulam', action: 'add', text, by: getPlayerName() });
+      inp.value = '';
+      setStatus('Added "' + text + '" to Dinner Wheel!');
+    });
+  }
+
+  function answerTriviaFromPhone(choiceIdx) {
+    const name = getPlayerName();
+    sendPhoneGame({ game: 'trivia', action: 'answer', player: name, choice: choiceIdx });
+    setStatus('Locked in ' + ['A','B','C','D'][choiceIdx] + '!');
+  }
+
+  function voteNextTriviaFromPhone() {
+    const name = getPlayerName();
+    sendPhoneGame({ game: 'trivia', action: 'vote_next', player: name });
+    setStatus('Voted for Next Question!');
+  }
+
+  function renderPhoneGameState(g) {
+    if (!g) return;
+    const hq = document.getElementById('phHenyoQueueInfo');
+    if (hq && g.henyo && Array.isArray(g.henyo.queue)) {
+      hq.textContent = g.henyo.queue.length + ' secret words queued for TV';
+    }
+    const uList = document.getElementById('phUlamList');
+    if (uList && g.ulam && Array.isArray(g.ulam.items)) {
+      uList.innerHTML = '';
+      g.ulam.items.forEach(it => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.textContent = it.text + ' ×';
+        b.onclick = () => sendPhoneGame({ game: 'ulam', action: 'delete', id: it.id });
+        uList.appendChild(b);
+      });
+    }
+    const ts = document.getElementById('phTriviaStatus');
+    const me = getPlayerName();
+    if (g.trivia) {
+      const myAns = g.trivia.answers && g.trivia.answers[me];
+      const scores = g.trivia.scores || {};
+      const myPts = typeof scores[me] === 'number' ? scores[me] : 0;
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const myRankIdx = sorted.findIndex(e => e[0] === me);
+      const ptsEl = document.getElementById('phTriviaPtsBig');
+      const lblEl = document.getElementById('phTriviaPlayerLbl');
+      const rnkEl = document.getElementById('phTriviaRankLbl');
+      if (lblEl) lblEl.textContent = me.toUpperCase() + ' · LIVE SCORE';
+      if (ptsEl) ptsEl.textContent = myPts + (myPts === 1 ? ' pt' : ' pts');
+      if (rnkEl) {
+        rnkEl.textContent = myRankIdx >= 0
+          ? ('Rank #' + (myRankIdx + 1) + ' of ' + sorted.length + ' players')
+          : 'Joined · Ready for Q1';
+      }
+
+      const qNum = ((g.trivia.qIdx || 0) % 10) + 1;
+      const isBonus = (qNum === 10) && g.trivia.status !== 'idle';
+      const bonusEl = document.getElementById('phTriviaBonusBadge');
+      if (bonusEl) bonusEl.style.display = isBonus ? 'block' : 'none';
+
+      document.querySelectorAll('.tp-btn').forEach(b => {
+        const idx = Number(b.dataset.tchoice);
+        b.classList.toggle('picked', !!myAns && myAns.choice === idx);
+      });
+
+      const vBtn = document.getElementById('phVoteNextBtn');
+      const votesObj = g.trivia.nextVotes || {};
+      const vCount = Object.keys(votesObj).length;
+      const totalP = Math.max(1, Math.max(Object.keys(g.trivia.players || {}).length, sorted.length));
+      const needed = Math.max(1, Math.ceil(totalP / 2));
+      const iVoted = !!votesObj[me];
+      if (vBtn) {
+        vBtn.style.display = (g.trivia.status === 'revealed') ? 'block' : 'none';
+        vBtn.textContent = iVoted
+          ? ('Voted Next (' + vCount + ' / ' + needed + ' needed)')
+          : ('Vote Next Question (' + vCount + ' / ' + needed + ')');
+      }
+
+      if (ts) {
+        if (g.trivia.status === 'question') {
+          ts.textContent = myAns
+            ? ('Locked in ' + ['A','B','C','D'][myAns.choice] + ' — auto-reveals once everyone answers!')
+            : ('Q' + qNum + (isBonus ? ' (BONUS +5 PTS)' : ' (+1 PT)') + ' — Tap A, B, C, or D!');
+        } else if (g.trivia.status === 'revealed') {
+          const cLtr = ['A','B','C','D'][g.trivia.lastCorrectIdx] || '?';
+          const gotIt = myAns && myAns.choice === g.trivia.lastCorrectIdx;
+          const award = g.trivia.lastPointsAwarded || 1;
+          ts.textContent = (gotIt ? ('Correct! +' + award + (award === 1 ? ' pt' : ' pts')) : ('Answer was ' + cLtr)) + ' · Tap Vote Next below!';
+        } else {
+          ts.textContent = 'In Lobby — waiting for host to press Approve & Start on TV!';
+        }
+      }
+    }
+  }
+
+  // Lightweight 1.2s fast game-state sync for 10-15 concurrent players when Play tab is active
+  setInterval(async () => {
+    const playSec = document.getElementById('sec-play');
+    if (document.hidden || !playSec || !playSec.classList.contains('active')) return;
+    try {
+      const st = await fetch('/api/game/state?_t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+      renderPhoneGameState(st);
+    } catch (e) {}
+  }, 1200);
 
   let cachedWatchlist = [];
   function renderWatchlist(items) {
