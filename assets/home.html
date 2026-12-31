@@ -2926,8 +2926,109 @@
     min-height: 44px;
   }
 
-  /* FULL-SCREEN AUTO-SCORING TRIVIA (5 SETS, 15 PLAYERS, A/B/C/D) */
-  .trivia-sets { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+  /* FULL-SCREEN AUTO-SCORING TRIVIA (15 SETS, REVEAL CARD, STREAKS, REACTIONS) */
+  .trivia-sets {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px 2px 4px;
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  .trivia-sets::-webkit-scrollbar { display: none; }
+  .trivia-sets .fam-subbtn { flex: 0 0 auto; white-space: nowrap; }
+  .tr-reveal-card {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 13px;
+    border-radius: 11px;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.38);
+    flex-wrap: wrap;
+  }
+  .tr-reveal-card.show { display: flex; }
+  .tr-reveal-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tr-win-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(16,185,129,0.22);
+    border: 1px solid rgba(16,185,129,0.55);
+    color: #A7F3D0;
+    font-size: 11.5px;
+    font-weight: 750;
+  }
+  .tr-fast-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(245,158,11,0.18);
+    border: 1px solid rgba(245,158,11,0.48);
+    color: #FDE68A;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .trivia-srow.got-right {
+    border: 1px solid rgba(16,185,129,0.55);
+    background: rgba(16,185,129,0.14);
+  }
+  .tr-react-float {
+    position: fixed;
+    right: max(48px, 5vw);
+    bottom: 90px;
+    z-index: 155;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .tr-react-pop {
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(9,12,18,0.92);
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    animation: reactRise 2.4s ease forwards;
+  }
+  @keyframes reactRise {
+    0% { opacity: 0; transform: translateY(16px) scale(0.9); }
+    15% { opacity: 1; transform: translateY(0) scale(1); }
+    80% { opacity: 1; transform: translateY(-22px) scale(1); }
+    100% { opacity: 0; transform: translateY(-40px) scale(0.95); }
+  }
+  .pbr-podium {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+    max-height: 190px;
+    overflow-y: auto;
+  }
+  .pbr-podium.show { display: flex; }
+  .pbr-prow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: rgba(17,21,31,0.88);
+    border: 1px solid rgba(255,255,255,0.09);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #F8FAFC;
+  }
+  .pbr-prow.top1 {
+    background: linear-gradient(135deg, rgba(46,35,14,0.92), rgba(18,16,12,0.92));
+    border-color: rgba(212,175,55,0.65);
+    color: #F3E2B3;
+  }
   .trivia-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 20px; flex: 1; min-height: 0; }
   .trivia-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .tr-choice {
@@ -3528,9 +3629,9 @@
               <div>
                 <div class="glc-num">03 · AUTO-SCORING QUIZ</div>
                 <div class="glc-title">Family Trivia Clash</div>
-                <div class="glc-desc">5 built-in quiz sets (1 pt each + 5 pt Bonus Round). Fresh 0-score lobby every game, with all-time scores banked in the Vault below.</div>
+                <div class="glc-desc">15 built-in quiz sets (150 questions · 1 pt each + 5 pt Bonus Round), 3D PBR Finale Podium, streaks &amp; reactions.</div>
               </div>
-              <div class="glc-foot"><span>5 Sets · 15 Players</span><span style="color:var(--accent);">Press OK →</span></div>
+              <div class="glc-foot"><span>35 Sets · 15 Players</span><span style="color:var(--accent);">Press OK →</span></div>
             </div>
           </div>
 
@@ -3959,15 +4060,9 @@
         </div>
       </div>
 
-      <!-- FULL-SCREEN GAME 3: AUTO-SCORING TRIVIA CLASH (LIVE LOBBY + 5 SETS + 15 PLAYERS) -->
+      <!-- FULL-SCREEN GAME 3: AUTO-SCORING TRIVIA CLASH (LIVE LOBBY + 15 SETS + 15 PLAYERS) -->
       <div id="gamePane-trivia" class="game-pane">
-        <div id="triviaSetBar" class="trivia-sets">
-          <div class="fam-subbtn active" data-tset="ph">Set 1 · PH &amp; Davao</div>
-          <div class="fam-subbtn" data-tset="movies">Set 2 · Movies</div>
-          <div class="fam-subbtn" data-tset="anime">Set 3 · Anime</div>
-          <div class="fam-subbtn" data-tset="music">Set 4 · Music</div>
-          <div class="fam-subbtn" data-tset="world">Set 5 · Science &amp; World</div>
-        </div>
+        <div id="triviaSetBar" class="trivia-sets"></div>
 
         <!-- PRE-GAME PLAYER LOBBY (VISIBLE WHEN IDLE SO HOST CAN VERIFY & MASS-APPROVE PLAYERS) -->
         <div id="triviaLobby" class="trivia-lobby">
@@ -3977,24 +4072,25 @@
           </div>
           <div>
             <div id="triviaLobbyCount" class="bill-stat-k" style="color:var(--accent);font-size:12px;">LOBBY · 0 / 15 PLAYERS JOINED</div>
-            <div style="font-size:26px;font-weight:800;color:#FFF;margin-top:4px;letter-spacing:-0.02em;">Waiting for Players to Join</div>
-            <div class="sec-hint" style="margin-top:4px;">Everyone scans the QR, enters their name, and opens Play → Trivia A/B/C/D.</div>
+            <div id="triviaLobbySetTitle" style="font-size:24px;font-weight:800;color:#FFF;margin-top:4px;letter-spacing:-0.02em;">01 · PH &amp; Davao</div>
+            <div class="sec-hint" style="margin-top:4px;">Pick any of the 35 sets above, or tap Surprise Me for a random unplayed set!</div>
             <div id="triviaLobbyPlayers" class="tl-players"></div>
             <div class="game-actions">
               <div id="btnTriviaApproveStart" class="g-btn primary">Approve &amp; Start Game (0 Players)</div>
+              <div id="btnTriviaSurprise" class="g-btn">Surprise Me</div>
               <div id="btnTriviaLobbyReset" class="g-btn">Clear Lobby</div>
             </div>
           </div>
         </div>
 
         <!-- ACTIVE TRIVIA QUESTION STAGE (SHOWN AFTER HOST APPROVES START) -->
-        <div id="triviaActiveStage" style="display:none;flex:1;min-height:0;flex-direction:column;gap:12px;">
+        <div id="triviaActiveStage" style="display:none;flex:1;min-height:0;flex-direction:column;gap:10px;">
           <div class="henyo-bar-track"><div id="triviaTimeBar" class="henyo-bar-fill"></div></div>
           <div class="trivia-grid">
             <div class="trivia-qcard">
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <div id="triviaCat" class="bill-stat-k" style="color:var(--accent);">SET 1 · PH &amp; DAVAO</div>
+                  <div id="triviaCat" class="bill-stat-k" style="color:var(--accent);">01 · PH &amp; DAVAO</div>
                   <div id="triviaTimerText" style="font-size:18px;font-weight:800;color:#FFF;font-variant-numeric:tabular-nums;">15s</div>
                 </div>
                 <div id="triviaQ" class="trivia-q" style="margin-top:8px;">--</div>
@@ -4004,6 +4100,11 @@
                 <div class="tr-choice" data-ci="1"><span class="tr-choice-ltr">B</span><span class="tr-choice-txt">--</span></div>
                 <div class="tr-choice" data-ci="2"><span class="tr-choice-ltr">C</span><span class="tr-choice-txt">--</span></div>
                 <div class="tr-choice" data-ci="3"><span class="tr-choice-ltr">D</span><span class="tr-choice-txt">--</span></div>
+              </div>
+              <!-- WHO GOT IT RIGHT + FASTEST FINGER REVEAL STRIP -->
+              <div id="triviaRevealCard" class="tr-reveal-card">
+                <div id="triviaRevealPills" class="tr-reveal-pills"></div>
+                <span id="triviaFastestPill" class="tr-fast-pill" style="display:none;"></span>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
                 <div id="triviaAnsCount" class="sec-hint">0 players answered</div>
@@ -4024,17 +4125,22 @@
     </div>
   </div>
 
+  <!-- Live Floating Phone Reactions Container -->
+  <div id="triviaReactFloat" class="tr-react-float"></div>
+
   <!-- WebGL 2.0 3D PBR + Procedural Geometry + GPU Instancing Winner Stage -->
   <div id="pbrStageOverlay" class="pbr-overlay">
     <canvas id="pbrCanvas"></canvas>
     <div class="pbr-hud">
       <img id="pbrPoster" class="pbr-poster" alt="" />
-      <div>
+      <div style="min-width:340px;flex:1;">
         <div id="pbrKicker" class="pbr-kicker">TONIGHT'S CHOSEN WINNER</div>
         <div id="pbrTitle" class="pbr-title">--</div>
         <div id="pbrSub" class="pbr-sub">--</div>
+        <div id="pbrPodiumList" class="pbr-podium"></div>
         <div class="pbr-actions">
           <div id="btnPbrPrimary" class="g-btn primary" style="display:none;">Watch Trailer</div>
+          <div id="btnPbrSecondary" class="g-btn" style="display:none;">Surprise Me</div>
           <div id="btnPbrClose" class="g-btn">Done (OK)</div>
         </div>
       </div>
@@ -4134,6 +4240,7 @@
     </div>
   </div>
 
+<script src="trivia_sets.js"></script>
 <script>
   const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
   const favSection = document.getElementById('favSection');
@@ -4641,10 +4748,19 @@
   let homeBgIdx = Math.floor(Math.random() * AERIAL_SCENES.length);
   let homeBgUseA = true;
   let ambBgUseA = true;
+  let pinnedPhotoId = '';
+  let photoAutoCycle = true;
 
   function getActivePhotoPool() {
-    const custom = (ambientPhotos || []).map(p => ({ url: 'http://127.0.0.1:3850' + p.url, label: 'Living Room Gallery' }));
-    return custom.length > 0 ? custom.concat(AERIAL_SCENES) : AERIAL_SCENES;
+    const custom = (ambientPhotos || []).map(p => ({ id: p.id, url: 'http://127.0.0.1:3850' + p.url, label: 'Family Gallery' }));
+    if (custom.length > 0) {
+      if (!photoAutoCycle && pinnedPhotoId) {
+        const match = custom.find(c => c.id === pinnedPhotoId);
+        if (match) return [match];
+      }
+      return custom;
+    }
+    return AERIAL_SCENES;
   }
 
   function crossfadeLayer(elA, elB, useA, url, onReady) {
@@ -5192,7 +5308,17 @@
     renderQr(board.url || '');
     if (board.accent) applyAccent(board.accent);
 
+    const prevPhotoSig = (ambientPhotos || []).map(p => p.id).join(',') + '|' + pinnedPhotoId + '|' + photoAutoCycle;
     ambientPhotos = Array.isArray(board.photos) ? board.photos : [];
+    pinnedPhotoId = board.activePhotoId || '';
+    photoAutoCycle = board.photoAutoCycle !== false;
+    const nextPhotoSig = ambientPhotos.map(p => p.id).join(',') + '|' + pinnedPhotoId + '|' + photoAutoCycle;
+    if (nextPhotoSig !== prevPhotoSig) {
+      homeBgIdx = 0;
+      ambientPhotoIdx = 0;
+      advanceHomeBackdrop();
+      if (ambientOpen) updateAmbientSlide();
+    }
     const pc = document.getElementById('photoCountSub');
     if (pc) pc.textContent = ambientPhotos.length > 0 ? (ambientPhotos.length + ' photos') : 'Clock';
 
@@ -5379,6 +5505,9 @@
   let pbrFocusIdx = 0;
   let pbrRafId = null;
   let pbrPrimaryAction = null;
+  let pbrSecondaryAction = null;
+  let lastTriviaFinishedSig = '';
+  const seenReactionIds = new Set();
 
   const HENYO_BANK = [
     { cat: 'PH Food', word: 'Sinigang na Baboy' }, { cat: 'PH Food', word: 'Halo-Halo' },
@@ -5391,84 +5520,45 @@
     { cat: 'Animal', word: 'Philippine Eagle' }, { cat: 'Animal', word: 'Tarsier' }
   ];
 
-  // 5 Curated Auto-Scoring Trivia Sets (10 Questions Each = 50 Questions Total)
-  const TRIVIA_SETS = {
-    ph: {
-      name: 'Set 1 · PH & Davao',
-      qs: [
-        { q: 'What is the highest mountain peak in the Philippines, right beside Davao?', c: ['Mount Pulag', 'Mount Apo', 'Mount Mayon', 'Mount Kanlaon'], a: 1 },
-        { q: 'What famous tropical fruit is Davao City nicknamed the capital of?', c: ['Mango', 'Rambutan', 'Durian', 'Lanzones'], a: 2 },
-        { q: 'Which rare raptor is the national bird of the Philippines, bred at the Davao Eagle Center?', c: ['Maya', 'Philippine Eagle', 'Hornbill', 'Peregrine Falcon'], a: 1 },
-        { q: 'What souring fruit is traditionally used in classic Filipino Sinigang?', c: ['Calamansi', 'Tamarind (Sampalok)', 'Green Papaya', 'Kamias'], a: 1 },
-        { q: 'In what year did the Philippines declare independence from Spain?', c: ['1896', '1898', '1901', '1946'], a: 1 },
-        { q: 'What annual August festival in Davao celebrates gratitude for a bountiful harvest?', c: ['Sinulog', 'Ati-Atihan', 'Kadayawan', 'Panagbenga'], a: 2 },
-        { q: 'Which island across the Davao Gulf is famous for white-sand beaches and resorts?', c: ['Samal Island', 'Camiguin', 'Bohol', 'Siquijor'], a: 0 },
-        { q: 'What is the longest river in the Philippines?', c: ['Pasig River', 'Davao River', 'Cagayan River', 'Agusan River'], a: 2 },
-        { q: 'Which Filipino dish is braised in soy sauce, vinegar, garlic, and bay leaves?', c: ['Kare-Kare', 'Adobo', 'Caldereta', 'Tinola'], a: 1 },
-        { q: 'How many major island groups make up the Philippines (Luzon, Visayas, Mindanao)?', c: ['2', '3', '4', '5'], a: 1 }
-      ]
-    },
-    movies: {
-      name: 'Set 2 · Movies',
-      qs: [
-        { q: 'Which 2019 South Korean film was the first non-English movie to win Oscar Best Picture?', c: ['Oldboy', 'Train to Busan', 'Parasite', 'Minari'], a: 2 },
-        { q: 'In Christopher Nolan\'s Interstellar, what is the name of the sarcastic rectangular robot?', c: ['HAL 9000', 'TARS', 'WALL-E', 'JARVIS'], a: 1 },
-        { q: 'Who composed the iconic film scores for Inception, Interstellar, and Dune?', c: ['John Williams', 'Hans Zimmer', 'Ludwig Goransson', 'Howard Shore'], a: 1 },
-        { q: 'What is the name of the fictional African nation in Marvel\'s Black Panther?', c: ['Sokovia', 'Genosha', 'Wakanda', 'Latveria'], a: 2 },
-        { q: 'In Home Alone, where does Kevin\'s family fly to for Christmas while leaving him behind?', c: ['London', 'Paris', 'Rome', 'Tokyo'], a: 1 },
-        { q: 'Which 2022 film won Best Picture starring Michelle Yeoh hopping across multiverses?', c: ['Oppenheimer', 'Dune', 'Everything Everywhere All at Once', 'The Fabelmans'], a: 2 },
-        { q: 'What is the name of the desert planet at the center of Dune?', c: ['Tatooine', 'Arrakis', 'Caladan', 'Pandora'], a: 1 },
-        { q: 'Which Studio Ghibli movie features a girl named Chihiro trapped in a spirit bathhouse?', c: ['My Neighbor Totoro', 'Howl\'s Moving Castle', 'Spirited Away', 'Ponyo'], a: 2 },
-        { q: 'In Toy Story, what is the name of Andy\'s neighbor who tortures toys?', c: ['Sid', 'Al', 'Buzz', 'Lotso'], a: 0 },
-        { q: 'Which director created Jurassic Park, Jaws, and Schindler\'s List?', c: ['James Cameron', 'Steven Spielberg', 'Ridley Scott', 'George Lucas'], a: 1 }
-      ]
-    },
-    anime: {
-      name: 'Set 3 · Anime',
-      qs: [
-        { q: 'In One Piece, what is the name of the Straw Hat Pirates\' second ship?', c: ['Going Merry', 'Thousand Sunny', 'Red Force', 'Moby Dick'], a: 1 },
-        { q: 'What is the name of Tanjiro Kamado\'s younger sister in Demon Slayer?', c: ['Kanao', 'Shinobu', 'Nezuko', 'Mitsuri'], a: 2 },
-        { q: 'In Jujutsu Kaisen, what is Satoru Gojo\'s Domain Expansion called?', c: ['Malevolent Shrine', 'Unlimited Void', 'Chimera Shadow Garden', 'Idle Death Gamble'], a: 1 },
-        { q: 'In Attack on Titan, who is known as "Humanity\'s Strongest Soldier"?', c: ['Erwin Smith', 'Eren Yeager', 'Levi Ackerman', 'Mikasa Ackerman'], a: 2 },
-        { q: 'What notebook gives Light Yagami the power to eliminate anyone whose name he writes?', c: ['Soul Note', 'Death Note', 'Grimoire', 'Shinigami Book'], a: 1 },
-        { q: 'In Naruto, what is the name of the Nine-Tailed Fox sealed inside Naruto?', c: ['Shukaku', 'Gyuki', 'Kurama', 'Matatabi'], a: 2 },
-        { q: 'In Solo Leveling, what is the name of the main protagonist who becomes the Shadow Monarch?', c: ['Sung Jin-Woo', 'Cha Hae-In', 'Go Gun-Hee', 'Yoo Jin-Ho'], a: 0 },
-        { q: 'In Spy x Family, what special power does Anya Forger secretly possess?', c: ['Invisibility', 'Telepathy (Mind Reading)', 'Super Strength', 'Time Travel'], a: 1 },
-        { q: 'Which volleyball high school does Shoyo Hinata play for in Haikyuu!!?', c: ['Nekoma', 'Aoba Johsai', 'Karasuno', 'Shiratorizawa'], a: 2 },
-        { q: 'In Dragon Ball Z, how many Dragon Balls are needed to summon Shenron?', c: ['5', '6', '7', '9'], a: 2 }
-      ]
-    },
-    music: {
-      name: 'Set 4 · Music',
-      qs: [
-        { q: 'Which legendary OPM band is famous for "Ang Huling El Bimbo" and "With a Smile"?', c: ['Parokya ni Edgar', 'Eraserheads', 'Rivermaya', 'Kamikazee'], a: 1 },
-        { q: 'Which Filipino artist sang "Pano", "Binibini", and "Isa Lang"?', c: ['Arthur Nery', 'Zack Tabudlo', 'Adie', 'TJ Monterde'], a: 1 },
-        { q: 'Which Davao-born singer is known for hits like "Pagsamo" and "Higa"?', c: ['Arthur Nery', 'Moira Dela Torre', 'Juan Karlos', 'Maki'], a: 0 },
-        { q: 'Which OPM girl group became a viral sensation with "Pantropiko" and "Salamin, Salamin"?', c: ['MNL48', 'BINI', 'G22', 'KAIA'], a: 1 },
-        { q: 'Which band released the iconic 2023-2024 OPM anthem "Raining in Manila"?', c: ['Ben&Ben', 'Lola Amour', 'Cup of Joe', 'IV of Spades'], a: 1 },
-        { q: 'Which global pop star holds the record for the highest-grossing concert tour (The Eras Tour)?', c: ['Beyonce', 'Taylor Swift', 'Bruno Mars', 'Coldplay'], a: 1 },
-        { q: 'Which Korean boy group broke global records with "Dynamite" and "Butter"?', c: ['EXO', 'SEVENTEEN', 'BTS', 'Stray Kids'], a: 2 },
-        { q: 'Which Filipino-American artist sang "Just the Way You Are" and "APT." with Rose?', c: ['Bruno Mars', 'H.E.R.', 'Olivia Rodrigo', 'Anderson .Paak'], a: 0 },
-        { q: 'How many strings does a standard acoustic guitar have?', c: ['4', '5', '6', '8'], a: 2 },
-        { q: 'Which OPM band sang "Leaves", "Kathang Isip", and "Maybe the Night"?', c: ['December Avenue', 'Ben&Ben', 'Silent Sanctuary', 'Sponge Cola'], a: 1 }
-      ]
-    },
-    world: {
-      name: 'Set 5 · Science & World',
-      qs: [
-        { q: 'Which planet in our solar system has the most confirmed moons?', c: ['Jupiter', 'Saturn', 'Uranus', 'Neptune'], a: 1 },
-        { q: 'What is the best-selling video game of all time?', c: ['Grand Theft Auto V', 'Tetris', 'Minecraft', 'Wii Sports'], a: 2 },
-        { q: 'Which country has the most natural lakes in the world?', c: ['Russia', 'Canada', 'Finland', 'Brazil'], a: 1 },
-        { q: 'What does "HTTP" stand for on the World Wide Web?', c: ['High Tech Transfer Program', 'HyperText Transfer Protocol', 'Host Terminal Text Path', 'Hyperlink Transmission Port'], a: 1 },
-        { q: 'What chemical element has the symbol "Au" on the periodic table?', c: ['Silver', 'Aluminum', 'Gold', 'Argon'], a: 2 },
-        { q: 'Which ocean is the largest and deepest on Earth?', c: ['Atlantic Ocean', 'Indian Ocean', 'Pacific Ocean', 'Arctic Ocean'], a: 2 },
-        { q: 'How many bones are in the adult human body?', c: ['186', '206', '226', '256'], a: 1 },
-        { q: 'What is the fastest land animal in the world?', c: ['Lion', 'Cheetah', 'Pronghorn', 'Greyhound'], a: 1 },
-        { q: 'Which continent has the most countries?', c: ['Asia', 'Europe', 'Africa', 'South America'], a: 2 },
-        { q: 'What gas do plants primarily absorb from the atmosphere for photosynthesis?', c: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Hydrogen'], a: 2 }
-      ]
-    }
+  // 35 Curated Witty & Medium-to-Hard Trivia Sets (350 Questions loaded from trivia_sets.js)
+  const TRIVIA_SETS = window.HOMEOS_TRIVIA_SETS || {
+    ph: { name: '01 · PH & Davao', qs: [{ q: 'Highest peak beside Davao?', c: ['Pulag', 'Mt Apo', 'Mayon', 'Kanlaon'], a: 1 }] }
   };
+
+  function buildTriviaSetBar(activeId, playedList) {
+    const bar = document.getElementById('triviaSetBar');
+    if (!bar) return;
+    const played = new Set(Array.isArray(playedList) ? playedList : []);
+    if (bar.children.length === 0) {
+      Object.keys(TRIVIA_SETS).forEach(sid => {
+        const b = document.createElement('div');
+        b.className = 'fam-subbtn';
+        b.dataset.tset = sid;
+        b.textContent = TRIVIA_SETS[sid].name;
+        b.addEventListener('click', () => {
+          playUiTick('select');
+          sendTvGameAction({ game: 'trivia', action: 'set', setId: sid });
+        });
+        bar.appendChild(b);
+      });
+    }
+    Array.from(bar.children).forEach(b => {
+      const sid = b.dataset.tset;
+      const isAct = sid === activeId;
+      b.classList.toggle('active', isAct);
+      b.textContent = TRIVIA_SETS[sid].name + (played.has(sid) ? ' ✓' : '');
+    });
+  }
+
+  function pickRandomUnplayedSet() {
+    const played = new Set((latestGameState && latestGameState.trivia && Array.isArray(latestGameState.trivia.playedSets)) ? latestGameState.trivia.playedSets : []);
+    const allIds = Object.keys(TRIVIA_SETS);
+    const pool = allIds.filter(id => !played.has(id));
+    const list = pool.length > 0 ? pool : allIds;
+    const pick = list[Math.floor(Math.random() * list.length)];
+    playUiTick('open');
+    sendTvGameAction({ game: 'trivia', action: 'set', setId: pick });
+  }
 
   function setFamilySubTab(sub) {
     activeFamSub = sub || 'board';
@@ -5504,7 +5594,7 @@
       gameFsRows.push(Array.from(document.querySelectorAll('#triviaSetBar .fam-subbtn')));
       const st = latestGameState && latestGameState.trivia ? latestGameState.trivia.status : 'idle';
       if (st === 'idle') {
-        gameFsRows.push([document.getElementById('btnTriviaApproveStart'), document.getElementById('btnTriviaLobbyReset')]);
+        gameFsRows.push([document.getElementById('btnTriviaApproveStart'), document.getElementById('btnTriviaSurprise'), document.getElementById('btnTriviaLobbyReset')]);
       } else {
         gameFsRows.push([document.getElementById('btnTriviaNext'), document.getElementById('btnTriviaReveal'), document.getElementById('btnTriviaReset')]);
       }
@@ -5541,12 +5631,7 @@
     card.addEventListener('click', () => openGameFullscreen(card.dataset.launchGame));
   });
   document.getElementById('btnExitGameFs').addEventListener('click', () => { playUiTick('back'); closeGameFullscreen(); });
-  document.querySelectorAll('#triviaSetBar .fam-subbtn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      playUiTick('select');
-      sendTvGameAction({ game: 'trivia', action: 'set', setId: btn.dataset.tset });
-    });
-  });
+  document.getElementById('btnTriviaSurprise').addEventListener('click', pickRandomUnplayedSet);
 
   // --- STUDIO GAME AUDIO EFFECTS (TICKS, URGENT COUNTDOWN, BUZZER, FANFARE) ---
   function playGameSfx(kind) {
@@ -5816,14 +5901,35 @@
   function openPbrWinnerStage(cfg) {
     pbrOpen = true;
     pbrPrimaryAction = cfg.onPrimary || null;
+    pbrSecondaryAction = cfg.onSecondary || null;
     document.getElementById('pbrKicker').textContent = cfg.kicker || 'TONIGHT\'S CHOSEN WINNER';
     document.getElementById('pbrTitle').textContent = cfg.title || '--';
     document.getElementById('pbrSub').textContent = cfg.sub || '';
     const pImg = document.getElementById('pbrPoster');
     if (cfg.poster) { pImg.src = cfg.poster; pImg.style.display = 'block'; }
     else { pImg.style.display = 'none'; }
+
+    const pod = document.getElementById('pbrPodiumList');
+    if (pod) {
+      pod.innerHTML = '';
+      if (Array.isArray(cfg.podium) && cfg.podium.length > 0) {
+        cfg.podium.forEach(([nm, pts], i) => {
+          const r = document.createElement('div');
+          r.className = 'pbr-prow' + (i === 0 ? ' top1' : '');
+          const medal = i === 0 ? '👑 #1' : (i === 1 ? '🥈 #2' : (i === 2 ? '🥉 #3' : ('#' + (i + 1))));
+          r.innerHTML = '<span>' + medal + ' · ' + escapeHtml(nm) + '</span><span style="font-variant-numeric:tabular-nums;">' + pts + (pts === 1 ? ' pt' : ' pts') + '</span>';
+          pod.appendChild(r);
+        });
+        pod.classList.add('show');
+      } else {
+        pod.classList.remove('show');
+      }
+    }
+
     const pBtn = document.getElementById('btnPbrPrimary');
+    const sBtn = document.getElementById('btnPbrSecondary');
     const cBtn = document.getElementById('btnPbrClose');
+    cBtn.textContent = cfg.closeLabel || 'Done (OK)';
     pbrBtns = [];
     if (cfg.primaryLabel && cfg.onPrimary) {
       pBtn.textContent = cfg.primaryLabel;
@@ -5831,6 +5937,13 @@
       pbrBtns.push(pBtn);
     } else {
       pBtn.style.display = 'none';
+    }
+    if (cfg.secondaryLabel && cfg.onSecondary) {
+      sBtn.textContent = cfg.secondaryLabel;
+      sBtn.style.display = 'inline-flex';
+      pbrBtns.push(sBtn);
+    } else {
+      sBtn.style.display = 'none';
     }
     pbrBtns.push(cBtn);
     pbrFocusIdx = 0;
@@ -5848,6 +5961,11 @@
   }
   document.getElementById('btnPbrPrimary').addEventListener('click', () => {
     const fn = pbrPrimaryAction;
+    closePbrWinnerStage();
+    if (fn) fn();
+  });
+  document.getElementById('btnPbrSecondary').addEventListener('click', () => {
+    const fn = pbrSecondaryAction;
     closePbrWinnerStage();
     if (fn) fn();
   });
@@ -6185,19 +6303,64 @@
       drawUlamWheel(uItems, ulamAngle);
     }
 
-    // 3. Auto-Scoring 5-Set Family Trivia Clash (with Live Pre-Game Lobby!)
+    // 3. Auto-Scoring 15-Set Family Trivia Clash (Lobby + Reveal Card + Streaks + Reactions + 3D Finale)
     const tr = g.trivia || {};
     const setId = TRIVIA_SETS[tr.setId] ? tr.setId : 'ph';
     const setObj = TRIVIA_SETS[setId];
-    document.querySelectorAll('#triviaSetBar .fam-subbtn').forEach(b => b.classList.toggle('active', b.dataset.tset === setId));
-    const qObj = setObj.qs[(tr.qIdx || 0) % setObj.qs.length];
+    buildTriviaSetBar(setId, tr.playedSets);
+    const lSetTitle = document.getElementById('triviaLobbySetTitle');
+    if (lSetTitle) lSetTitle.textContent = setObj.name + ' · 10 Questions';
+
+    const safeIdx = Math.min(setObj.qs.length - 1, Math.max(0, tr.qIdx || 0));
+    const qObj = setObj.qs[safeIdx];
     const answers = tr.answers || {};
+    const streaks = tr.streaks || {};
     const ansCount = Object.keys(answers).length;
     const playerNames = Array.from(new Set(Object.keys(tr.players || {}).concat(Object.keys(tr.scores || {}))));
 
+    // Live Floating Phone Reactions
+    const rFloat = document.getElementById('triviaReactFloat');
+    if (rFloat && Array.isArray(tr.reactions)) {
+      tr.reactions.forEach(rx => {
+        if (!rx || !rx.id || seenReactionIds.has(rx.id)) return;
+        seenReactionIds.add(rx.id);
+        if (Date.now() - (rx.ts || 0) < 6000 && gameFsOpen && activeGameTab === 'trivia') {
+          const pop = document.createElement('div');
+          pop.className = 'tr-react-pop';
+          pop.textContent = rx.emoji + ' ' + (rx.by || '');
+          rFloat.appendChild(pop);
+          setTimeout(() => { try { pop.remove(); } catch (e) {} }, 2500);
+        }
+      });
+    }
+
+    // Trigger 3D PBR Grand Finale Stage when a 10-question set finishes!
+    const entries = Object.entries(tr.scores || {}).sort((a, b) => b[1] - a[1]);
+    if (tr.status === 'finished') {
+      const finSig = setId + ':' + entries.map(e => e.join('=')).join(',');
+      if (finSig !== lastTriviaFinishedSig && gameFsOpen && activeGameTab === 'trivia') {
+        lastTriviaFinishedSig = finSig;
+        const champ = entries.length > 0 ? entries[0] : null;
+        openPbrWinnerStage({
+          kicker: 'SET COMPLETE · ' + setObj.name.toUpperCase(),
+          title: champ ? ('👑 ' + champ[0] + ' Wins!') : 'Set Complete!',
+          sub: champ ? ('Champion with ' + champ[1] + (champ[1] === 1 ? ' pt' : ' pts') + ' · All points banked into the Royal Hall of Fame Vault!') : 'All 10 questions completed · Pick your next quiz set!',
+          podium: entries.slice(0, 15),
+          accentRgb: [0.83, 0.69, 0.22],
+          primaryLabel: 'Choose Next Quiz Set',
+          onPrimary: () => sendTvGameAction({ game: 'trivia', action: 'lobby' }),
+          secondaryLabel: 'Surprise Me (Random Set)',
+          onSecondary: () => { pickRandomUnplayedSet(); },
+          closeLabel: 'Replay This Set'
+        });
+      }
+    } else {
+      lastTriviaFinishedSig = '';
+    }
+
     const lobbyEl = document.getElementById('triviaLobby');
     const stageEl = document.getElementById('triviaActiveStage');
-    const isLobby = (tr.status === 'idle');
+    const isLobby = (tr.status === 'idle' || tr.status === 'finished');
     if (lobbyEl) lobbyEl.style.display = isLobby ? 'grid' : 'none';
     if (stageEl) stageEl.style.display = isLobby ? 'none' : 'flex';
 
@@ -6226,17 +6389,57 @@
 
     document.getElementById('triviaAnsCount').textContent = ansCount + ' / ' + Math.max(ansCount, playerNames.length) + ' answered';
     const choiceEls = Array.from(document.querySelectorAll('#triviaChoicesGrid .tr-choice'));
-    const qNum = ((tr.qIdx || 0) % setObj.qs.length) + 1;
+    const qNum = safeIdx + 1;
     const isBonusQ = (qNum === setObj.qs.length);
     const votesObj = tr.nextVotes || {};
     const voteCount = Object.keys(votesObj).length;
     const neededVotes = Math.max(1, Math.ceil(Math.max(1, playerNames.length) / 2));
     const nextBtn = document.getElementById('btnTriviaNext');
     if (nextBtn) {
+      const baseLbl = isBonusQ ? 'Finish & Show 3D Podium' : 'Next Question';
       nextBtn.textContent = (tr.status === 'revealed' && voteCount > 0)
-        ? ('Next Question (' + voteCount + '/' + neededVotes + ' voted)')
-        : 'Next Question';
+        ? (baseLbl + ' (' + voteCount + '/' + neededVotes + ' voted)')
+        : baseLbl;
     }
+
+    // "Who Got It Right?" + Fastest Finger Reveal Strip
+    const revCard = document.getElementById('triviaRevealCard');
+    const revPills = document.getElementById('triviaRevealPills');
+    const fastPill = document.getElementById('triviaFastestPill');
+    const correctSet = new Set(Array.isArray(tr.lastCorrectPlayers) ? tr.lastCorrectPlayers : []);
+    if (revCard && revPills) {
+      if (tr.status === 'revealed') {
+        revCard.classList.add('show');
+        const award = tr.lastPointsAwarded || (isBonusQ ? 5 : 1);
+        revPills.innerHTML = '';
+        if (correctSet.size === 0) {
+          revPills.innerHTML = '<span class="sec-hint">Nobody got this one right!</span>';
+        } else {
+          const lbl = document.createElement('span');
+          lbl.style.cssText = 'font-size:11px;font-weight:800;color:#6EE7B7;margin-right:4px;';
+          lbl.textContent = '✓ CORRECT (+' + award + (award === 1 ? ' PT):' : ' PTS):');
+          revPills.appendChild(lbl);
+          Array.from(correctSet).forEach(nm => {
+            const sp = document.createElement('span');
+            sp.className = 'tr-win-pill';
+            sp.textContent = nm;
+            revPills.appendChild(sp);
+          });
+        }
+        if (fastPill) {
+          const fp = tr.fastestPlayer || {};
+          if (fp.name) {
+            fastPill.textContent = '⚡ Fastest: ' + fp.name + ' (' + ((fp.ms || 0) / 1000).toFixed(1) + 's)';
+            fastPill.style.display = 'inline-block';
+          } else {
+            fastPill.style.display = 'none';
+          }
+        }
+      } else {
+        revCard.classList.remove('show');
+      }
+    }
+
     if (!isLobby) {
       const catEl = document.getElementById('triviaCat');
       catEl.textContent = setObj.name.toUpperCase() + ' · Q' + qNum + '/' + setObj.qs.length + (isBonusQ ? ' · ★ BONUS ROUND (+5 PTS)' : ' · +1 PT');
@@ -6263,15 +6466,19 @@
     const sList = document.getElementById('triviaScoreList');
     if (sList) {
       sList.innerHTML = '';
-      const entries = Object.entries(tr.scores || {}).sort((a, b) => b[1] - a[1]);
       if (entries.length === 0) {
         sList.innerHTML = '<div class="sec-hint">Players appear automatically as soon as they open :3850 → Play!</div>';
       } else {
         entries.slice(0, 15).forEach(([name, pts], idx) => {
           const answered = !!answers[name];
+          const st = streaks[name] || 0;
+          const gotRight = tr.status === 'revealed' && correctSet.has(name);
           const r = document.createElement('div');
-          r.className = 'trivia-srow';
-          r.innerHTML = '<span>#' + (idx + 1) + ' ' + escapeHtml(name) + (answered && tr.status === 'question' ? ' · ✓' : '') + '</span><strong style="color:var(--accent);font-variant-numeric:tabular-nums;">' + pts + ' pts</strong>';
+          r.className = 'trivia-srow' + (gotRight ? ' got-right' : '');
+          r.innerHTML = '<span>#' + (idx + 1) + ' ' + escapeHtml(name)
+            + (st >= 2 ? (' <span style="color:#F59E0B;font-size:11px;">🔥' + st + '</span>') : '')
+            + (answered && tr.status === 'question' ? ' · ✓' : '')
+            + '</span><strong style="color:var(--accent);font-variant-numeric:tabular-nums;">' + pts + (pts === 1 ? ' pt' : ' pts') + '</strong>';
           sList.appendChild(r);
         });
       }
@@ -6732,7 +6939,11 @@
       return;
     }
     if (gameFsOpen) {
-      setFocused(gameFsRows[gameFsRow] && gameFsRows[gameFsRow][gameFsCol]);
+      const gEl = gameFsRows[gameFsRow] && gameFsRows[gameFsRow][gameFsCol];
+      setFocused(gEl);
+      if (gEl && gEl.parentElement && gEl.parentElement.id === 'triviaSetBar') {
+        try { gEl.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+      }
       return;
     }
     if (confirmOpen) {
