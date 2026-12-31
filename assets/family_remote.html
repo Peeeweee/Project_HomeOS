@@ -632,6 +632,280 @@
     font-size: 10.5px !important;
     padding: 8px 2px !important;
   }
+
+  /* MEDIA HUB — ANTI-AI-SLOP DRAG & DROP, STAGED PREVIEWS, LIVE PROGRESS & CANCEL LOGIC */
+  .dropzone {
+    border: 1.5px dashed rgba(255,255,255,0.16);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.025);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent);
+    background: rgba(16,185,129,0.07);
+  }
+  .dz-title { font-size: 13.5px; font-weight: 700; color: #F8FAFC; }
+  .dz-sub { font-size: 11.5px; color: var(--muted); }
+  .stage-thumbs {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 4px 0;
+  }
+  .stage-thumb {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.14);
+    flex-shrink: 0;
+    background: #121620;
+  }
+  .stage-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .stage-thumb-x {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(9,12,17,0.86);
+    color: #FFF;
+    font-size: 11px;
+    line-height: 18px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .prog-box {
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: #0D1119;
+    border: 1px solid rgba(255,255,255,0.10);
+    margin-top: 9px;
+  }
+  .prog-box.show { display: flex; }
+  .prog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 650;
+    color: #F8FAFC;
+    font-variant-numeric: tabular-nums;
+  }
+  .prog-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.09);
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.12s linear;
+  }
+  .btn-cancel {
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(248,113,113,0.45);
+    background: rgba(239,68,68,0.14);
+    color: #FCA5A5;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cast-deck {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #0C1018;
+    border: 1px solid rgba(255,255,255,0.10);
+  }
+  .cast-deck.show { display: flex; }
+  .cast-preview-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #05070B;
+    border: 1px solid rgba(255,255,255,0.10);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cast-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.2s ease;
+  }
+  .cast-preview-img.fill { object-fit: cover; }
+  .cast-preview-pill {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(7,10,16,0.84);
+    border: 1px solid rgba(255,255,255,0.14);
+    font-size: 11px;
+    font-weight: 650;
+    color: #F8FAFC;
+    max-width: calc(100% - 92px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cast-fs-btn {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(7,10,16,0.86);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cast-live-strip {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 2px 0;
+  }
+  .cast-live-thumb {
+    position: relative;
+    width: 64px;
+    height: 44px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    background: #121620;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .cast-live-thumb.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .cast-live-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cast-live-num {
+    position: absolute;
+    left: 3px;
+    bottom: 2px;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(7,10,16,0.82);
+    color: #FFF;
+  }
+  .photo-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 160;
+    background: #04060A;
+    display: none;
+    flex-direction: column;
+    padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+  .photo-lightbox.open { display: flex; }
+  .lb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .lb-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #000;
+  }
+  .lb-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform 0.2s ease;
+  }
+  .lb-img.fill { width: 100%; height: 100%; object-fit: cover; }
+  .profile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: #111622;
+    border: 1px solid rgba(255,255,255,0.14);
+    color: #F8FAFC;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .profile-pill:hover { border-color: var(--accent); }
+  .profile-pill-edit {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(16,185,129,0.14);
+  }
+  .rename-warn {
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.38);
+    color: #FDE68A;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .react-bar {
+    display: none;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .react-bar.show { display: grid; }
+  .react-btn {
+    height: 44px;
+    border-radius: 12px;
+    background: #101521;
+    border: 1px solid rgba(255,255,255,0.11);
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .react-btn:active { transform: scale(0.93); border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -653,6 +927,20 @@
       <button type="submit" class="btn-primary" style="height:46px;font-size:14.5px;font-weight:750;">Enter Living Room</button>
     </form>
   </div>
+  <!-- Anti-AI-Slop Change Name Warning Modal (Renames Live on TV + Hall of Fame Vault) -->
+  <div id="renameModal" class="name-gate">
+    <form id="renameForm" class="ng-card">
+      <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#F59E0B;">⚠ Change Display Name</div>
+      <div class="ng-title">Rename Player</div>
+      <div id="renameWarnText" class="rename-warn">Renaming updates your live name on the TV Lobby, active Scoreboard, and transfers your Hall of Fame Vault points &amp; Crowns in real time.</div>
+      <input id="renameInput" type="text" placeholder="Enter new name..." maxlength="22" autocomplete="off" style="height:44px;font-size:15px;" />
+      <div class="btn-row">
+        <button type="button" class="btn-sec" style="flex:1;height:42px;" onclick="closeRenameModal()">Cancel</button>
+        <button type="submit" class="btn-primary" style="flex:1;height:42px;">Confirm Rename</button>
+      </div>
+    </form>
+  </div>
+
   <header>
     <div class="brand">
       <svg width="26" height="26" viewBox="0 0 120 120" fill="none" style="flex-shrink:0;">
@@ -665,7 +953,11 @@
       <h1>Home<span>OS</span> <small style="font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-left:2px;">by KPD</small></h1>
       <span id="liveBadge" class="live-badge" title="Auto-syncing every 2s"><span class="live-badge-dot"></span>Live</span>
     </div>
-    <input id="myName" class="name-input" type="text" placeholder="Your name" maxlength="24" />
+    <input id="myName" type="hidden" value="" />
+    <button type="button" id="myNamePill" class="profile-pill" onclick="openRenameModal()">
+      <span id="myNameLabel">Guest</span>
+      <span class="profile-pill-edit">Change</span>
+    </button>
   </header>
 
   <nav class="tabs">
@@ -750,6 +1042,12 @@
           <button type="button" class="tp-btn" data-tchoice="3" onclick="answerTriviaFromPhone(3)">D</button>
         </div>
         <button type="button" id="phVoteNextBtn" class="btn-primary" style="display:none;width:100%;height:46px;font-size:14px;font-weight:750;" onclick="voteNextTriviaFromPhone()">Vote Next Question</button>
+        <div id="phReactBar" class="react-bar">
+          <button type="button" class="react-btn" onclick="sendTriviaReaction('🔥')">🔥</button>
+          <button type="button" class="react-btn" onclick="sendTriviaReaction('👏')">👏</button>
+          <button type="button" class="react-btn" onclick="sendTriviaReaction('😂')">😂</button>
+          <button type="button" class="react-btn" onclick="sendTriviaReaction('😱')">😱</button>
+        </div>
       </div>
     </div>
   </section>
@@ -976,36 +1274,149 @@
     </div>
   </section>
 
-  <!-- TAB 3: AMBIENT WALL PHOTOS & WI-FI FILE DROPZONE -->
+  <!-- TAB 3: MEDIA HUB (PHOTO CAST STUDIO + WI-FI DROPZONE + AMBIENT WALL) -->
   <section id="sec-photos" class="section">
+    <!-- CARD 1: FAMILY GATHERING PHOTO CAST STUDIO -->
     <div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <div class="sub-label" style="margin:0;">Family Gathering Instant Photo Cast</div>
-        <span id="photoCastBadge" style="font-size:11px;font-weight:600;color:var(--muted);">Ready</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="sub-label" style="margin:0;">Family Gathering Photo Cast</div>
+        <span id="photoCastBadge" style="font-size:11px;font-weight:700;color:var(--muted);">Ready</span>
       </div>
       <input id="castPhotoFile" type="file" accept="image/*" multiple style="display:none;" />
-      <button id="pickCastPhotoBtn" class="btn-primary" style="width:100%;">Cast Photos to TV (Live Slideshow)</button>
-      <div class="row-meta" style="margin-top:6px;">Pick 1 or multiple photos from your camera roll — projects full-screen on TV immediately!</div>
-      <div id="photoCastBar" class="btn-row" style="margin-top:10px;display:none;">
-        <button type="button" class="btn-sec" onclick="sendPhotoCast('prev')">◀ Prev</button>
-        <button type="button" class="btn-sec" onclick="sendPhotoCast('next')">Next ▶</button>
-        <button type="button" class="btn-sec" onclick="sendPhotoCast('close')">Close TV</button>
+      <div id="castDropZone" class="dropzone" onclick="document.getElementById('castPhotoFile').click()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <div class="dz-title">Drop or Pick Multiple Photos (Up to 25)</div>
+        <div class="dz-sub">Preview, add a caption, or cancel before projecting full-screen on TV</div>
+      </div>
+
+      <!-- Staged Preview Before Casting -->
+      <div id="castStageBox" style="display:none;flex-direction:column;gap:8px;margin-top:10px;">
+        <div id="castStageThumbs" class="stage-thumbs"></div>
+        <input id="castCaptionInput" type="text" placeholder="Optional caption for TV (e.g. New Year's Eve 2026)" maxlength="80" autocomplete="off" style="height:38px;font-size:12.5px;" />
+        <div class="btn-row">
+          <button type="button" class="btn-primary" style="flex:1;" onclick="startStagedPhotoCast(true)">Cast Now</button>
+          <button type="button" class="btn-sec" onclick="startStagedPhotoCast(false)">Add to Queue</button>
+          <button type="button" class="btn-cancel" onclick="clearStagedPhotos()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Live Photo Cast Upload Progress + Abort Cancel -->
+      <div id="castProgBox" class="prog-box">
+        <div class="prog-head">
+          <span id="castProgText">Preparing...</span>
+          <button type="button" class="btn-cancel" onclick="cancelPhotoCastUpload()">Cancel</button>
+        </div>
+        <div class="prog-track"><div id="castProgFill" class="prog-fill"></div></div>
+      </div>
+
+      <!-- Live TV Mirror Preview + Multi-Photo Gallery Strip + Slideshow Control Deck -->
+      <div id="photoCastBar" class="cast-deck">
+        <div class="cast-preview-wrap" onclick="openPhotoLightbox()">
+          <img id="castLiveImg" class="cast-preview-img" alt="Live TV Photo Preview" />
+          <div id="castLivePill" class="cast-preview-pill">Live on TV</div>
+          <button type="button" class="cast-fs-btn" onclick="event.stopPropagation();openPhotoLightbox()">Fullscreen</button>
+        </div>
+        <div id="castLiveStrip" class="cast-live-strip"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-sec" onclick="sendPhotoCast('prev')">◀ Prev</button>
+          <button type="button" id="btnCastAuto" class="btn-sec" onclick="sendPhotoCast('autoplay')">▶ Auto 5s</button>
+          <button type="button" class="btn-sec" onclick="sendPhotoCast('next')">Next ▶</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-sec" onclick="sendPhotoCast('rotate')">Rotate 90°</button>
+          <button type="button" id="btnCastFit" class="btn-sec" onclick="sendPhotoCast('fit')">Mode: Fit</button>
+          <button type="button" id="btnCastHud" class="btn-sec" onclick="sendPhotoCast('hud')">Clean TV</button>
+          <button type="button" class="btn-cancel" onclick="sendPhotoCast('clear')">Stop</button>
+        </div>
       </div>
     </div>
 
+  <!-- Full-Screen Photo Lightbox / Presenter Mode (Mobile & Laptop) -->
+  <div id="photoLightbox" class="photo-lightbox">
+    <div class="lb-head">
+      <div id="lbTitle" style="font-size:13.5px;font-weight:750;color:#F8FAFC;">Live Photo Cast</div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-sec" style="height:32px;padding:0 11px;font-size:12px;" onclick="toggleNativeFullscreen()">Browser Fullscreen</button>
+        <button type="button" class="btn-cancel" style="height:32px;padding:0 12px;" onclick="closePhotoLightbox()">Close</button>
+      </div>
+    </div>
+    <div class="lb-stage">
+      <img id="lbImg" class="lb-img" alt="Fullscreen Photo" />
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sec" onclick="sendPhotoCast('prev')">◀ Prev</button>
+      <button type="button" id="lbAutoBtn" class="btn-sec" onclick="sendPhotoCast('autoplay')">▶ Auto 5s</button>
+      <button type="button" class="btn-sec" onclick="sendPhotoCast('next')">Next ▶</button>
+      <button type="button" class="btn-sec" onclick="sendPhotoCast('rotate')">Rotate</button>
+      <button type="button" id="lbFitBtn" class="btn-sec" onclick="sendPhotoCast('fit')">Fit / Fill</button>
+      <button type="button" id="lbHudBtn" class="btn-sec" onclick="sendPhotoCast('hud')">Clean TV</button>
+    </div>
+  </div>
+
+    <!-- CARD 2: WI-FI FILE & APK DROPZONE (LIVE SPEED + REAL XHR CANCEL) -->
     <div>
-      <div class="sub-label">Wi-Fi File &amp; APK Dropzone (Send Any File to TV)</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="sub-label" style="margin:0;">Wi-Fi File &amp; APK Dropzone</div>
+        <span style="font-size:11px;color:var(--muted);">Up to 80 MB · Zero Cables</span>
+      </div>
       <input id="dropFile" type="file" style="display:none;" />
-      <button id="pickDropBtn" class="btn-primary" style="width:100%;">Send File or APK to TV</button>
-      <div class="row-meta" style="margin-top:6px;">Streams directly to TV storage (up to 80 MB) with zero USB sticks or cables.</div>
-      <div id="dropList" class="list" style="margin-top:9px;"></div>
+      <div id="fileDropZone" class="dropzone" onclick="document.getElementById('dropFile').click()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <div class="dz-title">Drop or Choose Any File / APK</div>
+        <div class="dz-sub">Live transfer speed &amp; instant Cancel if you pick the wrong file</div>
+      </div>
+
+      <div id="dropProgBox" class="prog-box">
+        <div class="prog-head">
+          <span id="dropProgText">Streaming...</span>
+          <button type="button" class="btn-cancel" onclick="cancelFileDropUpload()">Cancel Upload</button>
+        </div>
+        <div class="prog-track"><div id="dropProgFill" class="prog-fill"></div></div>
+      </div>
+
+      <div id="dropList" class="list" style="margin-top:10px;"></div>
     </div>
 
+    <!-- CARD 3: AMBIENT WALL FAMILY PHOTOS + APP OVERLAY MODE -->
     <div>
-      <div class="sub-label">Ambient Wall Family Photos</div>
-      <input id="photoFile" type="file" accept="image/*" style="display:none;" />
-      <button id="pickPhotoBtn" class="btn-sec" style="width:100%;">Add Photo to Ambient Wall</button>
-      <div id="photoGrid" class="photo-grid" style="margin-top:9px;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="sub-label" style="margin:0;">Ambient Wall Family Photos</div>
+        <span id="ambOverlayBadge" style="font-size:11px;font-weight:700;color:var(--muted);">Overlay: Off</span>
+      </div>
+      <input id="photoFile" type="file" accept="image/*" multiple style="display:none;" />
+      <div id="ambientDropZone" class="dropzone" onclick="document.getElementById('photoFile').click()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <div class="dz-title">Add Photos to TV Ambient Wall</div>
+        <div class="dz-sub">Drag &amp; drop or pick multiple photos (auto-optimized to 1080p HD)</div>
+      </div>
+      <div id="ambProgBox" class="prog-box">
+        <div class="prog-head">
+          <span id="ambProgText">Uploading...</span>
+          <button type="button" class="btn-cancel" onclick="cancelAmbientUpload()">Cancel</button>
+        </div>
+        <div class="prog-track"><div id="ambProgFill" class="prog-fill"></div></div>
+      </div>
+
+      <!-- Overlay Over Crunchyroll / YouTube / Spotify / Netflix + Easy Switch -->
+      <div style="margin-top:11px;padding:11px 12px;border-radius:12px;background:#0C1018;border:1px solid rgba(255,255,255,0.09);display:flex;flex-direction:column;gap:9px;">
+        <div style="font-size:11.5px;font-weight:700;color:#E2E8F0;">Overlay Over Apps (Netflix · YT · Crunchyroll · Spotify)</div>
+        <div class="chip-row">
+          <button type="button" class="chip active" data-aom="off" onclick="setAmbientOverlayMode('off')">Off</button>
+          <button type="button" class="chip" data-aom="corner" onclick="setAmbientOverlayMode('corner')">Corner Frame</button>
+          <button type="button" class="chip" data-aom="fullscreen" onclick="setAmbientOverlayMode('fullscreen')">Full-Screen</button>
+          <button type="button" id="btnAmbAutoMedia" class="chip" onclick="toggleAmbientAutoMedia()">Auto on Play: Off</button>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,0.07);padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:11px;font-weight:700;color:var(--muted);">Easy Photo Switch (or tap any photo below)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-sec" style="height:28px;padding:0 10px;font-size:11.5px;" onclick="stepAmbientPhoto('prev')">◀ Prev</button>
+            <button type="button" class="btn-sec" style="height:28px;padding:0 10px;font-size:11.5px;" onclick="stepAmbientPhoto('next')">Next ▶</button>
+            <button type="button" id="btnAmbCycle" class="chip active" style="height:28px;padding:0 10px;font-size:11px;" onclick="toggleAmbientAutoCycle()">Auto Cycle: On</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="photoGrid" class="photo-grid" style="margin-top:10px;"></div>
     </div>
   </section>
 
@@ -1307,19 +1718,30 @@
     }
 
     const pGrid = document.getElementById('photoGrid');
+    const activePid = data.activePhotoId || '';
     pGrid.innerHTML = '';
     if (photos.length === 0) {
       pGrid.innerHTML = '<div class="empty" style="grid-column:1/-1;">No Ambient Wall photos yet. Upload a family photo above.</div>';
     } else {
       photos.forEach(p => {
+        const isAct = (p.id === activePid) || (!activePid && photos[0].id === p.id);
         const card = document.createElement('div');
         card.className = 'photo-card';
+        card.style.cursor = 'pointer';
+        card.style.border = isAct ? '2px solid var(--accent)' : '1px solid rgba(255,255,255,0.10)';
+        card.onclick = () => selectAmbientPhoto(p.id);
         const img = document.createElement('img');
         img.src = p.url;
+        if (isAct) {
+          const tag = document.createElement('span');
+          tag.style.cssText = 'position:absolute;left:6px;bottom:6px;padding:2px 7px;border-radius:999px;background:var(--accent);color:#061014;font-size:10px;font-weight:800;';
+          tag.textContent = 'Active on TV';
+          card.appendChild(tag);
+        }
         const del = document.createElement('button');
         del.className = 'photo-del';
         del.textContent = 'Delete';
-        del.onclick = () => refreshBoard('/api/photo/delete', { id: p.id });
+        del.onclick = (ev) => { ev.stopPropagation(); refreshBoard('/api/photo/delete', { id: p.id }); };
         card.appendChild(img); card.appendChild(del);
         pGrid.appendChild(card);
       });
@@ -1434,6 +1856,32 @@
       || localStorage.getItem('homeos_author') || '';
     return v || 'Guest';
   }
+  function syncProfilePill(nm) {
+    const clean = (nm || '').trim() || 'Guest';
+    const inp = document.getElementById('myName');
+    const lbl = document.getElementById('myNameLabel');
+    if (inp) inp.value = clean;
+    if (lbl) lbl.textContent = clean;
+  }
+
+  function openRenameModal() {
+    const cur = getPlayerName();
+    const m = document.getElementById('renameModal');
+    const inp = document.getElementById('renameInput');
+    const warn = document.getElementById('renameWarnText');
+    if (warn) {
+      warn.textContent = 'Changing "' + cur + '" will rename you live on the TV Lobby, active Scoreboard, and transfer your Hall of Fame Vault points & Crowns in real time.';
+    }
+    if (inp) inp.value = cur === 'Guest' ? '' : cur;
+    if (m) m.classList.add('open');
+    setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) {} }, 80);
+  }
+
+  function closeRenameModal() {
+    const m = document.getElementById('renameModal');
+    if (m) m.classList.remove('open');
+  }
+
   (function initNameOnboarding() {
     const saved = (localStorage.getItem('homeos_author') || '').trim();
     const gate = document.getElementById('nameGate');
@@ -1443,7 +1891,7 @@
       gate.classList.add('open');
       setTimeout(() => { try { ngInput.focus(); } catch (e) {} }, 120);
     } else if (saved) {
-      if (document.getElementById('myName')) document.getElementById('myName').value = saved;
+      syncProfilePill(saved);
       setTimeout(() => api('/api/game/action', { game: 'trivia', action: 'join', player: saved }).catch(() => {}), 800);
     }
     if (ngForm) {
@@ -1452,10 +1900,29 @@
         const nm = (ngInput.value || '').trim();
         if (!nm) return;
         localStorage.setItem('homeos_author', nm);
-        if (document.getElementById('myName')) document.getElementById('myName').value = nm;
+        syncProfilePill(nm);
         gate.classList.remove('open');
         api('/api/game/action', { game: 'trivia', action: 'join', player: nm }).catch(() => {});
         setStatus('Welcome, ' + nm + '!');
+      });
+    }
+    const rForm = document.getElementById('renameForm');
+    if (rForm) {
+      rForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const oldName = getPlayerName();
+        const newName = (document.getElementById('renameInput').value || '').trim();
+        if (!newName) { setStatus('Please enter a name'); return; }
+        localStorage.setItem('homeos_author', newName);
+        syncProfilePill(newName);
+        closeRenameModal();
+        try {
+          const data = await api('/api/player/rename', { oldName, newName });
+          if (data) renderBoard(data);
+          setStatus('Renamed live on TV to ' + newName + '!');
+        } catch (err) {
+          setStatus('Saved name locally: ' + newName);
+        }
       });
     }
   })();
@@ -1558,6 +2025,11 @@
     setStatus('Voted for Next Question!');
   }
 
+  function sendTriviaReaction(emoji) {
+    sendPhoneGame({ game: 'trivia', action: 'react', emoji, player: getPlayerName() });
+    setStatus('Sent ' + emoji + ' to TV!');
+  }
+
   function renderPhoneGameState(g) {
     if (!g) return;
     const hq = document.getElementById('phHenyoQueueInfo');
@@ -1587,13 +2059,18 @@
       const ptsEl = document.getElementById('phTriviaPtsBig');
       const lblEl = document.getElementById('phTriviaPlayerLbl');
       const rnkEl = document.getElementById('phTriviaRankLbl');
-      if (lblEl) lblEl.textContent = me.toUpperCase() + ' · LIVE SCORE';
+      const streaks = g.trivia.streaks || {};
+      const myStreak = streaks[me] || 0;
+      if (lblEl) lblEl.textContent = me.toUpperCase() + ' · LIVE SCORE' + (myStreak >= 2 ? (' · 🔥 ' + myStreak + ' STREAK') : '');
       if (ptsEl) ptsEl.textContent = myPts + (myPts === 1 ? ' pt' : ' pts');
       if (rnkEl) {
         rnkEl.textContent = myRankIdx >= 0
           ? ('Rank #' + (myRankIdx + 1) + ' of ' + sorted.length + ' players')
           : 'Joined · Ready for Q1';
       }
+
+      const reactBar = document.getElementById('phReactBar');
+      if (reactBar) reactBar.classList.toggle('show', g.trivia.status === 'revealed' || g.trivia.status === 'finished');
 
       const qNum = ((g.trivia.qIdx || 0) % 10) + 1;
       const isBonus = (qNum === 10) && g.trivia.status !== 'idle';
@@ -1628,6 +2105,8 @@
           const gotIt = myAns && myAns.choice === g.trivia.lastCorrectIdx;
           const award = g.trivia.lastPointsAwarded || 1;
           ts.textContent = (gotIt ? ('Correct! +' + award + (award === 1 ? ' pt' : ' pts')) : ('Answer was ' + cLtr)) + ' · Tap Vote Next below!';
+        } else if (g.trivia.status === 'finished') {
+          ts.textContent = 'Set Complete! Watch the 3D Podium on TV — waiting for host to pick the next set!';
         } else {
           ts.textContent = 'In Lobby — waiting for host to press Approve & Start on TV!';
         }
@@ -2364,26 +2843,126 @@
     } catch (e) {}
   }
 
+  let latestPhotoCastState = null;
+
   function renderPhotoCastStatus(s) {
+    latestPhotoCastState = s;
     const badge = document.getElementById('photoCastBadge');
     const bar = document.getElementById('photoCastBar');
+    const autoBtn = document.getElementById('btnCastAuto');
+    const fitBtn = document.getElementById('btnCastFit');
+    const hudBtn = document.getElementById('btnCastHud');
+    const liveImg = document.getElementById('castLiveImg');
+    const livePill = document.getElementById('castLivePill');
+    const strip = document.getElementById('castLiveStrip');
     if (!badge || !bar) return;
     if (s && s.count > 0) {
-      badge.textContent = (s.active ? 'Live on TV · ' : 'Ready · ') + ((s.index || 0) + 1) + ' / ' + s.count;
+      const idx = s.index || 0;
+      const items = Array.isArray(s.items) ? s.items : [];
+      const curItem = items[idx] || {};
+      const imgUrl = '/api/photocast/image/' + idx + '?ts=' + (curItem.ts || s.count);
+      badge.textContent = (s.active ? 'Live on TV · ' : 'Ready · ') + (idx + 1) + ' / ' + s.count;
       badge.style.color = s.active ? 'var(--accent)' : 'var(--muted)';
-      bar.style.display = 'grid';
+      bar.classList.add('show');
+      if (autoBtn) autoBtn.textContent = s.autoPlay ? '⏸ Pause Auto' : '▶ Auto 5s';
+      if (fitBtn) fitBtn.textContent = s.fillScreen ? 'Mode: Fill' : 'Mode: Fit';
+      if (hudBtn) hudBtn.textContent = s.hideHud ? 'TV Pill: Off' : 'Clean TV';
+      if (liveImg) {
+        if (liveImg.dataset.src !== imgUrl) { liveImg.dataset.src = imgUrl; liveImg.src = imgUrl; }
+        liveImg.classList.toggle('fill', !!s.fillScreen);
+        liveImg.style.transform = 'rotate(' + (s.rotation || 0) + 'deg)';
+      }
+      const metaTxt = (idx + 1) + '/' + s.count + ' · ' + (s.sender || 'Family') + (s.caption ? (' · ' + s.caption) : '');
+      if (livePill) livePill.textContent = metaTxt;
+
+      // Sync Fullscreen Lightbox if open
+      const lb = document.getElementById('photoLightbox');
+      if (lb && lb.classList.contains('open')) {
+        const lbImg = document.getElementById('lbImg');
+        if (lbImg) {
+          if (lbImg.dataset.src !== imgUrl) { lbImg.dataset.src = imgUrl; lbImg.src = imgUrl; }
+          lbImg.classList.toggle('fill', !!s.fillScreen);
+          lbImg.style.transform = 'rotate(' + (s.rotation || 0) + 'deg)';
+        }
+        const lbT = document.getElementById('lbTitle');
+        if (lbT) lbT.textContent = 'Live TV Mirror · ' + metaTxt;
+        const lbAuto = document.getElementById('lbAutoBtn');
+        if (lbAuto) lbAuto.textContent = s.autoPlay ? '⏸ Pause' : '▶ Auto 5s';
+        const lbFit = document.getElementById('lbFitBtn');
+        if (lbFit) lbFit.textContent = s.fillScreen ? 'Fill' : 'Fit';
+        const lbHud = document.getElementById('lbHudBtn');
+        if (lbHud) lbHud.textContent = s.hideHud ? 'TV Pill: Off' : 'Clean TV';
+      }
+
+      // Render Multi-Photo Thumbnail Strip (Jump to any photo or remove any single slide!)
+      if (strip) {
+        strip.innerHTML = '';
+        items.forEach((it, i) => {
+          const th = document.createElement('div');
+          th.className = 'cast-live-thumb' + (i === idx ? ' active' : '');
+          th.onclick = () => sendPhotoCast('goto', i);
+          const im = document.createElement('img');
+          im.src = '/api/photocast/image/' + i + '?ts=' + (it.ts || 0);
+          const num = document.createElement('span');
+          num.className = 'cast-live-num';
+          num.textContent = String(i + 1);
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'stage-thumb-x';
+          del.textContent = '×';
+          del.onclick = (ev) => { ev.stopPropagation(); sendPhotoCast('delete', i); };
+          th.appendChild(im); th.appendChild(num); th.appendChild(del);
+          strip.appendChild(th);
+        });
+      }
     } else {
       badge.textContent = 'Ready';
       badge.style.color = 'var(--muted)';
-      bar.style.display = 'none';
+      bar.classList.remove('show');
+      if (strip) strip.innerHTML = '';
+      closePhotoLightbox();
     }
   }
 
-  async function sendPhotoCast(action) {
+  function openPhotoLightbox() {
+    if (!latestPhotoCastState || !(latestPhotoCastState.count > 0)) return;
+    document.getElementById('photoLightbox').classList.add('open');
+    renderPhotoCastStatus(latestPhotoCastState);
+  }
+
+  function closePhotoLightbox() {
+    const lb = document.getElementById('photoLightbox');
+    if (lb) lb.classList.remove('open');
+    if (document.fullscreenElement) {
+      try { document.exitFullscreen(); } catch (e) {}
+    }
+  }
+
+  function toggleNativeFullscreen() {
+    const lb = document.getElementById('photoLightbox');
+    if (!lb) return;
+    if (!document.fullscreenElement) {
+      try { lb.requestFullscreen(); } catch (e) {}
+    } else {
+      try { document.exitFullscreen(); } catch (e) {}
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const lb = document.getElementById('photoLightbox');
+    if (!lb || !lb.classList.contains('open')) return;
+    if (e.key === 'ArrowRight') sendPhotoCast('next');
+    else if (e.key === 'ArrowLeft') sendPhotoCast('prev');
+    else if (e.key === 'Escape') closePhotoLightbox();
+  });
+
+  async function sendPhotoCast(action, index) {
     try {
-      const s = await api('/api/photocast/control', { action });
+      const payload = { action };
+      if (typeof index === 'number') payload.index = index;
+      const s = await api('/api/photocast/control', payload);
       renderPhotoCastStatus(s);
-      if (action === 'close') setStatus('Closed Photo Cast on TV');
+      if (action === 'close' || action === 'clear') setStatus('Stopped Photo Cast on TV');
     } catch (e) {}
   }
 
@@ -2408,22 +2987,108 @@
     });
   }
 
-  document.getElementById('pickCastPhotoBtn').addEventListener('click', () => document.getElementById('castPhotoFile').click());
-  document.getElementById('castPhotoFile').addEventListener('change', async (e) => {
-    const files = Array.from((e.target.files || [])).slice(0, 12);
-    if (files.length === 0) return;
-    const sender = nameInput.value.trim() || 'Family';
+  function wireDropZone(zoneId, onFiles) {
+    const z = document.getElementById(zoneId);
+    if (!z) return;
+    ['dragenter', 'dragover'].forEach(ev => z.addEventListener(ev, (e) => { e.preventDefault(); z.classList.add('dragover'); }));
+    ['dragleave', 'drop'].forEach(ev => z.addEventListener(ev, (e) => { e.preventDefault(); z.classList.remove('dragover'); }));
+    z.addEventListener('drop', (e) => {
+      const list = Array.from(e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : []);
+      if (list.length > 0) onFiles(list);
+    });
+  }
+
+  // Staged Photo Cast + Real AbortController Cancel Logic
+  let stagedCastFiles = [];
+  let photoCastAbort = null;
+  let photoCastCancelled = false;
+
+  function stageCastPhotos(files) {
+    const imgs = files.filter(f => f.type && f.type.startsWith('image/')).slice(0, 25);
+    if (imgs.length === 0) return;
+    stagedCastFiles = stagedCastFiles.concat(imgs).slice(0, 25);
+    renderStagedCastThumbs();
+  }
+
+  function renderStagedCastThumbs() {
+    const box = document.getElementById('castStageBox');
+    const row = document.getElementById('castStageThumbs');
+    if (!box || !row) return;
+    row.innerHTML = '';
+    if (stagedCastFiles.length === 0) { box.style.display = 'none'; return; }
+    box.style.display = 'flex';
+    stagedCastFiles.forEach((f, idx) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'stage-thumb';
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(f);
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'stage-thumb-x';
+      x.textContent = '×';
+      x.onclick = () => { stagedCastFiles.splice(idx, 1); renderStagedCastThumbs(); };
+      wrap.appendChild(img); wrap.appendChild(x);
+      row.appendChild(wrap);
+    });
+  }
+
+  function clearStagedPhotos() {
+    stagedCastFiles = [];
+    document.getElementById('castPhotoFile').value = '';
+    document.getElementById('castCaptionInput').value = '';
+    renderStagedCastThumbs();
+    setStatus('Photo selection cleared');
+  }
+
+  function cancelPhotoCastUpload() {
+    photoCastCancelled = true;
+    if (photoCastAbort) { try { photoCastAbort.abort(); } catch (e) {} }
+    document.getElementById('castProgBox').classList.remove('show');
+    setStatus('Photo Cast upload cancelled');
+  }
+
+  async function startStagedPhotoCast(replaceMode) {
+    if (stagedCastFiles.length === 0) return;
+    const files = stagedCastFiles.slice();
+    const sender = getPlayerName();
+    const caption = (document.getElementById('castCaptionInput').value || '').trim();
+    clearStagedPhotos();
+    photoCastCancelled = false;
+    const pBox = document.getElementById('castProgBox');
+    const pTxt = document.getElementById('castProgText');
+    const pFill = document.getElementById('castProgFill');
+    pBox.classList.add('show');
     for (let i = 0; i < files.length; i++) {
-      setStatus('Casting photo ' + (i + 1) + ' of ' + files.length + ' to TV...');
+      if (photoCastCancelled) break;
+      pTxt.textContent = 'Casting photo ' + (i + 1) + ' of ' + files.length + '...';
+      pFill.style.width = Math.round(((i + 0.3) / files.length) * 100) + '%';
       try {
         const dataUrl = await compressFileToDataUrl(files[i], 1920);
-        const s = await api('/api/photocast/upload', { data: dataUrl, sender, replace: i === 0 });
+        if (photoCastCancelled) break;
+        photoCastAbort = new AbortController();
+        const res = await fetch('/api/photocast/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ data: dataUrl, sender, caption, replace: replaceMode && i === 0 }),
+          signal: photoCastAbort.signal
+        });
+        const s = await res.json();
         renderPhotoCastStatus(s);
-      } catch (err) {}
+        pFill.style.width = Math.round(((i + 1) / files.length) * 100) + '%';
+      } catch (err) {
+        if (photoCastCancelled) break;
+      }
     }
-    setStatus('Photo Cast live on TV!');
+    photoCastAbort = null;
+    pBox.classList.remove('show');
+    if (!photoCastCancelled) setStatus('Photo Cast live on TV!');
+  }
+
+  document.getElementById('castPhotoFile').addEventListener('change', (e) => {
+    stageCastPhotos(Array.from(e.target.files || []));
     e.target.value = '';
   });
+  wireDropZone('castDropZone', stageCastPhotos);
 
   // Davao Smart Watch Alerts
   let watchState = { quakeOn: true, rainOn: true };
@@ -2605,54 +3270,193 @@
     });
   }
 
-  document.getElementById('pickDropBtn').addEventListener('click', () => document.getElementById('dropFile').click());
-  document.getElementById('dropFile').addEventListener('change', async (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    setStatus('Streaming ' + file.name + ' to TV...');
-    try {
-      const res = await fetch('/api/file/upload?name=' + encodeURIComponent(file.name), {
-        method: 'POST',
-        body: file
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const files = await res.json();
-      renderDroppedFiles(files);
-      setStatus('Sent ' + file.name + ' to TV!');
-    } catch (err) {
-      setStatus('Upload failed');
+  // Wi-Fi File & APK Dropzone — Real XHR Progress (MB/s) + Instant Cancel Logic
+  let activeDropXhr = null;
+  function cancelFileDropUpload() {
+    if (activeDropXhr) {
+      try { activeDropXhr.abort(); } catch (e) {}
+      activeDropXhr = null;
     }
-    e.target.value = '';
-  });
+    document.getElementById('dropProgBox').classList.remove('show');
+    setStatus('File upload cancelled');
+  }
 
-  document.getElementById('pickPhotoBtn').addEventListener('click', () => document.getElementById('photoFile').click());
-  document.getElementById('photoFile').addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
+  function startFileDropUpload(file) {
     if (!file) return;
-    setStatus('Compressing & uploading photo...');
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = async () => {
-        const maxW = 1920;
-        const scale = img.width > maxW ? (maxW / img.width) : 1;
-        const c = document.createElement('canvas');
-        c.width = Math.round(img.width * scale);
-        c.height = Math.round(img.height * scale);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        const dataUrl = c.toDataURL('image/jpeg', 0.90);
-        try {
-          await refreshBoard('/api/photo/upload', { data: dataUrl });
-          setStatus('Photo added to TV Ambient Wall');
-        } catch (err) {
-          setStatus('Photo upload failed');
-        }
-      };
-      img.src = reader.result;
+    if (file.size > 80 * 1024 * 1024) { setStatus('File exceeds 80 MB limit'); return; }
+    if (activeDropXhr) cancelFileDropUpload();
+    const pBox = document.getElementById('dropProgBox');
+    const pTxt = document.getElementById('dropProgText');
+    const pFill = document.getElementById('dropProgFill');
+    pBox.classList.add('show');
+    pFill.style.width = '0%';
+    pTxt.textContent = 'Starting ' + file.name + '...';
+
+    const xhr = new XMLHttpRequest();
+    activeDropXhr = xhr;
+    const t0 = performance.now();
+    xhr.open('POST', '/api/file/upload?name=' + encodeURIComponent(file.name), true);
+    xhr.upload.onprogress = (ev) => {
+      if (!ev.lengthComputable) return;
+      const pct = Math.round((ev.loaded / ev.total) * 100);
+      const sec = Math.max(0.1, (performance.now() - t0) / 1000);
+      const mbps = ((ev.loaded / (1024 * 1024)) / sec).toFixed(1);
+      const doneMb = (ev.loaded / (1024 * 1024)).toFixed(1);
+      const totMb = (ev.total / (1024 * 1024)).toFixed(1);
+      pFill.style.width = pct + '%';
+      pTxt.textContent = pct + '% · ' + doneMb + '/' + totMb + ' MB · ' + mbps + ' MB/s';
     };
-    reader.readAsDataURL(file);
+    xhr.onload = () => {
+      activeDropXhr = null;
+      pBox.classList.remove('show');
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { renderDroppedFiles(JSON.parse(xhr.responseText)); } catch (e) {}
+        setStatus('Sent ' + file.name + ' to TV!');
+      } else {
+        setStatus('Upload failed (HTTP ' + xhr.status + ')');
+      }
+    };
+    xhr.onerror = () => {
+      activeDropXhr = null;
+      pBox.classList.remove('show');
+      setStatus('Upload failed — check Wi-Fi');
+    };
+    xhr.onabort = () => {
+      activeDropXhr = null;
+      pBox.classList.remove('show');
+    };
+    xhr.send(file);
+  }
+
+  document.getElementById('dropFile').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) startFileDropUpload(file);
     e.target.value = '';
   });
+  wireDropZone('fileDropZone', (files) => startFileDropUpload(files[0]));
+
+  // Ambient Wall Multi-Photo Upload + AbortController Cancel Logic
+  let ambientAbort = null;
+  let ambientCancelled = false;
+  function cancelAmbientUpload() {
+    ambientCancelled = true;
+    if (ambientAbort) { try { ambientAbort.abort(); } catch (e) {} }
+    document.getElementById('ambProgBox').classList.remove('show');
+    setStatus('Ambient photo upload cancelled');
+  }
+
+  async function uploadAmbientPhotos(files) {
+    const imgs = files.filter(f => f.type && f.type.startsWith('image/')).slice(0, 8);
+    if (imgs.length === 0) return;
+    ambientCancelled = false;
+    const pBox = document.getElementById('ambProgBox');
+    const pTxt = document.getElementById('ambProgText');
+    const pFill = document.getElementById('ambProgFill');
+    pBox.classList.add('show');
+    for (let i = 0; i < imgs.length; i++) {
+      if (ambientCancelled) break;
+      pTxt.textContent = 'Adding photo ' + (i + 1) + ' of ' + imgs.length + '...';
+      pFill.style.width = Math.round(((i + 0.3) / imgs.length) * 100) + '%';
+      try {
+        const dataUrl = await compressFileToDataUrl(imgs[i], 1920);
+        if (ambientCancelled) break;
+        ambientAbort = new AbortController();
+        const res = await fetch('/api/photo/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ data: dataUrl }),
+          signal: ambientAbort.signal
+        });
+        if (res.ok) {
+          const data = await res.json();
+          renderBoard(data);
+        }
+        pFill.style.width = Math.round(((i + 1) / imgs.length) * 100) + '%';
+      } catch (err) {
+        if (ambientCancelled) break;
+      }
+    }
+    ambientAbort = null;
+    pBox.classList.remove('show');
+    if (!ambientCancelled) setStatus('Added to TV Ambient Wall!');
+  }
+
+  document.getElementById('photoFile').addEventListener('change', (e) => {
+    uploadAmbientPhotos(Array.from(e.target.files || []));
+    e.target.value = '';
+  });
+  wireDropZone('ambientDropZone', uploadAmbientPhotos);
+
+  // System-Wide Ambient Photo Overlay Over Crunchyroll / YouTube / Spotify / Netflix
+  let ambOverlayState = { mode: 'off', autoOnMedia: false, photoCount: 0 };
+  async function loadAmbientOverlayStatus() {
+    try {
+      const s = await api('/api/ambient-overlay/status');
+      renderAmbientOverlayState(s);
+    } catch (e) {}
+  }
+  function renderAmbientOverlayState(s) {
+    if (!s) return;
+    ambOverlayState = s;
+    const badge = document.getElementById('ambOverlayBadge');
+    if (badge) {
+      badge.textContent = s.mode === 'corner' ? 'Overlay: Corner Frame' : (s.mode === 'fullscreen' ? 'Overlay: Full-Screen' : 'Overlay: Off');
+      badge.style.color = s.mode !== 'off' ? 'var(--accent)' : 'var(--muted)';
+    }
+    document.querySelectorAll('[data-aom]').forEach(c => c.classList.toggle('active', c.dataset.aom === (s.mode || 'off')));
+    const autoBtn = document.getElementById('btnAmbAutoMedia');
+    if (autoBtn) {
+      autoBtn.classList.toggle('active', !!s.autoOnMedia);
+      autoBtn.textContent = 'Auto on Play: ' + (s.autoOnMedia ? 'On' : 'Off');
+    }
+    const cycBtn = document.getElementById('btnAmbCycle');
+    if (cycBtn) {
+      const cyc = s.autoCycle !== false;
+      cycBtn.classList.toggle('active', cyc);
+      cycBtn.textContent = 'Auto Cycle: ' + (cyc ? 'On' : 'Pinned');
+    }
+  }
+  async function selectAmbientPhoto(photoId) {
+    try {
+      const s = await api('/api/ambient-overlay/set', { photoId });
+      renderAmbientOverlayState(s);
+      refreshBoard();
+      setStatus('Switched TV background photo!');
+    } catch (e) {}
+  }
+  async function stepAmbientPhoto(step) {
+    try {
+      const s = await api('/api/ambient-overlay/set', { step });
+      renderAmbientOverlayState(s);
+      refreshBoard();
+      setStatus('Switched to ' + step + ' TV photo!');
+    } catch (e) {}
+  }
+  async function toggleAmbientAutoCycle() {
+    try {
+      const next = ambOverlayState.autoCycle === false;
+      const s = await api('/api/ambient-overlay/set', { autoCycle: next });
+      renderAmbientOverlayState(s);
+      refreshBoard();
+      setStatus(next ? 'Auto Cycle enabled' : 'Pinned to current photo');
+    } catch (e) {}
+  }
+  async function setAmbientOverlayMode(mode) {
+    try {
+      const s = await api('/api/ambient-overlay/set', { mode });
+      renderAmbientOverlayState(s);
+      if (mode !== 'off' && s.photoCount === 0) setStatus('Add at least 1 Ambient Wall photo first!');
+      else setStatus(mode === 'off' ? 'Ambient Photo Overlay turned off' : ('Ambient Photo Overlay (' + mode + ') live over TV apps!'));
+    } catch (e) {}
+  }
+  async function toggleAmbientAutoMedia() {
+    try {
+      const s = await api('/api/ambient-overlay/set', { autoOnMedia: !ambOverlayState.autoOnMedia });
+      renderAmbientOverlayState(s);
+      setStatus('Auto Overlay on Media Play: ' + (s.autoOnMedia ? 'On' : 'Off'));
+    } catch (e) {}
+  }
+  loadAmbientOverlayStatus();
 
   document.getElementById('wlForm').addEventListener('submit', (e) => {
     e.preventDefault();
