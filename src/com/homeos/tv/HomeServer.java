@@ -56,6 +56,8 @@ public class HomeServer {
         String getTimersJson();
         String onAddTimer(String label, int seconds);
         String onDeleteTimer(String id);
+        String getAmbientOverlayStatusJson();
+        String onSetAmbientOverlay(JSONObject data);
     }
 
     private final Context context;
@@ -296,6 +298,24 @@ public class HomeServer {
                     socket.close();
                     return;
                 }
+                if ("/api/ambient-overlay/status".equals(path)) {
+                    String json = actions != null ? actions.getAmbientOverlayStatusJson() : "{\"mode\":\"off\"}";
+                    sendResponse(out, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
+                    socket.close();
+                    return;
+                }
+                if (path.startsWith("/api/photocast/image/")) {
+                    int idx = -1;
+                    try { idx = Integer.parseInt(path.substring("/api/photocast/image/".length())); } catch (Exception ignored) {}
+                    byte[] img = PhotoCastActivity.getPhotoBytes(idx);
+                    if (img != null) {
+                        sendResponse(out, 200, "image/jpeg", img);
+                    } else {
+                        sendResponse(out, 404, "text/plain", "Not Found".getBytes(StandardCharsets.UTF_8));
+                    }
+                    socket.close();
+                    return;
+                }
                 if ("/api/watch/config".equals(path)) {
                     String json = actions != null ? actions.getWatchConfigJson() : "{}";
                     sendResponse(out, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
@@ -467,6 +487,21 @@ public class HomeServer {
                         socket.close();
                         return;
                     }
+                    case "/api/player/rename": {
+                        String oldN = req.optString("oldName", "").trim();
+                        String newN = req.optString("newName", "").trim();
+                        boolean ok = store.renamePlayer(oldN, newN);
+                        if (ok && actions != null) {
+                            actions.onBoardChanged();
+                            if (!oldN.isEmpty() && !oldN.equals(newN)) {
+                                actions.onAlert(oldN + " renamed to " + newN, "HomeOS");
+                            }
+                        }
+                        String bJson = store.getBoardJson(getLocalIpAddress(), PORT);
+                        sendResponse(out, 200, "application/json; charset=utf-8", bJson.getBytes(StandardCharsets.UTF_8));
+                        socket.close();
+                        return;
+                    }
                     case "/api/timer/add": {
                         int secs = req.has("seconds") ? req.optInt("seconds", 60) : (req.optInt("minutes", 10) * 60);
                         String tJson = actions != null ? actions.onAddTimer(req.optString("label", ""), secs) : "[]";
@@ -581,6 +616,12 @@ public class HomeServer {
                             req.optInt("index", -1)
                         ).toString();
                         sendResponse(out, 200, "application/json; charset=utf-8", pcJson.getBytes(StandardCharsets.UTF_8));
+                        socket.close();
+                        return;
+                    }
+                    case "/api/ambient-overlay/set": {
+                        String aoJson = actions != null ? actions.onSetAmbientOverlay(req) : "{\"mode\":\"off\"}";
+                        sendResponse(out, 200, "application/json; charset=utf-8", aoJson.getBytes(StandardCharsets.UTF_8));
                         socket.close();
                         return;
                     }
