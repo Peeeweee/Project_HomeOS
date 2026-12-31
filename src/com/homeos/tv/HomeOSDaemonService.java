@@ -84,6 +84,22 @@ public class HomeOSDaemonService extends Service {
     private Runnable sleepTimerRunnable;
     private long sleepTimerEndMs = 0;
 
+    // System-wide Ambient Photo Overlay over Crunchyroll / YouTube / Spotify / Netflix
+    private View ambientPhotoOverlayView;
+    private android.widget.ImageView ambientPhotoImgView;
+    private TextView ambientPhotoLabelView;
+    private LinearLayout ambientNpCardView;
+    private TextView ambientNpSourceView;
+    private TextView ambientNpTitleView;
+    private TextView ambientNpSubView;
+    private android.graphics.Bitmap ambientPhotoBitmap;
+    private Runnable ambientPhotoCycleTask;
+    private volatile String ambientOverlayMode = "off";      // "off" | "corner" | "fullscreen"
+    private volatile String preferredOverlayMode = "corner"; // used when autoOnMedia triggers
+    private volatile boolean ambientAutoOnMedia = false;
+    private volatile boolean ambientManualActive = false;
+    private int ambientPhotoIdx = 0;
+
     private static class NamedTimer {
         final String id;
         final String label;
@@ -173,6 +189,12 @@ public class HomeOSDaemonService extends Service {
             @Override public void onTestWatchAlert() {
                 triggerAlert("Davao Smart Watch active: Quake M5.0+ & Heavy Rain alerts linked to TV + Echo Dot!", "Davao Watch");
             }
+            @Override public String getAmbientOverlayStatusJson() {
+                return buildAmbientOverlayStatusJson();
+            }
+            @Override public String onSetAmbientOverlay(JSONObject data) {
+                return setAmbientOverlayConfig(data);
+            }
         });
         homeServer.start();
 
@@ -203,10 +225,11 @@ public class HomeOSDaemonService extends Service {
 
         HomeMediaListenerService.setUpdateListener(json -> {
             UiListener l = uiListener;
+            String unified = mergeNowPlaying(json);
             if (l != null) {
-                String unified = mergeNowPlaying(json);
                 mainHandler.post(() -> l.onMediaChanged(unified));
             }
+            handleAmbientAutoMediaState(unified);
         });
     }
 
@@ -228,6 +251,7 @@ public class HomeOSDaemonService extends Service {
         if (watchMonitor != null) watchMonitor.stop();
         if (spotifySync != null) spotifySync.stop();
         removeOverlay();
+        removeAmbientPhotoOverlay();
         instance = null;
         super.onDestroy();
     }
@@ -989,6 +1013,350 @@ public class HomeOSDaemonService extends Service {
                 if (wm != null) wm.removeView(activeOverlayView);
             } catch (Exception ignored) {}
             activeOverlayView = null;
+        }
+    }
+
+    // --- SYSTEM-WIDE AMBIENT PHOTO OVERLAY (OVER NETFLIX / YOUTUBE / CRUNCHYROLL / SPOTIFY) ---
+
+    public String buildAmbientOverlayStatusJson() {
+        JSONObject o = new JSONObject();
+        try {
+            int count = store != null ? store.listPhotosArray().length() : 0;
+            o.put("mode", ambientOverlayMode);
+            o.put("preferredMode", preferredOverlayMode);
+            o.put("autoOnMedia", ambientAutoOnMedia);
+            o.put("photoCount", count);
+            o.put("activePhotoId", store != null ? store.getActivePhotoId() : "");
+            o.put("autoCycle", store == null || store.isPhotoAutoCycle());
+        } catch (Exception ignored) {}
+        return o.toString();
+    }
+
+    public String setAmbientOverlayConfig(JSONObject data) {
+        if (data != null) {
+            boolean boardMutated = false;
+            if (data.has("autoOnMedia")) {
+                ambientAutoOnMedia = data.optBoolean("autoOnMedia", false);
+            }
+            if (data.has("autoCycle") && store != null) {
+                store.setPhotoAutoCycle(data.optBoolean("autoCycle", true));
+                boardMutated = true;
+            }
+            if (data.has("photoId") && store != null) {
+                String pid = data.optString("photoId", "");
+                store.setActivePhotoId(pid);
+                store.setPhotoAutoCycle(false); // Pin chosen photo until user re-enables Auto Cycle
+                boardMutated = true;
+            }
+            if (data.has("step") && store != null) {
+                String dir = data.optString("step", "next");
+                JSONArray photos = store.listPhotosArray();
+                if (photos.length() > 0) {
+                    String curId = store.getActivePhotoId();
+                    int curIdx = 0;
+                    for (int i = 0; i < photos.length(); i++) {
+                        if (curId.equals(photos.optJSONObject(i).optString("id", ""))) { curIdx = i; break; }
+                    }
+                    int nextIdx = "prev".equals(dir)
+                        ? (curIdx - 1 + photos.length()) % photos.length()
+                        : (curIdx + 1) % photos.length();
+                    store.setActivePhotoId(photos.optJSONObject(nextIdx).optString("id", ""));
+                    store.setPhotoAutoCycle(false);
+                    boardMutated = true;
+                }
+            }
+            if (data.has("mode")) {
+                String m = data.optString("mode", "off").trim().toLowerCase();
+                if (!"corner".equals(m) && !"fullscreen".equals(m)) m = "off";
+                ambientOverlayMode = m;
+                if (!"off".equals(m)) {
+                    preferredOverlayMode = m;
+                    ambientManualActive = true;
+                } else {
+                    ambientManualActive = false;
+                }
+                final String finalMode = m;
+                mainHandler.post(() -> {
+                    if ("off".equals(finalMode)) removeAmbientPhotoOverlay();
+                    else showAmbientPhotoOverlay(finalMode);
+                });
+            } else if (boardMutated && !"off".equals(ambientOverlayMode)) {
+                final boolean isFull = "fullscreen".equals(ambientOverlayMode);
+                mainHandler.post(() -> renderNextAmbientOverlayPhoto(isFull));
+            }
+            if (boardMutated) notifyBoardChanged();
+        }
+        return buildAmbientOverlayStatusJson();
+    }
+
+    private void handleAmbientAutoMediaState(String unifiedJson) {
+        // Always refresh the Now Playing card on top of the Full-Screen photo overlay if active!
+        if ("fullscreen".equals(ambientOverlayMode) && ambientPhotoOverlayView != null) {
+            mainHandler.post(() -> updateAmbientOverlayNowPlayingCard(unifiedJson));
+        }
+        if (!ambientAutoOnMedia || ambientManualActive) return;
+        try {
+            JSONObject o = new JSONObject(unifiedJson);
+            boolean playing = o.optBoolean("playing", false);
+            String pkg = o.optString("packageName", "").toLowerCase();
+            boolean supportedApp = pkg.contains("netflix") || pkg.contains("youtube")
+                || pkg.contains("crunchyroll") || pkg.contains("spotify")
+                || o.optString("source", "").toLowerCase().contains("spotify");
+            boolean inExternalApp = (uiListener == null);
+            if (playing && supportedApp && inExternalApp) {
+                if ("off".equals(ambientOverlayMode)) {
+                    ambientOverlayMode = preferredOverlayMode;
+                    mainHandler.post(() -> showAmbientPhotoOverlay(preferredOverlayMode));
+                }
+            } else if (!playing && !"off".equals(ambientOverlayMode) && !ambientManualActive) {
+                ambientOverlayMode = "off";
+                mainHandler.post(this::removeAmbientPhotoOverlay);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void updateAmbientOverlayNowPlayingCard(String unifiedJson) {
+        if (ambientNpCardView == null || ambientNpTitleView == null) return;
+        try {
+            JSONObject j = new JSONObject(unifiedJson != null ? unifiedJson : getUnifiedNowPlayingJson());
+            String title = j.optString("title", "").trim();
+            boolean active = j.optBoolean("active", false) || j.optBoolean("playing", false);
+            if (active && !title.isEmpty()) {
+                String app = j.optString("appName", j.optString("source", "Media")).trim();
+                String artist = j.optString("artist", "").trim();
+                boolean playing = j.optBoolean("playing", true);
+                ambientNpSourceView.setText((playing ? "● NOW PLAYING · " : "❚❚ PAUSED · ") + app.toUpperCase());
+                ambientNpTitleView.setText(title);
+                ambientNpSubView.setText(!artist.isEmpty() ? artist : app);
+                ambientNpCardView.setVisibility(View.VISIBLE);
+            } else {
+                ambientNpCardView.setVisibility(View.GONE);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void showAmbientPhotoOverlay(final String mode) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) return;
+        if (store == null || store.listPhotosArray().length() == 0) {
+            ambientOverlayMode = "off";
+            removeAmbientPhotoOverlay();
+            return;
+        }
+        removeAmbientPhotoOverlay();
+        try {
+            WindowManager wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
+            if (wm == null) return;
+            final boolean isFull = "fullscreen".equals(mode);
+            final float dens = getResources().getDisplayMetrics().density;
+
+            android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(Color.parseColor("#F2070A10"));
+            if (!isFull) {
+                bg.setCornerRadius(14f * dens);
+                bg.setStroke(Math.max(1, Math.round(1.5f * dens)), Color.parseColor("#33FFFFFF"));
+            }
+            frame.setBackground(bg);
+            if (!isFull) frame.setClipToOutline(true);
+
+            android.widget.ImageView iv = new android.widget.ImageView(this);
+            iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            frame.addView(iv, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+
+            TextView pill = new TextView(this);
+            pill.setTextColor(Color.parseColor("#F8FAFC"));
+            pill.setTextSize(isFull ? 13f : 10f);
+            pill.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+            pill.setPadding(Math.round((isFull ? 14 : 9) * dens), Math.round((isFull ? 7 : 4) * dens),
+                Math.round((isFull ? 14 : 9) * dens), Math.round((isFull ? 7 : 4) * dens));
+            GradientDrawable pBg = new GradientDrawable();
+            pBg.setColor(Color.parseColor("#CC090C12"));
+            pBg.setCornerRadius(99f * dens);
+            pBg.setStroke(1, Color.parseColor("#2AFFFFFF"));
+            pill.setBackground(pBg);
+            android.widget.FrameLayout.LayoutParams plp = new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                isFull ? (Gravity.TOP | Gravity.END) : (Gravity.BOTTOM | Gravity.END));
+            int pm = Math.round((isFull ? 32 : 8) * dens);
+            plp.rightMargin = pm;
+            if (isFull) plp.topMargin = Math.round(24 * dens);
+            else plp.bottomMargin = pm;
+            frame.addView(pill, plp);
+
+            // In Full-Screen mode, add a sleek HomeOS Now Playing Card on top (bottom-left safe area)
+            ambientNpCardView = null;
+            ambientNpSourceView = null;
+            ambientNpTitleView = null;
+            ambientNpSubView = null;
+            if (isFull) {
+                int accent = getActiveAccentColor();
+                LinearLayout npCard = new LinearLayout(this);
+                npCard.setOrientation(LinearLayout.HORIZONTAL);
+                npCard.setGravity(Gravity.CENTER_VERTICAL);
+                npCard.setPadding(Math.round(16 * dens), Math.round(13 * dens), Math.round(22 * dens), Math.round(13 * dens));
+                GradientDrawable cBg = new GradientDrawable();
+                cBg.setColor(Color.parseColor("#E60A0D14"));
+                cBg.setCornerRadius(16f * dens);
+                cBg.setStroke(Math.max(1, Math.round(1 * dens)), Color.parseColor("#2BFFFFFF"));
+                npCard.setBackground(cBg);
+
+                View bar = new View(this);
+                GradientDrawable bBg = new GradientDrawable();
+                bBg.setColor(accent);
+                bBg.setCornerRadius(4f * dens);
+                bar.setBackground(bBg);
+                LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(Math.round(4.5f * dens), Math.round(48 * dens));
+                bLp.rightMargin = Math.round(14 * dens);
+                npCard.addView(bar, bLp);
+
+                LinearLayout col = new LinearLayout(this);
+                col.setOrientation(LinearLayout.VERTICAL);
+
+                TextView tvSrc = new TextView(this);
+                tvSrc.setTextColor(accent);
+                tvSrc.setTextSize(10.5f);
+                tvSrc.setTypeface(Typeface.DEFAULT_BOLD);
+                tvSrc.setLetterSpacing(0.11f);
+
+                TextView tvTitle = new TextView(this);
+                tvTitle.setTextColor(Color.parseColor("#FFFFFF"));
+                tvTitle.setTextSize(19f);
+                tvTitle.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+                tvTitle.setMaxWidth(Math.round(520 * dens));
+                tvTitle.setMaxLines(2);
+
+                TextView tvSub = new TextView(this);
+                tvSub.setTextColor(Color.parseColor("#CBD5E1"));
+                tvSub.setTextSize(13f);
+                tvSub.setPadding(0, Math.round(2 * dens), 0, 0);
+
+                col.addView(tvSrc);
+                col.addView(tvTitle);
+                col.addView(tvSub);
+                npCard.addView(col);
+
+                android.widget.FrameLayout.LayoutParams clp = new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM | Gravity.START);
+                clp.leftMargin = Math.round(38 * dens);
+                clp.bottomMargin = Math.round(28 * dens);
+                npCard.setVisibility(View.GONE);
+                frame.addView(npCard, clp);
+
+                ambientNpCardView = npCard;
+                ambientNpSourceView = tvSrc;
+                ambientNpTitleView = tvTitle;
+                ambientNpSubView = tvSub;
+            }
+
+            int type = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                : WindowManager.LayoutParams.TYPE_PHONE;
+
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                isFull ? WindowManager.LayoutParams.MATCH_PARENT : Math.round(248 * dens),
+                isFull ? WindowManager.LayoutParams.MATCH_PARENT : Math.round(146 * dens),
+                type,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                    | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                    | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT
+            );
+            if (!isFull) {
+                lp.gravity = Gravity.TOP | Gravity.END;
+                lp.x = Math.round(36 * dens);
+                lp.y = Math.round(26 * dens);
+            }
+
+            wm.addView(frame, lp);
+            ambientPhotoOverlayView = frame;
+            ambientPhotoImgView = iv;
+            ambientPhotoLabelView = pill;
+
+            ambientPhotoCycleTask = new Runnable() {
+                @Override
+                public void run() {
+                    if (ambientPhotoOverlayView == null || ambientPhotoImgView == null) return;
+                    renderNextAmbientOverlayPhoto(isFull);
+                    mainHandler.postDelayed(this, 12000L);
+                }
+            };
+            mainHandler.post(ambientPhotoCycleTask);
+        } catch (Exception ignored) {}
+    }
+
+    private void renderNextAmbientOverlayPhoto(boolean isFull) {
+        try {
+            JSONArray photos = store.listPhotosArray();
+            if (photos.length() == 0) { removeAmbientPhotoOverlay(); return; }
+            int idx = ambientPhotoIdx % photos.length();
+            String activeId = store.getActivePhotoId();
+            if (!store.isPhotoAutoCycle() && activeId != null && !activeId.isEmpty()) {
+                for (int i = 0; i < photos.length(); i++) {
+                    if (activeId.equals(photos.optJSONObject(i).optString("id", ""))) { idx = i; break; }
+                }
+            } else {
+                ambientPhotoIdx = (idx + 1) % photos.length();
+            }
+            String id = photos.getJSONObject(idx).optString("id", "");
+            byte[] bytes = store.getPhotoBytes(id);
+            if (bytes == null || bytes.length == 0) return;
+
+            android.graphics.BitmapFactory.Options opts = new android.graphics.BitmapFactory.Options();
+            opts.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
+            int maxDim = isFull ? 1920 : 540;
+            int sample = 1;
+            while (opts.outWidth / sample > maxDim || opts.outHeight / sample > maxDim) sample *= 2;
+            opts.inJustDecodeBounds = false;
+            opts.inSampleSize = sample;
+            android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
+            if (bmp != null && ambientPhotoImgView != null) {
+                ambientPhotoImgView.setAlpha(0f);
+                ambientPhotoImgView.setImageBitmap(bmp);
+                ambientPhotoImgView.animate().alpha(1f).setDuration(320).start();
+                if (ambientPhotoBitmap != null && !ambientPhotoBitmap.isRecycled()) {
+                    ambientPhotoBitmap.recycle();
+                }
+                ambientPhotoBitmap = bmp;
+            }
+            if (ambientPhotoLabelView != null) {
+                if (isFull) {
+                    String clk = new java.text.SimpleDateFormat("h:mm a", java.util.Locale.US).format(new java.util.Date());
+                    ambientPhotoLabelView.setText(clk);
+                    updateAmbientOverlayNowPlayingCard(null);
+                } else {
+                    ambientPhotoLabelView.setText("HomeOS · " + (idx + 1) + "/" + photos.length());
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void removeAmbientPhotoOverlay() {
+        if (ambientPhotoCycleTask != null) {
+            mainHandler.removeCallbacks(ambientPhotoCycleTask);
+            ambientPhotoCycleTask = null;
+        }
+        if (ambientPhotoOverlayView != null) {
+            try {
+                WindowManager wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
+                if (wm != null) wm.removeView(ambientPhotoOverlayView);
+            } catch (Exception ignored) {}
+            ambientPhotoOverlayView = null;
+            ambientPhotoImgView = null;
+            ambientPhotoLabelView = null;
+            ambientNpCardView = null;
+            ambientNpSourceView = null;
+            ambientNpTitleView = null;
+            ambientNpSubView = null;
+        }
+        if (ambientPhotoBitmap != null && !ambientPhotoBitmap.isRecycled()) {
+            ambientPhotoBitmap.recycle();
+            ambientPhotoBitmap = null;
         }
     }
 
