@@ -36,6 +36,8 @@ public class HomeStore {
     private static final String KEY_WATCHLIST = "watchlist";
     private static final String KEY_BILLS = "bills";
     private static final String KEY_HALL_OF_FAME = "hall_of_fame";
+    private static final String KEY_ACTIVE_PHOTO = "active_ambient_photo";
+    private static final String KEY_PHOTO_CYCLE = "ambient_photo_cycle";
 
     private static final int MAX_GROCERIES = 40;
     private static final int MAX_NOTES = 12;
@@ -173,10 +175,27 @@ public class HomeStore {
             try (FileOutputStream fos = new FileOutputStream(out)) {
                 fos.write(bytes);
             }
+            prefs.edit().putString(KEY_ACTIVE_PHOTO, id).apply();
             return true;
         } catch (Exception e) {
             return false;
         }
+    }
+
+    public synchronized String getActivePhotoId() {
+        return prefs.getString(KEY_ACTIVE_PHOTO, "");
+    }
+
+    public synchronized void setActivePhotoId(String id) {
+        prefs.edit().putString(KEY_ACTIVE_PHOTO, clean(id, 32)).apply();
+    }
+
+    public synchronized boolean isPhotoAutoCycle() {
+        return prefs.getBoolean(KEY_PHOTO_CYCLE, true);
+    }
+
+    public synchronized void setPhotoAutoCycle(boolean cycle) {
+        prefs.edit().putBoolean(KEY_PHOTO_CYCLE, cycle).apply();
     }
 
     public synchronized byte[] getPhotoBytes(String id) {
@@ -239,6 +258,8 @@ public class HomeStore {
             root.put("notes", loadArray(KEY_NOTES));
             root.put("countdowns", loadArray(KEY_COUNTDOWNS));
             root.put("photos", listPhotosArray());
+            root.put("activePhotoId", getActivePhotoId());
+            root.put("photoAutoCycle", isPhotoAutoCycle());
             root.put("castHistory", loadArray(KEY_CAST_HISTORY));
             root.put("pinnedLinks", loadArray(KEY_PINNED_LINKS));
             root.put("watchlist", loadArray(KEY_WATCHLIST));
@@ -729,13 +750,20 @@ public class HomeStore {
             ulam.put("spinId", 0);
 
             JSONObject trivia = new JSONObject();
-            trivia.put("status", "idle"); // idle | question | revealed
-            trivia.put("setId", "ph");    // ph | movies | anime | music | world
+            trivia.put("status", "idle"); // idle | question | revealed | finished
+            trivia.put("setId", "ph");
             trivia.put("qIdx", 0);
             trivia.put("startedAt", 0L);
             trivia.put("endsAt", 0L);
             trivia.put("answers", new JSONObject());
+            trivia.put("nextVotes", new JSONObject());
+            trivia.put("allAnswered", false);
             trivia.put("lastCorrectIdx", -1);
+            trivia.put("lastCorrectPlayers", new JSONArray());
+            trivia.put("fastestPlayer", new JSONObject());
+            trivia.put("streaks", new JSONObject());
+            trivia.put("playedSets", new JSONArray());
+            trivia.put("reactions", new JSONArray());
             trivia.put("scores", new JSONObject());
             trivia.put("players", new JSONObject());
 
@@ -866,11 +894,15 @@ public class HomeStore {
                 JSONObject players = tr.getJSONObject("players");
 
                 if (!tr.has("nextVotes")) tr.put("nextVotes", new JSONObject());
+                if (!tr.has("streaks")) tr.put("streaks", new JSONObject());
+                if (!tr.has("playedSets")) tr.put("playedSets", new JSONArray());
+                if (!tr.has("reactions")) tr.put("reactions", new JSONArray());
                 JSONObject nextVotes = tr.getJSONObject("nextVotes");
+                JSONObject streaks = tr.getJSONObject("streaks");
 
                 if ("set".equals(act)) {
-                    String sid = clean(req.optString("setId", "ph"), 16).toLowerCase();
-                    if (!"ph".equals(sid) && !"movies".equals(sid) && !"anime".equals(sid) && !"music".equals(sid) && !"world".equals(sid)) sid = "ph";
+                    String sid = clean(req.optString("setId", "ph"), 24).toLowerCase();
+                    if (!sid.matches("[a-z0-9_-]{1,24}")) sid = "ph";
                     tr.put("setId", sid);
                     tr.put("qIdx", 0);
                     tr.put("status", "idle");
@@ -878,6 +910,17 @@ public class HomeStore {
                     tr.put("nextVotes", new JSONObject());
                     tr.put("allAnswered", false);
                     tr.put("lastCorrectIdx", -1);
+                    tr.put("lastCorrectPlayers", new JSONArray());
+                    tr.put("fastestPlayer", new JSONObject());
+                } else if ("lobby".equals(act)) {
+                    tr.put("status", "idle");
+                    tr.put("qIdx", 0);
+                    tr.put("answers", new JSONObject());
+                    tr.put("nextVotes", new JSONObject());
+                    tr.put("allAnswered", false);
+                    tr.put("lastCorrectIdx", -1);
+                    tr.put("lastCorrectPlayers", new JSONArray());
+                    tr.put("fastestPlayer", new JSONObject());
                 } else if ("join".equals(act)) {
                     String p = clean(req.optString("player", ""), 22);
                     if (!p.isEmpty()) {
@@ -886,23 +929,31 @@ public class HomeStore {
                     }
                 } else if ("start".equals(act) || "next".equals(act)) {
                     int nextIdx = "start".equals(act) ? 0 : (tr.optInt("qIdx", 0) + 1);
-                    // Reset every player's match score to 0 at the start of every new game!
-                    if ("start".equals(act)) {
-                        JSONObject freshScores = new JSONObject();
-                        Iterator<String> pk = players.keys();
-                        while (pk.hasNext()) freshScores.put(pk.next(), 0);
-                        tr.put("scores", freshScores);
-                        scores = freshScores;
+                    if ("next".equals(act) && nextIdx >= 10) {
+                        // Set finished! Stop cleanly instead of looping back to Q1!
+                        finishTriviaSetLocked(tr, scores);
+                    } else {
+                        // Reset every player's match score & streak to 0 at the start of every new game!
+                        if ("start".equals(act)) {
+                            JSONObject freshScores = new JSONObject();
+                            Iterator<String> pk = players.keys();
+                            while (pk.hasNext()) freshScores.put(pk.next(), 0);
+                            tr.put("scores", freshScores);
+                            scores = freshScores;
+                            tr.put("streaks", new JSONObject());
+                        }
+                        long now = System.currentTimeMillis();
+                        tr.put("qIdx", nextIdx);
+                        tr.put("status", "question");
+                        tr.put("startedAt", now);
+                        tr.put("endsAt", now + 15_000L);
+                        tr.put("answers", new JSONObject());
+                        tr.put("nextVotes", new JSONObject());
+                        tr.put("allAnswered", false);
+                        tr.put("lastCorrectIdx", -1);
+                        tr.put("lastCorrectPlayers", new JSONArray());
+                        tr.put("fastestPlayer", new JSONObject());
                     }
-                    long now = System.currentTimeMillis();
-                    tr.put("qIdx", nextIdx);
-                    tr.put("status", "question");
-                    tr.put("startedAt", now);
-                    tr.put("endsAt", now + 15_000L);
-                    tr.put("answers", new JSONObject());
-                    tr.put("nextVotes", new JSONObject());
-                    tr.put("allAnswered", false);
-                    tr.put("lastCorrectIdx", -1);
                 } else if ("answer".equals(act)) {
                     String player = clean(req.optString("player", "Player"), 22);
                     int choice = req.optInt("choice", -1);
@@ -919,34 +970,37 @@ public class HomeStore {
                 } else if ("reveal_score".equals(act)) {
                     if ("question".equals(tr.optString("status"))) {
                         int correctIdx = req.optInt("correctIdx", -1);
-                        boolean isBonus = ((tr.optInt("qIdx", 0) % 10) == 9) || req.optBoolean("bonus", false);
+                        boolean isBonus = (tr.optInt("qIdx", 0) == 9) || req.optBoolean("bonus", false);
                         int ptsAward = isBonus ? 5 : 1;
                         tr.put("lastCorrectIdx", correctIdx);
                         tr.put("lastPointsAwarded", ptsAward);
                         tr.put("nextVotes", new JSONObject());
+
+                        JSONArray correctList = new JSONArray();
+                        String fastName = "";
+                        long fastMs = Long.MAX_VALUE;
                         Iterator<String> keys = answers.keys();
                         while (keys.hasNext()) {
                             String pName = keys.next();
                             JSONObject aObj = answers.optJSONObject(pName);
                             if (aObj != null && aObj.optInt("choice", -1) == correctIdx) {
                                 scores.put(pName, scores.optInt(pName, 0) + ptsAward);
+                                streaks.put(pName, streaks.optInt(pName, 0) + 1);
+                                correctList.put(pName);
+                                long ms = aObj.optLong("ms", 15000L);
+                                if (ms < fastMs) { fastMs = ms; fastName = pName; }
                                 bankHallOfFamePoints(pName, ptsAward, false);
+                            } else {
+                                streaks.put(pName, 0);
                             }
                         }
-                        // At the end of Q10 (Bonus Round), crown the #1 match winner in the permanent Hall of Fame Vault!
-                        if (isBonus) {
-                            String bestName = "";
-                            int bestPts = 0;
-                            Iterator<String> sk = scores.keys();
-                            while (sk.hasNext()) {
-                                String pn = sk.next();
-                                int pv = scores.optInt(pn, 0);
-                                if (pv > bestPts) { bestPts = pv; bestName = pn; }
-                            }
-                            if (!bestName.isEmpty() && bestPts > 0) {
-                                bankHallOfFamePoints(bestName, 0, true);
-                            }
+                        tr.put("lastCorrectPlayers", correctList);
+                        JSONObject fastObj = new JSONObject();
+                        if (!fastName.isEmpty()) {
+                            fastObj.put("name", fastName);
+                            fastObj.put("ms", fastMs);
                         }
+                        tr.put("fastestPlayer", fastObj);
                         tr.put("status", "revealed");
                     }
                 } else if ("vote_next".equals(act)) {
@@ -956,15 +1010,40 @@ public class HomeStore {
                         int totalPlayers = Math.max(1, Math.max(players.length(), scores.length()));
                         int needed = Math.max(1, (int) Math.ceil(totalPlayers / 2.0));
                         if (nextVotes.length() >= needed) {
-                            long now = System.currentTimeMillis();
-                            tr.put("qIdx", tr.optInt("qIdx", 0) + 1);
-                            tr.put("status", "question");
-                            tr.put("startedAt", now);
-                            tr.put("endsAt", now + 15_000L);
-                            tr.put("answers", new JSONObject());
-                            tr.put("nextVotes", new JSONObject());
-                            tr.put("allAnswered", false);
-                            tr.put("lastCorrectIdx", -1);
+                            int nextIdx = tr.optInt("qIdx", 0) + 1;
+                            if (nextIdx >= 10) {
+                                finishTriviaSetLocked(tr, scores);
+                            } else {
+                                long now = System.currentTimeMillis();
+                                tr.put("qIdx", nextIdx);
+                                tr.put("status", "question");
+                                tr.put("startedAt", now);
+                                tr.put("endsAt", now + 15_000L);
+                                tr.put("answers", new JSONObject());
+                                tr.put("nextVotes", new JSONObject());
+                                tr.put("allAnswered", false);
+                                tr.put("lastCorrectIdx", -1);
+                                tr.put("lastCorrectPlayers", new JSONArray());
+                                tr.put("fastestPlayer", new JSONObject());
+                            }
+                        }
+                    }
+                } else if ("react".equals(act)) {
+                    String emoji = clean(req.optString("emoji", ""), 8);
+                    String by = clean(req.optString("player", "Player"), 22);
+                    if (!emoji.isEmpty()) {
+                        JSONArray reacts = tr.getJSONArray("reactions");
+                        JSONObject rObj = new JSONObject();
+                        rObj.put("id", makeId());
+                        rObj.put("emoji", emoji);
+                        rObj.put("by", by);
+                        rObj.put("ts", System.currentTimeMillis());
+                        reacts.put(rObj);
+                        while (reacts.length() > 10) {
+                            JSONArray trimmed = new JSONArray();
+                            for (int i = 1; i < reacts.length(); i++) trimmed.put(reacts.get(i));
+                            tr.put("reactions", trimmed);
+                            reacts = trimmed;
                         }
                     }
                 } else if ("reset".equals(act)) {
@@ -974,13 +1053,99 @@ public class HomeStore {
                     tr.put("nextVotes", new JSONObject());
                     tr.put("allAnswered", false);
                     tr.put("scores", new JSONObject());
+                    tr.put("streaks", new JSONObject());
                     tr.put("players", new JSONObject());
                     tr.put("lastCorrectIdx", -1);
+                    tr.put("lastCorrectPlayers", new JSONArray());
+                    tr.put("fastestPlayer", new JSONObject());
                 }
             }
             gameState.put("ts", System.currentTimeMillis());
         } catch (Exception ignored) {}
         return gameState.toString();
+    }
+
+    private void finishTriviaSetLocked(JSONObject tr, JSONObject scores) throws Exception {
+        tr.put("status", "finished");
+        tr.put("nextVotes", new JSONObject());
+        String sid = tr.optString("setId", "ph");
+        JSONArray played = tr.optJSONArray("playedSets");
+        if (played == null) { played = new JSONArray(); tr.put("playedSets", played); }
+        boolean seen = false;
+        for (int i = 0; i < played.length(); i++) {
+            if (sid.equals(played.optString(i))) { seen = true; break; }
+        }
+        if (!seen) played.put(sid);
+        // Crown #1 winner in Hall of Fame Vault
+        String bestName = "";
+        int bestPts = 0;
+        Iterator<String> sk = scores.keys();
+        while (sk.hasNext()) {
+            String pn = sk.next();
+            int pv = scores.optInt(pn, 0);
+            if (pv > bestPts) { bestPts = pv; bestName = pn; }
+        }
+        if (!bestName.isEmpty() && bestPts > 0) {
+            bankHallOfFamePoints(bestName, 0, true);
+        }
+    }
+
+    /** Atomically renames a player across active Trivia lobby, scores, streaks, answers, AND permanent Hall of Fame Vault */
+    public synchronized boolean renamePlayer(String rawOld, String rawNew) {
+        String oldN = clean(rawOld, 22);
+        String newN = clean(rawNew, 22);
+        if (newN.isEmpty() || oldN.equals(newN)) return false;
+        try {
+            JSONObject tr = gameState.optJSONObject("trivia");
+            if (tr != null) {
+                renameKeyInObj(tr.optJSONObject("players"), oldN, newN, false);
+                renameKeyInObj(tr.optJSONObject("scores"), oldN, newN, true);
+                renameKeyInObj(tr.optJSONObject("streaks"), oldN, newN, true);
+                renameKeyInObj(tr.optJSONObject("answers"), oldN, newN, false);
+                renameKeyInObj(tr.optJSONObject("nextVotes"), oldN, newN, false);
+                JSONObject players = tr.optJSONObject("players");
+                if (players != null) players.put(newN, System.currentTimeMillis());
+                JSONObject scores = tr.optJSONObject("scores");
+                if (scores != null && !scores.has(newN)) scores.put(newN, 0);
+                JSONArray lc = tr.optJSONArray("lastCorrectPlayers");
+                if (lc != null) {
+                    for (int i = 0; i < lc.length(); i++) {
+                        if (oldN.equals(lc.optString(i))) lc.put(i, newN);
+                    }
+                }
+                JSONObject fast = tr.optJSONObject("fastestPlayer");
+                if (fast != null && oldN.equals(fast.optString("name"))) fast.put("name", newN);
+            }
+            // Also transfer/merge permanent Hall of Fame Vault record!
+            if (!oldN.isEmpty()) {
+                JSONObject vault = new JSONObject(prefs.getString(KEY_HALL_OF_FAME, "{}"));
+                if (vault.has(oldN)) {
+                    JSONObject oldRec = vault.getJSONObject(oldN);
+                    JSONObject newRec = vault.optJSONObject(newN);
+                    if (newRec == null) newRec = new JSONObject();
+                    newRec.put("pts", newRec.optInt("pts", 0) + oldRec.optInt("pts", 0));
+                    newRec.put("wins", newRec.optInt("wins", 0) + oldRec.optInt("wins", 0));
+                    newRec.put("lastTs", System.currentTimeMillis());
+                    vault.remove(oldN);
+                    vault.put(newN, newRec);
+                    prefs.edit().putString(KEY_HALL_OF_FAME, vault.toString()).apply();
+                }
+            }
+            gameState.put("ts", System.currentTimeMillis());
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void renameKeyInObj(JSONObject obj, String oldK, String newK, boolean sumInts) throws Exception {
+        if (obj == null || oldK.isEmpty() || !obj.has(oldK)) return;
+        Object val = obj.remove(oldK);
+        if (sumInts && obj.has(newK) && val instanceof Number) {
+            obj.put(newK, obj.optInt(newK, 0) + ((Number) val).intValue());
+        } else {
+            obj.put(newK, val);
+        }
     }
 
     // --- PERMANENT HALL OF FAME VAULT (ALL-TIME POINTS & ROYAL CROWN WINS) ---
