@@ -104,6 +104,9 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
 
     @Override
     protected void onPause() {
+        if (webView != null) {
+            webView.evaluateJavascript("if(window.onHomePause) window.onHomePause();", null);
+        }
         HomeOSDaemonService.setUiListener(null);
         super.onPause();
     }
@@ -176,6 +179,21 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
     @Override
     public void onTimerAlarm(String label) {
         if (webView != null) webView.evaluateJavascript("if(window.showTimerAlarmCard) window.showTimerAlarmCard(" + JSONObject.quote(label) + ");", null);
+    }
+
+    @Override
+    public void onMorningBriefing() {
+        if (webView != null) webView.evaluateJavascript("if(window.openMorningBriefing) window.openMorningBriefing();", null);
+    }
+
+    @Override
+    public void onRemoteNavKey(String key) {
+        if (webView == null) return;
+        if ("Escape".equals(key)) {
+            webView.evaluateJavascript("if(window.handleBack) window.handleBack();", null);
+        } else {
+            webView.evaluateJavascript("document.dispatchEvent(new KeyboardEvent('keydown',{key:" + JSONObject.quote(key) + ",bubbles:true,cancelable:true}));", null);
+        }
     }
 
     @Override
@@ -558,6 +576,35 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
             scanner().scanLanAsync(json -> runOnUiThread(() -> {
                 if (webView != null) webView.evaluateJavascript("if(window.onLanScanResult) window.onLanScanResult(" + json + ");", null);
             }));
+        }
+
+        @JavascriptInterface public void runFullSpeedTest() {
+            new Thread(() -> {
+                HomeOSDaemonService d = HomeOSDaemonService.getInstance();
+                String res = d != null ? d.runWifiSpeedTestSync() : "{\"ok\":false}";
+                runOnUiThread(() -> {
+                    if (webView != null) webView.evaluateJavascript("if(window.onFullSpeedTestResult) window.onFullSpeedTestResult(" + res + ");", null);
+                });
+            }, "HomeOS-SpeedTest").start();
+        }
+
+        @JavascriptInterface public String karaokeAction(String json) {
+            try {
+                HomeOSDaemonService d = HomeOSDaemonService.getInstance();
+                if (d != null) return d.handleKaraokeAction(new JSONObject(json));
+            } catch (Exception ignored) {}
+            return "{\"ok\":false}";
+        }
+
+        @JavascriptInterface public String setAmbientWidget(String mode) {
+            String m = store().setAmbientWidgetMode(mode);
+            HomeOSDaemonService d = HomeOSDaemonService.getInstance();
+            if (d != null) d.notifyBoardChanged();
+            return m;
+        }
+
+        @JavascriptInterface public String getScreenTimeJson() {
+            return RemoteKeyAccessibilityService.getScreenTimeSnapshot().toString();
         }
 
         @JavascriptInterface public void exitApp() {
