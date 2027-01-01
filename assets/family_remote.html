@@ -995,6 +995,7 @@
         <button type="button" class="chip active" data-pg="henyo" onclick="switchPhoneGame('henyo')">1 · Pinoy Henyo</button>
         <button type="button" class="chip" data-pg="ulam" onclick="switchPhoneGame('ulam')">2 · Ma, Anong Ulam?</button>
         <button type="button" class="chip" data-pg="trivia" onclick="switchPhoneGame('trivia')">3 · Trivia A/B/C/D</button>
+        <button type="button" class="chip" data-pg="karaoke" onclick="switchPhoneGame('karaoke')">4 · Karaoke KTV</button>
       </div>
 
       <!-- Phone Game 1: Pinoy Henyo -->
@@ -1047,6 +1048,54 @@
           <button type="button" class="react-btn" onclick="sendTriviaReaction('👏')">👏</button>
           <button type="button" class="react-btn" onclick="sendTriviaReaction('😂')">😂</button>
           <button type="button" class="react-btn" onclick="sendTriviaReaction('😱')">😱</button>
+        </div>
+      </div>
+
+      <!-- Phone Game 4: Ultra-Easy Family Karaoke KTV Songbook (Anti-AI-Slop Responsive UI) -->
+      <div id="pg-karaoke" class="list" style="gap:12px;display:none;">
+        <style>
+          .ktv-bar { display: flex; gap: 8px; align-items: stretch; }
+          .ktv-bar .btn-primary { flex: 1; white-space: nowrap; height: 44px; padding: 0 14px; font-size: 13.5px; font-weight: 750; }
+          .ktv-bar .btn-sec { white-space: nowrap; height: 44px; padding: 0 16px; font-size: 13px; }
+          .ktv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+          @media (max-width: 390px) { .ktv-grid { grid-template-columns: 1fr; } }
+          .ktv-tile {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 10px 12px; border-radius: 12px;
+            background: #0D111A; border: 1px solid rgba(255,255,255,0.08);
+            text-align: left; cursor: pointer; transition: border-color .15s, background .15s;
+          }
+          .ktv-tile:active { background: #161E2E; border-color: var(--accent); }
+          .ktv-t { font-size: 13px; font-weight: 700; color: #F8FAFC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .ktv-a { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .ktv-plus { flex-shrink: 0; font-size: 11px; font-weight: 750; color: var(--accent); padding: 4px 8px; border-radius: 8px; background: rgba(16,185,129,0.12); }
+          .ktv-upnext {
+            padding: 12px 14px; border-radius: 14px;
+            background: #0F1722; border: 1px solid rgba(16,185,129,0.45);
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+          }
+        </style>
+        <form id="karaokeForm" class="composer" onsubmit="addKaraokeFromPhone(event)">
+          <input id="karaokeInput" type="text" placeholder="Song title or artist (e.g. Multo)" maxlength="85" autocomplete="off" />
+          <button type="submit" class="btn-primary" style="white-space:nowrap;">+ Queue</button>
+        </form>
+        <div class="ktv-bar">
+          <button type="button" class="btn-primary" onclick="karaokeAction({action:'play_next'})">Sing Next on TV</button>
+          <button type="button" class="btn-sec" onclick="karaokeAction({action:'clear'})">Clear</button>
+        </div>
+        <div id="karaokePhoneList" class="list" style="gap:7px;">
+          <div class="empty">Queue is empty. Tap any song below or type a title above!</div>
+        </div>
+        <div class="sub-label" style="margin:2px 0 0;">Quick KTV Songbook · 1-Tap Add</div>
+        <div class="ktv-grid">
+          <button type="button" class="ktv-tile" onclick="quickKaraoke('Ang Huling El Bimbo - Eraserheads')"><div style="min-width:0;"><div class="ktv-t">Ang Huling El Bimbo</div><div class="ktv-a">Eraserheads</div></div><span class="ktv-plus">+ Add</span></button>
+          <button type="button" class="ktv-tile" onclick="quickKaraoke('Raining in Manila - Lola Amour')"><div style="min-width:0;"><div class="ktv-t">Raining in Manila</div><div class="ktv-a">Lola Amour</div></div><span class="ktv-plus">+ Add</span></button>
+          <button type="button" class="ktv-tile" onclick="quickKaraoke('Multo - Cup of Joe')"><div style="min-width:0;"><div class="ktv-t">Multo</div><div class="ktv-a">Cup of Joe</div></div><span class="ktv-plus">+ Add</span></button>
+          <button type="button" class="ktv-tile" onclick="quickKaraoke('Ere - Juan Karlos')"><div style="min-width:0;"><div class="ktv-t">Ere</div><div class="ktv-a">Juan Karlos</div></div><span class="ktv-plus">+ Add</span></button>
+          <button type="button" class="ktv-tile" onclick="quickKaraoke('Tadhana - Up Dharma Down')"><div style="min-width:0;"><div class="ktv-t">Tadhana</div><div class="ktv-a">Up Dharma Down</div></div><span class="ktv-plus">+ Add</span></button>
+          <button type="button" class="ktv-tile" onclick="quickKaraoke('Leaves - Ben&Ben')"><div style="min-width:0;"><div class="ktv-t">Leaves</div><div class="ktv-a">Ben&amp;Ben</div></div><span class="ktv-plus">+ Add</span></button>
+          <button type="button" class="ktv-tile" onclick="quickKaraoke('Bohemian Rhapsody - Queen')"><div style="min-width:0;"><div class="ktv-t">Bohemian Rhapsody</div><div class="ktv-a">Queen</div></div><span class="ktv-plus">+ Add</span></button>
+          <button type="button" class="ktv-tile" onclick="quickKaraoke('APT - Rose & Bruno Mars')"><div style="min-width:0;"><div class="ktv-t">APT.</div><div class="ktv-a">Rosé &amp; Bruno Mars</div></div><span class="ktv-plus">+ Add</span></button>
         </div>
       </div>
     </div>
@@ -1267,6 +1316,42 @@
     </div>
 
     <div>
+      <div class="sub-label">Obsidian TV D-Pad &amp; Phone Keyboard</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:260px;margin:0 auto 10px;">
+        <button type="button" class="btn-sec" onclick="sendRemoteKey('back')">Back</button>
+        <button type="button" class="btn-sec" onclick="sendRemoteKey('up')">▲</button>
+        <button type="button" class="btn-sec" onclick="sendRemoteKey('home')">Home</button>
+        <button type="button" class="btn-sec" onclick="sendRemoteKey('left')">◀</button>
+        <button type="button" class="btn-primary" onclick="sendRemoteKey('ok')">OK</button>
+        <button type="button" class="btn-sec" onclick="sendRemoteKey('right')">▶</button>
+        <button type="button" class="btn-sec" onclick="sendRemoteKey('voldown')">Vol −</button>
+        <button type="button" class="btn-sec" onclick="sendRemoteKey('down')">▼</button>
+        <button type="button" class="btn-sec" onclick="sendRemoteKey('volup')">Vol +</button>
+      </div>
+      <form class="composer" onsubmit="searchTvFromKeyboard(event)">
+        <input id="tvKbInput" type="text" placeholder="Type to search YouTube TV without the remote..." maxlength="100" autocomplete="off" />
+        <button type="submit" class="btn-primary">Search YT</button>
+      </form>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="sub-label" style="margin:0;">What's On TV &amp; Screen-Time Control</div>
+        <button type="button" class="btn-sec" style="height:28px;font-size:11.5px;padding:0 10px;" onclick="loadScreenTime()">Refresh</button>
+      </div>
+      <div id="stActiveBox" style="padding:11px 13px;border-radius:12px;background:#0C1018;border:1px solid rgba(255,255,255,0.09);margin-bottom:8px;">
+        <div id="stNowText" style="font-size:13.5px;font-weight:750;color:#FFF;">Currently on TV: HomeOS</div>
+        <div id="stTotalText" class="row-meta" style="margin-top:2px;">Today's TV Screen Time: 0 min</div>
+      </div>
+      <div id="stAppsList" class="chip-row" style="margin-bottom:9px;"></div>
+      <div class="btn-row">
+        <button type="button" class="btn-sec" style="flex:1;" onclick="sendParental('warn5')">5-Min Warning</button>
+        <button type="button" class="btn-primary" style="flex:1;" onclick="sendParental('home')">Pause / Go Home</button>
+        <button type="button" class="btn-sec" onclick="configureParentPin()">PIN</button>
+      </div>
+    </div>
+
+    <div>
       <div class="sub-label">Launch TV Apps</div>
       <div id="appGrid" class="app-grid">
         <div class="empty">Loading TV apps...</div>
@@ -1407,6 +1492,14 @@
           <button type="button" id="btnAmbAutoMedia" class="chip" onclick="toggleAmbientAutoMedia()">Auto on Play: Off</button>
         </div>
         <div style="border-top:1px solid rgba(255,255,255,0.07);padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:11px;font-weight:700;color:var(--muted);">Ambient Wall Widget Style</span>
+          <div class="chip-row">
+            <button type="button" class="chip active" data-awm="frame" onclick="setAmbientWidgetMode('frame')">Family Frame</button>
+            <button type="button" class="chip" data-awm="clock" onclick="setAmbientWidgetMode('clock')">Minimal Clock</button>
+            <button type="button" class="chip" data-awm="vinyl" onclick="setAmbientWidgetMode('vinyl')">Vinyl Record</button>
+          </div>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,0.07);padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
           <span style="font-size:11px;font-weight:700;color:var(--muted);">Easy Photo Switch (or tap any photo below)</span>
           <div style="display:flex;gap:6px;">
             <button type="button" class="btn-sec" style="height:28px;padding:0 10px;font-size:11.5px;" onclick="stepAmbientPhoto('prev')">◀ Prev</button>
@@ -1489,6 +1582,30 @@
         <button type="button" class="chip" onclick="testWatchAlert()">Test Watch Alert</button>
       </div>
       <div id="watchSummary" class="row-meta">Monitors Mindanao earthquakes (M5.0+) and incoming Davao heavy rain every 15m.</div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="sub-label" style="margin:0;">Daily Automations (Morning Briefing &amp; Night Dim)</div>
+        <button type="button" class="btn-sec" style="height:28px;font-size:11.5px;padding:0 10px;" onclick="previewMorningBriefing()">Preview Now</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-bottom:8px;">
+        <button type="button" id="auMorningBtn" class="chip active" onclick="toggleAutomation('morning')">Morning Briefing: On</button>
+        <input id="auMorningTime" type="time" value="07:00" onchange="saveAutomations()" style="background:#0C1018;color:#FFF;border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:6px 10px;font-size:13px;" />
+        <button type="button" id="auNightBtn" class="chip" onclick="toggleAutomation('night')">Night Cinema Dim: Off</button>
+        <input id="auNightTime" type="time" value="23:30" onchange="saveAutomations()" style="background:#0C1018;color:#FFF;border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:6px 10px;font-size:13px;" />
+      </div>
+      <div class="row-meta">Automatically shows Davao weather, USD→PHP &amp; unpaid bills each morning, or dims TV at night.</div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="sub-label" style="margin:0;">TV Wi-Fi Speed &amp; Ping Test</div>
+        <button type="button" id="btnRunSpeed" class="btn-primary" style="height:30px;font-size:12px;padding:0 12px;" onclick="runTvSpeedTest()">Run Speed Test</button>
+      </div>
+      <div id="speedResBox" style="padding:11px 13px;border-radius:12px;background:#0C1018;border:1px solid rgba(255,255,255,0.09);font-size:13px;color:#CBD5E1;">
+        Tap Run Speed Test to measure TV Download Mbps, Ping &amp; Jitter.
+      </div>
     </div>
 
     <div>
@@ -1965,7 +2082,7 @@
   function switchPhoneGame(g) {
     activePhoneGame = g;
     document.querySelectorAll('[data-pg]').forEach(c => c.classList.toggle('active', c.dataset.pg === g));
-    ['henyo', 'ulam', 'trivia'].forEach(k => {
+    ['henyo', 'ulam', 'trivia', 'karaoke'].forEach(k => {
       const el = document.getElementById('pg-' + k);
       if (el) el.style.display = (k === g) ? 'flex' : 'none';
     });
@@ -3479,6 +3596,199 @@
 
   refreshBoard().catch(() => setStatus('Cannot reach TV'));
   loadTrending('movies');
+  loadScreenTime();
+
+  // --- V7.0: KARAOKE, D-PAD, SCREEN-TIME, AUTOMATIONS, AMBIENT WIDGET & SPEED TEST ---
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  let latestAutoState = { morningEnabled: true, morningTime: '07:00', nightEnabled: false, nightTime: '23:30' };
+  let hasParentPin = false;
+
+  const _origRenderBoardV7 = renderBoard;
+  renderBoard = function (data) {
+    _origRenderBoardV7(data);
+    if (!data) return;
+    hasParentPin = !!data.hasParentPin;
+    // Ambient widget mode
+    if (data.ambientWidget) {
+      document.querySelectorAll('[data-awm]').forEach(b => b.classList.toggle('active', b.dataset.awm === data.ambientWidget));
+    }
+    // Automations
+    if (data.automations) {
+      latestAutoState = data.automations;
+      const mb = document.getElementById('auMorningBtn');
+      const nb = document.getElementById('auNightBtn');
+      const mt = document.getElementById('auMorningTime');
+      const nt = document.getElementById('auNightTime');
+      if (mb) { mb.textContent = 'Morning Briefing: ' + (latestAutoState.morningEnabled ? 'On' : 'Off'); mb.classList.toggle('active', !!latestAutoState.morningEnabled); }
+      if (nb) { nb.textContent = 'Night Cinema Dim: ' + (latestAutoState.nightEnabled ? 'On' : 'Off'); nb.classList.toggle('active', !!latestAutoState.nightEnabled); }
+      if (mt && document.activeElement !== mt) mt.value = latestAutoState.morningTime || '07:00';
+      if (nt && document.activeElement !== nt) nt.value = latestAutoState.nightTime || '23:30';
+    }
+    // Karaoke queue
+    const kList = document.getElementById('karaokePhoneList');
+    if (kList) {
+      const q = Array.isArray(data.karaoke) ? data.karaoke : [];
+      if (q.length === 0) {
+        kList.innerHTML = '<div class="empty">Queue is empty. Tap any preset above or type a song!</div>';
+      } else {
+        kList.innerHTML = '';
+        q.forEach((song, idx) => {
+          const row = document.createElement('div');
+          row.className = idx === 0 ? 'ktv-upnext' : 'row';
+          row.innerHTML = '<div class="row-main" style="min-width:0;"><div class="row-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (idx === 0 ? '<span style="color:var(--accent);font-size:10.5px;letter-spacing:0.08em;margin-right:6px;">UP NEXT</span>' : ('#' + (idx + 1) + ' · ')) + esc(song.title || '') + '</div>'
+            + '<div class="row-meta">Requested by ' + esc(song.singer || 'Family') + '</div></div>';
+          const btns = document.createElement('div');
+          btns.style.cssText = 'display:flex;gap:6px;flex-shrink:0;';
+          const playBtn = document.createElement('button');
+          playBtn.type = 'button'; playBtn.className = idx === 0 ? 'btn-primary' : 'btn-sec';
+          playBtn.style.cssText = 'height:32px;padding:0 11px;font-size:12px;white-space:nowrap;';
+          playBtn.textContent = 'Sing';
+          playBtn.onclick = () => karaokeAction({ action: 'play_one', id: song.id, title: song.title, singer: song.singer });
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button'; delBtn.className = 'btn-del'; delBtn.textContent = '×';
+          delBtn.onclick = () => karaokeAction({ action: 'delete', id: song.id });
+          btns.appendChild(playBtn); btns.appendChild(delBtn);
+          row.appendChild(btns);
+          kList.appendChild(row);
+        });
+      }
+    }
+  };
+
+  async function karaokeAction(payload) {
+    try {
+      await api('/api/karaoke', payload);
+      await refreshBoard();
+      setStatus(payload.action === 'play_next' || payload.action === 'play_one' ? 'Launching YouTube TV Karaoke!' : 'Karaoke queue updated');
+    } catch (e) { setStatus('Karaoke update failed'); }
+  }
+  function addKaraokeFromPhone(e) {
+    e.preventDefault();
+    const inp = document.getElementById('karaokeInput');
+    const title = inp.value.trim();
+    if (!title) return;
+    inp.value = '';
+    karaokeAction({ action: 'add', title, singer: getPlayerName() });
+  }
+  function quickKaraoke(title) {
+    karaokeAction({ action: 'add', title, singer: getPlayerName() });
+  }
+
+  async function sendRemoteKey(key, text) {
+    try {
+      await api('/api/remote/key', { key, text: text || '' });
+    } catch (e) { setStatus('TV remote unreachable'); }
+  }
+  function searchTvFromKeyboard(e) {
+    e.preventDefault();
+    const inp = document.getElementById('tvKbInput');
+    const q = inp.value.trim();
+    if (!q) return;
+    inp.value = '';
+    sendRemoteKey('search_yt', q);
+    setStatus('Searching YouTube TV: ' + q);
+  }
+
+  async function setAmbientWidgetMode(mode) {
+    try {
+      await api('/api/ambient-widget', { mode });
+      document.querySelectorAll('[data-awm]').forEach(b => b.classList.toggle('active', b.dataset.awm === mode));
+      setStatus('Ambient Wall Style: ' + (mode === 'clock' ? 'Minimal Clock' : mode === 'vinyl' ? 'Vinyl Record' : 'Family Frame'));
+    } catch (e) {}
+  }
+
+  function toggleAutomation(kind) {
+    if (kind === 'morning') latestAutoState.morningEnabled = !latestAutoState.morningEnabled;
+    if (kind === 'night') latestAutoState.nightEnabled = !latestAutoState.nightEnabled;
+    saveAutomations();
+  }
+  async function saveAutomations() {
+    try {
+      const mt = document.getElementById('auMorningTime');
+      const nt = document.getElementById('auNightTime');
+      const payload = {
+        morningEnabled: !!latestAutoState.morningEnabled,
+        morningTime: mt ? mt.value : '07:00',
+        nightEnabled: !!latestAutoState.nightEnabled,
+        nightTime: nt ? nt.value : '23:30'
+      };
+      await api('/api/automations', payload);
+      await refreshBoard();
+      setStatus('Daily automations saved');
+    } catch (e) {}
+  }
+  async function previewMorningBriefing() {
+    try {
+      await api('/api/automations', { action: 'preview_morning' });
+      setStatus('Morning Briefing shown on TV!');
+    } catch (e) {}
+  }
+
+  async function runTvSpeedTest() {
+    const btn = document.getElementById('btnRunSpeed');
+    const box = document.getElementById('speedResBox');
+    if (btn) btn.disabled = true;
+    if (box) box.textContent = 'Testing Ping, Jitter & 4 MB Download on TV...';
+    try {
+      const r = await fetch('/api/speedtest?_t=' + Date.now(), { cache: 'no-store' }).then(x => x.json());
+      if (r.ok) {
+        box.innerHTML = '<b style="color:#FFF;font-size:17px;">' + r.downMbps + ' Mbps</b> <span style="color:var(--accent);font-weight:700;">(' + esc(r.quality || 'Ready') + ')</span><br>'
+          + '<span style="font-size:12px;color:var(--muted);">Ping: ' + r.pingMs + ' ms · Jitter: ' + r.jitterMs + ' ms (Cloudflare)</span>';
+      } else {
+        box.textContent = 'Speed test failed — check TV Wi-Fi.';
+      }
+    } catch (e) {
+      if (box) box.textContent = 'Could not reach TV speed test.';
+    }
+    if (btn) btn.disabled = false;
+  }
+
+  async function loadScreenTime() {
+    try {
+      const st = await fetch('/api/screentime?_t=' + Date.now(), { cache: 'no-store' }).then(x => x.json());
+      const nowEl = document.getElementById('stNowText');
+      const totEl = document.getElementById('stTotalText');
+      const appsEl = document.getElementById('stAppsList');
+      if (nowEl) nowEl.textContent = 'Currently on TV: ' + (st.activeLabel || 'HomeOS') + (st.activeMinutes > 0 ? (' (' + st.activeMinutes + 'm)') : '');
+      if (totEl) totEl.textContent = "Today's TV Screen Time: " + (st.totalMinutesToday || 0) + ' min';
+      if (appsEl) {
+        appsEl.innerHTML = '';
+        (st.apps || []).forEach(a => {
+          const sp = document.createElement('span');
+          sp.className = 'chip';
+          sp.textContent = a.name + ' · ' + a.minutes + 'm';
+          appsEl.appendChild(sp);
+        });
+      }
+    } catch (e) {}
+  }
+
+  async function sendParental(action) {
+    let pin = '';
+    if (hasParentPin) {
+      pin = prompt('Enter 4-digit Parent PIN:') || '';
+      if (!pin) return;
+    }
+    try {
+      const r = await api('/api/parental', { action, pin });
+      if (r && r.error === 'wrong_pin') { setStatus('Wrong Parent PIN!'); return; }
+      setStatus(action === 'warn5' ? '5-Minute Warning sent to TV!' : 'Sent TV back to HomeOS!');
+      setTimeout(loadScreenTime, 800);
+    } catch (e) {}
+  }
+  async function configureParentPin() {
+    const oldPin = hasParentPin ? (prompt('Enter current 4-digit PIN:') || '') : '';
+    const newPin = prompt('Enter new 4-digit Parent PIN (leave blank to remove PIN):');
+    if (newPin === null) return;
+    try {
+      const r = await api('/api/parental', { action: 'set_pin', oldPin, pin: newPin.trim() });
+      if (!r || !r.ok) { setStatus('PIN must be 4 digits (or wrong current PIN)'); return; }
+      hasParentPin = !!r.hasPin;
+      setStatus(hasParentPin ? 'Parent PIN enabled!' : 'Parent PIN removed');
+    } catch (e) {}
+  }
 </script>
 </body>
 </html>
