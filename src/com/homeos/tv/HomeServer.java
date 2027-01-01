@@ -58,6 +58,14 @@ public class HomeServer {
         String onDeleteTimer(String id);
         String getAmbientOverlayStatusJson();
         String onSetAmbientOverlay(JSONObject data);
+        String onKaraokeAction(JSONObject data);
+        String onSaveAutomations(JSONObject data);
+        void onPreviewMorningBriefing();
+        String onSetAmbientWidget(String mode);
+        String onRemoteKey(JSONObject data);
+        String runSpeedTestSync();
+        String getScreenTimeJson();
+        String onParentalAction(JSONObject data);
     }
 
     private final Context context;
@@ -300,6 +308,19 @@ public class HomeServer {
                 }
                 if ("/api/ambient-overlay/status".equals(path)) {
                     String json = actions != null ? actions.getAmbientOverlayStatusJson() : "{\"mode\":\"off\"}";
+                    sendResponse(out, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
+                    socket.close();
+                    return;
+                }
+                if ("/api/speedtest".equals(path)) {
+                    try { socket.setSoTimeout(15000); } catch (Exception ignored) {}
+                    String json = actions != null ? actions.runSpeedTestSync() : "{\"ok\":false}";
+                    sendResponse(out, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
+                    socket.close();
+                    return;
+                }
+                if ("/api/screentime".equals(path)) {
+                    String json = actions != null ? actions.getScreenTimeJson() : "{}";
                     sendResponse(out, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
                     socket.close();
                     return;
@@ -622,6 +643,41 @@ public class HomeServer {
                     case "/api/ambient-overlay/set": {
                         String aoJson = actions != null ? actions.onSetAmbientOverlay(req) : "{\"mode\":\"off\"}";
                         sendResponse(out, 200, "application/json; charset=utf-8", aoJson.getBytes(StandardCharsets.UTF_8));
+                        socket.close();
+                        return;
+                    }
+                    case "/api/karaoke": {
+                        String kJson = actions != null ? actions.onKaraokeAction(req) : "{\"ok\":false}";
+                        sendResponse(out, 200, "application/json; charset=utf-8", kJson.getBytes(StandardCharsets.UTF_8));
+                        socket.close();
+                        return;
+                    }
+                    case "/api/automations": {
+                        if ("preview_morning".equals(req.optString("action"))) {
+                            if (actions != null) actions.onPreviewMorningBriefing();
+                            sendResponse(out, 200, "application/json", "{\"ok\":true}".getBytes(StandardCharsets.UTF_8));
+                        } else {
+                            String auJson = actions != null ? actions.onSaveAutomations(req) : "{}";
+                            sendResponse(out, 200, "application/json; charset=utf-8", auJson.getBytes(StandardCharsets.UTF_8));
+                        }
+                        socket.close();
+                        return;
+                    }
+                    case "/api/ambient-widget": {
+                        String mJson = actions != null ? actions.onSetAmbientWidget(req.optString("mode", "frame")) : "{\"mode\":\"frame\"}";
+                        sendResponse(out, 200, "application/json; charset=utf-8", mJson.getBytes(StandardCharsets.UTF_8));
+                        socket.close();
+                        return;
+                    }
+                    case "/api/remote/key": {
+                        String rJson = actions != null ? actions.onRemoteKey(req) : "{\"ok\":false}";
+                        sendResponse(out, 200, "application/json; charset=utf-8", rJson.getBytes(StandardCharsets.UTF_8));
+                        socket.close();
+                        return;
+                    }
+                    case "/api/parental": {
+                        String pJson = actions != null ? actions.onParentalAction(req) : "{\"ok\":false}";
+                        sendResponse(out, 200, "application/json; charset=utf-8", pJson.getBytes(StandardCharsets.UTF_8));
                         socket.close();
                         return;
                     }
