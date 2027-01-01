@@ -60,6 +60,8 @@ public class HomeOSDaemonService extends Service {
         void onMediaChanged(String json);
         void onTimersChanged(String json);
         void onTimerAlarm(String label);
+        void onMorningBriefing();
+        void onRemoteNavKey(String key);
     }
 
     private static volatile HomeOSDaemonService instance;
@@ -195,8 +197,39 @@ public class HomeOSDaemonService extends Service {
             @Override public String onSetAmbientOverlay(JSONObject data) {
                 return setAmbientOverlayConfig(data);
             }
+            @Override public String onKaraokeAction(JSONObject data) {
+                return handleKaraokeAction(data);
+            }
+            @Override public String onSaveAutomations(JSONObject data) {
+                JSONObject saved = store.saveAutomations(data);
+                notifyBoardChanged();
+                return saved.toString();
+            }
+            @Override public void onPreviewMorningBriefing() {
+                triggerMorningBriefing();
+            }
+            @Override public String onSetAmbientWidget(String mode) {
+                String m = store.setAmbientWidgetMode(mode);
+                notifyBoardChanged();
+                UiListener l = uiListener;
+                if (l != null) mainHandler.post(l::onOpenAmbient);
+                return "{\"mode\":\"" + m + "\"}";
+            }
+            @Override public String onRemoteKey(JSONObject data) {
+                return handlePhoneRemoteKey(data);
+            }
+            @Override public String runSpeedTestSync() {
+                return runWifiSpeedTestSync();
+            }
+            @Override public String getScreenTimeJson() {
+                return RemoteKeyAccessibilityService.getScreenTimeSnapshot().toString();
+            }
+            @Override public String onParentalAction(JSONObject data) {
+                return handleParentalAction(data);
+            }
         });
         homeServer.start();
+        startAutomationAndNetMonitor();
 
         watchMonitor = new DavaoWatchMonitor(this, (msg, src) -> triggerAlert(msg, src));
         watchMonitor.start();
@@ -293,7 +326,7 @@ public class HomeOSDaemonService extends Service {
         return (int) Math.max(1, Math.ceil((sleepTimerEndMs - System.currentTimeMillis()) / 60000.0));
     }
 
-    private void notifyBoardChanged() {
+    public void notifyBoardChanged() {
         UiListener l = uiListener;
         if (l != null) mainHandler.post(l::onBoardChanged);
     }
@@ -1418,5 +1451,248 @@ public class HomeOSDaemonService extends Service {
         appManager.importLists(data.optJSONArray("favorites"), data.optJSONArray("hidden"));
         notifyBoardChanged();
         return ok;
+    }
+
+    // --- V7.0: FAMILY KARAOKE QUEUE ---
+
+    public String handleKaraokeAction(JSONObject req) {
+        if (req == null) return "{\"ok\":false}";
+        String act = req.optString("action", "");
+        try {
+            if ("add".equals(act)) {
+                String title = req.optString("title", "").trim();
+                String singer = req.optString("singer", "Family").trim();
+                if (title.isEmpty()) return "{\"ok\":false,\"error\":\"empty_title\"}";
+                JSONArray q = store.addKaraokeSong(title, singer);
+                notifyBoardChanged();
+                triggerAlert("Karaoke Added: " + title + " (" + singer + ")", "Karaoke");
+                return new JSONObject().put("ok", true).put("queue", q).toString();
+            } else if ("play_next".equals(act)) {
+                JSONObject song = store.popKaraokeSong();
+                notifyBoardChanged();
+                if (song == null) return "{\"ok\":false,\"error\":\"queue_empty\"}";
+                String title = song.optString("title", "");
+                String singer = song.optString("singer", "Family");
+                triggerAlert("Now Singing: " + title + " — " + singer, "Karaoke");
+                mainHandler.post(() -> appManager.openTrailerInNativeApp(title + " karaoke"));
+                return new JSONObject().put("ok", true).put("playing", song).toString();
+            } else if ("play_one".equals(act)) {
+                String title = req.optString("title", "").trim();
+                String singer = req.optString("singer", "Family").trim();
+                String id = req.optString("id", "");
+                if (!id.isEmpty()) store.deleteKaraokeSong(id);
+                notifyBoardChanged();
+                if (title.isEmpty()) return "{\"ok\":false}";
+                triggerAlert("Now Singing: " + title + " — " + singer, "Karaoke");
+                mainHandler.post(() -> appManager.openTrailerInNativeApp(title + " karaoke"));
+                return "{\"ok\":true}";
+            } else if ("delete".equals(act)) {
+                boolean ok = store.deleteKaraokeSong(req.optString("id", ""));
+                notifyBoardChanged();
+                return "{\"ok\":" + ok + "}";
+            } else if ("clear".equals(act)) {
+                store.clearKaraokeQueue();
+                notifyBoardChanged();
+                return "{\"ok\":true}";
+            }
+        } catch (Exception ignored) {}
+        return "{\"ok\":false}";
+    }
+
+    // --- V7.0: PHONE-TO-TV REMOTE D-PAD & KEYBOARD SEARCH ---
+
+    public String handlePhoneRemoteKey(JSONObject req) {
+        if (req == null) return "{\"ok\":false}";
+        String key = req.optString("key", "").toLowerCase(java.util.Locale.US);
+        String text = req.optString("text", "").trim();
+        try {
+            if ("home".equals(key)) {
+                handlePower("home");
+                return "{\"ok\":true}";
+            } else if ("back".equals(key)) {
+                UiListener l = uiListener;
+                if (l != null) mainHandler.post(() -> l.onRemoteNavKey("Escape"));
+                else RemoteKeyAccessibilityService.triggerGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+                return "{\"ok\":true}";
+            } else if ("up".equals(key) || "down".equals(key) || "left".equals(key) || "right".equals(key) || "ok".equals(key)) {
+                String jsKey = "up".equals(key) ? "ArrowUp"
+                    : "down".equals(key) ? "ArrowDown"
+                    : "left".equals(key) ? "ArrowLeft"
+                    : "right".equals(key) ? "ArrowRight" : "Enter";
+                UiListener l = uiListener;
+                if (l != null) mainHandler.post(() -> l.onRemoteNavKey(jsKey));
+                return "{\"ok\":true}";
+            } else if ("volup".equals(key)) {
+                return handleVolume("up");
+            } else if ("voldown".equals(key)) {
+                return handleVolume("down");
+            } else if ("mute".equals(key)) {
+                return handleVolume("mute");
+            } else if ("search_yt".equals(key) && !text.isEmpty()) {
+                triggerAlert("Searching YouTube: " + text, "Phone Keyboard");
+                mainHandler.post(() -> appManager.openTrailerInNativeApp(text));
+                return "{\"ok\":true}";
+            } else if ("search_karaoke".equals(key) && !text.isEmpty()) {
+                triggerAlert("Karaoke: " + text, "Phone Keyboard");
+                mainHandler.post(() -> appManager.openTrailerInNativeApp(text + " karaoke"));
+                return "{\"ok\":true}";
+            }
+        } catch (Exception ignored) {}
+        return "{\"ok\":false}";
+    }
+
+    // --- V7.0: BUILT-IN WI-FI SPEED TEST & PING MONITOR ---
+
+    public String runWifiSpeedTestSync() {
+        JSONObject res = new JSONObject();
+        try {
+            long[] pings = new long[3];
+            int okPings = 0;
+            for (int i = 0; i < 3; i++) {
+                long t0 = android.os.SystemClock.elapsedRealtime();
+                java.net.HttpURLConnection pc = (java.net.HttpURLConnection) new java.net.URL("https://www.gstatic.com/generate_204").openConnection();
+                pc.setConnectTimeout(3500);
+                pc.setReadTimeout(3500);
+                pc.setRequestMethod("HEAD");
+                int code = pc.getResponseCode();
+                pc.disconnect();
+                if (code >= 200 && code < 400) {
+                    pings[okPings++] = Math.max(1, android.os.SystemClock.elapsedRealtime() - t0);
+                }
+            }
+            long avgPing = 0, jitter = 0;
+            if (okPings > 0) {
+                long sum = 0, minP = pings[0], maxP = pings[0];
+                for (int i = 0; i < okPings; i++) {
+                    sum += pings[i];
+                    if (pings[i] < minP) minP = pings[i];
+                    if (pings[i] > maxP) maxP = pings[i];
+                }
+                avgPing = sum / okPings;
+                jitter = maxP - minP;
+            }
+
+            // 4 MB Cloudflare speed test stream (fast 1-3s measurement, low RAM)
+            long dlStart = android.os.SystemClock.elapsedRealtime();
+            long totalBytes = 0;
+            java.net.HttpURLConnection dc = (java.net.HttpURLConnection) new java.net.URL("https://speed.cloudflare.com/__down?bytes=4000000").openConnection();
+            dc.setConnectTimeout(5000);
+            dc.setReadTimeout(9000);
+            try (InputStream is = dc.getInputStream()) {
+                byte[] buf = new byte[32768];
+                int n;
+                while ((n = is.read(buf)) > 0) {
+                    totalBytes += n;
+                    if (android.os.SystemClock.elapsedRealtime() - dlStart > 7500) break;
+                }
+            } finally {
+                dc.disconnect();
+            }
+            long elapsedMs = Math.max(50, android.os.SystemClock.elapsedRealtime() - dlStart);
+            double mbps = Math.round(((totalBytes * 8.0) / (elapsedMs / 1000.0) / 1_000_000.0) * 10.0) / 10.0;
+            String quality = mbps >= 50 ? "4K Ultra Ready" : (mbps >= 15 ? "HD Ready" : (mbps >= 5 ? "Fair" : "Slow"));
+
+            res.put("ok", true);
+            res.put("pingMs", avgPing);
+            res.put("jitterMs", jitter);
+            res.put("downMbps", mbps);
+            res.put("quality", quality);
+            res.put("ts", System.currentTimeMillis());
+        } catch (Exception e) {
+            try {
+                res.put("ok", false);
+                res.put("error", e.getMessage() != null ? e.getMessage() : "network_error");
+            } catch (Exception ignored) {}
+        }
+        return res.toString();
+    }
+
+    // --- V7.0: PARENTAL PAUSE, 5-MIN WARNING & PIN ---
+
+    public String handleParentalAction(JSONObject req) {
+        if (req == null) return "{\"ok\":false}";
+        String act = req.optString("action", "");
+        String pin = req.optString("pin", "");
+        String savedPin = store.getParentPin();
+        try {
+            if ("set_pin".equals(act)) {
+                String oldPin = req.optString("oldPin", "");
+                if (!savedPin.isEmpty() && !savedPin.equals(oldPin)) {
+                    return "{\"ok\":false,\"error\":\"wrong_pin\"}";
+                }
+                boolean ok = store.setParentPin(pin);
+                notifyBoardChanged();
+                return "{\"ok\":" + ok + ",\"hasPin\":" + (!store.getParentPin().isEmpty()) + "}";
+            }
+            if (!savedPin.isEmpty() && !savedPin.equals(pin)) {
+                return "{\"ok\":false,\"error\":\"wrong_pin\"}";
+            }
+            if ("warn5".equals(act)) {
+                String msg = req.optString("message", "5-Minute Screen-Time Warning — wrap up soon!");
+                triggerAlert(msg, "Family Control");
+                return "{\"ok\":true}";
+            } else if ("home".equals(act)) {
+                triggerAlert("Returning to HomeOS...", "Family Control");
+                handlePower("home");
+                return "{\"ok\":true}";
+            } else if ("sleep".equals(act)) {
+                handlePower("sleep");
+                return "{\"ok\":true}";
+            }
+        } catch (Exception ignored) {}
+        return "{\"ok\":false}";
+    }
+
+    // --- V7.0: DAILY AUTOMATIONS SCHEDULER + WI-FI RECOVERY MONITOR ---
+
+    private String lastMorningFiredDay = "";
+    private String lastNightFiredDay = "";
+    private boolean lastWifiOnline = true;
+
+    public void triggerMorningBriefing() {
+        UiListener l = uiListener;
+        if (l != null) {
+            mainHandler.post(l::onMorningBriefing);
+        } else {
+            triggerAlert("Good Morning Davao! Open HomeOS for today's weather & bills.", "Morning Briefing");
+        }
+    }
+
+    private void startAutomationAndNetMonitor() {
+        Runnable tick = new Runnable() {
+            @Override public void run() {
+                try {
+                    // 1. Check scheduled Morning Briefing & Night Cinema Auto-Dim
+                    JSONObject au = store.getAutomationsObject();
+                    java.util.Calendar cal = java.util.Calendar.getInstance();
+                    String dayKey = cal.get(java.util.Calendar.YEAR) + "-" + cal.get(java.util.Calendar.DAY_OF_YEAR);
+                    String hhmm = String.format(java.util.Locale.US, "%02d:%02d",
+                        cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE));
+
+                    if (au.optBoolean("morningEnabled", true) && hhmm.equals(au.optString("morningTime", "07:00")) && !dayKey.equals(lastMorningFiredDay)) {
+                        lastMorningFiredDay = dayKey;
+                        triggerMorningBriefing();
+                    }
+                    if (au.optBoolean("nightEnabled", false) && hhmm.equals(au.optString("nightTime", "23:30")) && !dayKey.equals(lastNightFiredDay)) {
+                        lastNightFiredDay = dayKey;
+                        handlePower("sleep");
+                    }
+
+                    // 2. Wi-Fi drop & recovery monitor
+                    android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                    boolean online = false;
+                    if (cm != null) {
+                        android.net.NetworkInfo ni = cm.getActiveNetworkInfo();
+                        online = ni != null && ni.isConnected();
+                    }
+                    if (!lastWifiOnline && online) {
+                        triggerAlert("Wi-Fi Back Online · HomeOS Reconnected", "Network");
+                    }
+                    lastWifiOnline = online;
+                } catch (Exception ignored) {}
+                mainHandler.postDelayed(this, 60000);
+            }
+        };
+        mainHandler.postDelayed(tick, 15000);
     }
 }
