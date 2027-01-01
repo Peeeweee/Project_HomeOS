@@ -66,8 +66,144 @@
     transition: opacity 2.2s ease;
   }
   .cinema-photo-layer.show { opacity: 0.68; }
-  .cinema-photo-layer.kb-a { animation: kenBurnsA 38s ease-in-out infinite alternate; }
-  .cinema-photo-layer.kb-b { animation: kenBurnsB 38s ease-in-out infinite alternate; }
+  /* v7.0 Idle CPU Boost: static smooth crossfade instead of 60fps 1080p Ken Burns transform */
+  .cinema-photo-layer.kb-a, .cinema-photo-layer.kb-b { animation: none; }
+  body.tv-paused *, body.tv-paused *::before, body.tv-paused *::after { animation-play-state: paused !important; }
+
+  /* v7.0 Header Sticky Pills (Countdown & Karaoke Queue) */
+  .hud-chip {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(15, 20, 30, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 11.5px;
+    font-weight: 650;
+    color: #E2E8F0;
+    white-space: nowrap;
+  }
+  .hud-chip.show { display: inline-flex; }
+  .hud-chip.accent { border-color: rgba(16, 185, 129, 0.45); color: #A7F3D0; }
+
+  /* v7.0 Ambient Wall 3 Widget Modes (clock | frame | vinyl) */
+  .ambient.mode-clock .ambient-bg,
+  .ambient.mode-clock .ambient-scrim,
+  .ambient.mode-clock .amb-caption { opacity: 0 !important; visibility: hidden !important; }
+  .ambient.mode-clock { background: #000000 !important; }
+  .ambient.mode-clock .amb-clock { font-size: 152px !important; font-weight: 300 !important; letter-spacing: -0.05em !important; color: #FFFFFF !important; }
+  .ambient.mode-clock .amb-meta-line { font-size: 20px !important; color: #94A3B8 !important; letter-spacing: 0.04em; }
+
+  @keyframes vinylSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .ambient.mode-vinyl .ambient-bg { opacity: 0.14 !important; filter: blur(28px) saturate(1.2); }
+  .ambient.mode-vinyl .ambient-scrim { background: radial-gradient(circle at 50% 50%, rgba(10,13,20,0.45) 0%, #030407 78%) !important; }
+  .amb-vinyl-stage {
+    display: none;
+    position: relative;
+    z-index: 3;
+    width: 310px;
+    height: 310px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center, #11151E 0 33%, transparent 33.5%),
+      repeating-radial-gradient(circle at center, #080A0F 0px, #080A0F 3px, #121620 4px, #080A0F 5px);
+    border: 2px solid rgba(255,255,255,0.12);
+    box-shadow: 0 30px 90px rgba(0,0,0,0.92), inset 0 0 32px rgba(255,255,255,0.05);
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+  }
+  .ambient.open.mode-vinyl:not(.music-on) .amb-vinyl-stage { display: flex; }
+  .amb-vinyl-label {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: #101622;
+    border: 2px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    color: #F8FAFC;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+  }
+  .amb-vinyl-label::after {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #030407;
+    border: 2px solid rgba(255,255,255,0.3);
+    margin-top: 4px;
+  }
+  .ambient.open.mode-vinyl.music-on .amb-m-art {
+    border-radius: 50% !important;
+    border: 26px solid #090B10 !important;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.14), inset 0 0 0 6px rgba(255,255,255,0.06), 0 26px 70px rgba(0,0,0,0.9) !important;
+    animation: vinylSpin 14s linear infinite;
+  }
+
+  /* v7.0 Morning Briefing OLED Modal */
+  .morning-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 165;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(3, 5, 9, 0.88);
+  }
+  .morning-modal.open { display: flex; }
+  .morning-card {
+    width: min(760px, 86vw);
+    padding: 32px 36px;
+    border-radius: 22px;
+    background: #0A0D13;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 28px 80px rgba(0,0,0,0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .morning-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .morning-tile {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #111620;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .morning-k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; font-weight: 700; }
+  .morning-v { font-size: 22px; font-weight: 800; color: #F8FAFC; margin-top: 4px; letter-spacing: -0.02em; }
+  .morning-s { font-size: 12px; color: #94A3B8; margin-top: 2px; }
+
+  /* v7.0 Karaoke Queue Studio */
+  .karaoke-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 4px;
+  }
+  .karaoke-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #111620;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .karaoke-row.up-next { border-color: var(--accent); background: rgba(16,185,129,0.09); }
 
   .cinema-bg {
     position: fixed;
@@ -2779,11 +2915,11 @@
     flex-shrink: 0;
   }
 
-  /* GAME LAUNCHER CARDS INSIDE FAMILY -> GAMES TAB */
+  /* GAME LAUNCHER CARDS INSIDE FAMILY -> GAMES TAB (4-COLUMN SINGLE ROW, ZERO OVERLAP) */
   .game-launcher-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
     flex: 1;
     min-height: 0;
     align-items: stretch;
@@ -2792,11 +2928,12 @@
     background: rgba(11,14,21,0.92);
     border: 1px solid rgba(255,255,255,0.09);
     border-radius: 16px;
-    padding: 20px 22px;
+    padding: 16px 18px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     cursor: pointer;
+    overflow: hidden;
     transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
   }
   .game-launch-card.focused {
@@ -2805,10 +2942,10 @@
     transform: translateY(-4px);
     box-shadow: 0 18px 34px rgba(0,0,0,0.68);
   }
-  .glc-num { font-size: 10.5px; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
-  .glc-title { font-size: 22px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; margin-top: 6px; }
-  .glc-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-top: 8px; }
-  .glc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; font-size: 11px; color: #CBD5E1; font-weight: 650; }
+  .glc-num { font-size: 10px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+  .glc-title { font-size: 19px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; margin-top: 5px; line-height: 1.15; }
+  .glc-desc { font-size: 11.8px; color: var(--muted); line-height: 1.4; margin-top: 7px; }
+  .glc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 10.8px; color: #CBD5E1; font-weight: 650; }
 
   /* FULL-SCREEN LIVING-ROOM GAME STUDIO OVERLAY (100% VIEWPORT, ZERO CRAMPED BARS) */
   .game-fs {
@@ -3350,6 +3487,8 @@
         </nav>
       </div>
       <div class="status-right">
+        <span id="karaokeHudPill" class="hud-chip accent"></span>
+        <span id="countdownHudPill" class="hud-chip"></span>
         <span id="sleepBadge" class="weather" style="display:none;"></span>
         <span id="weatherText" class="weather">Davao · --°C</span>
         <span id="clockText" class="clock">12:00 AM</span>
@@ -3629,9 +3768,17 @@
               <div>
                 <div class="glc-num">03 · AUTO-SCORING QUIZ</div>
                 <div class="glc-title">Family Trivia Clash</div>
-                <div class="glc-desc">15 built-in quiz sets (150 questions · 1 pt each + 5 pt Bonus Round), 3D PBR Finale Podium, streaks &amp; reactions.</div>
+                <div class="glc-desc">35 built-in witty quiz sets (350 questions · 1 pt each + 5 pt Bonus Round), 3D PBR Finale Podium, streaks &amp; reactions.</div>
               </div>
               <div class="glc-foot"><span>35 Sets · 15 Players</span><span style="color:var(--accent);">Press OK →</span></div>
+            </div>
+            <div class="game-launch-card" data-launch-game="karaoke">
+              <div>
+                <div class="glc-num">04 · LIVING-ROOM KTV</div>
+                <div class="glc-title">Family Karaoke Queue</div>
+                <div class="glc-desc">Phones add songs in 1 tap from :3850. Auto-launches native YouTube TV karaoke videos right from your shared queue!</div>
+              </div>
+              <div class="glc-foot"><span id="karaokeCardCount">0 songs queued</span><span style="color:var(--accent);">Press OK →</span></div>
             </div>
           </div>
 
@@ -3876,6 +4023,7 @@
     <div id="ambCaption" class="amb-caption"></div>
 
     <div id="ambInner" class="ambient-inner">
+      <div class="amb-vinyl-stage"><div class="amb-vinyl-label"><span>HOMEOS</span></div></div>
       <div id="ambClock" class="amb-clock">12:00</div>
       <div id="ambMetaLine" class="amb-meta-line">Davao City</div>
       <div id="ambCd" class="amb-cd"></div>
@@ -4121,6 +4269,57 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- FULL-SCREEN GAME 4: FAMILY KARAOKE QUEUE STUDIO -->
+      <div id="gamePane-karaoke" class="game-pane">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div>
+            <div class="bill-stat-k" style="color:var(--accent);">LIVING-ROOM KTV QUEUE · ADD SONGS FROM :3850</div>
+            <div id="karaokeStudioSub" style="font-size:15px;color:#CBD5E1;margin-top:2px;">Queue OPM &amp; Pop karaoke hits from any phone — launches directly in YouTube TV!</div>
+          </div>
+          <div class="game-actions">
+            <div id="btnKaraokePlayNext" class="g-btn primary">Sing Next on YouTube TV</div>
+            <div id="btnKaraokeClear" class="g-btn">Clear Queue</div>
+          </div>
+        </div>
+        <div id="karaokeQueueList" class="karaoke-list">
+          <div class="empty-state">No songs queued yet. Open :3850 on your phone → Play → Family Karaoke to add songs in 1 tap!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v7.0 MORNING BRIEFING OLED MODAL -->
+  <div id="morningModal" class="morning-modal">
+    <div class="morning-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div class="bill-stat-k" style="color:var(--accent);">HOMEOS MORNING BRIEFING · DAVAO CITY</div>
+          <div id="morningTitle" style="font-size:32px;font-weight:800;color:#FFF;letter-spacing:-0.03em;margin-top:4px;">Good Morning</div>
+        </div>
+        <div id="morningTime" style="font-size:28px;font-weight:800;color:#F8FAFC;font-variant-numeric:tabular-nums;">7:00 AM</div>
+      </div>
+      <div class="morning-grid">
+        <div class="morning-tile">
+          <div class="morning-k">Davao Weather</div>
+          <div id="mWxVal" class="morning-v">--°C</div>
+          <div id="mWxSub" class="morning-s">Checking forecast...</div>
+        </div>
+        <div class="morning-tile">
+          <div class="morning-k">USD → PHP Rate</div>
+          <div id="mFxVal" class="morning-v">₱--</div>
+          <div id="mCdSub" class="morning-s">No countdowns yet</div>
+        </div>
+        <div class="morning-tile">
+          <div class="morning-k">Bills &amp; Chores</div>
+          <div id="mBillsVal" class="morning-v">0 unpaid</div>
+          <div id="mBillsSub" class="morning-s">All clear today</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#94A3B8;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
+        <span>Press OK or BACK to dismiss</span>
+        <span>Scheduled daily in :3850 → Setup</span>
       </div>
     </div>
   </div>
@@ -5326,6 +5525,45 @@
     const notes = Array.isArray(board.notes) ? board.notes : [];
     const countdowns = Array.isArray(board.countdowns) ? board.countdowns : [];
     nextCountdownText = countdowns.length > 0 ? (countdowns[0].title + ' · ' + daysUntil(countdowns[0].date)) : '';
+    const cdPill = document.getElementById('countdownHudPill');
+    if (cdPill) {
+      cdPill.textContent = nextCountdownText;
+      cdPill.classList.toggle('show', !!nextCountdownText);
+    }
+
+    // v7.0 Ambient Wall Widget Mode (clock | frame | vinyl)
+    if (board.ambientWidget) applyAmbientWidgetMode(board.ambientWidget);
+
+    // v7.0 Family Karaoke Queue rendering
+    const kQueue = Array.isArray(board.karaoke) ? board.karaoke : [];
+    const kPill = document.getElementById('karaokeHudPill');
+    if (kPill) {
+      kPill.textContent = kQueue.length > 0 ? ('Karaoke · ' + kQueue.length + ' queued') : '';
+      kPill.classList.toggle('show', kQueue.length > 0);
+    }
+    const kCardCount = document.getElementById('karaokeCardCount');
+    if (kCardCount) kCardCount.textContent = kQueue.length + (kQueue.length === 1 ? ' song queued' : ' songs queued');
+    const kList = document.getElementById('karaokeQueueList');
+    if (kList) {
+      kList.innerHTML = '';
+      if (kQueue.length === 0) {
+        kList.innerHTML = '<div class="empty-state">No songs queued yet. Open :3850 on your phone → Play → Family Karaoke to add songs in 1 tap!</div>';
+      } else {
+        kQueue.forEach((song, idx) => {
+          const row = document.createElement('div');
+          row.className = 'karaoke-row' + (idx === 0 ? ' up-next' : '');
+          const left = document.createElement('div');
+          left.innerHTML = '<div style="font-size:15px;font-weight:750;color:#FFF;">' + (idx === 0 ? 'UP NEXT · ' : ('#' + (idx + 1) + ' · ')) + escapeHtml(song.title || '') + '</div>'
+            + '<div style="font-size:12px;color:#94A3B8;margin-top:2px;">Requested by ' + escapeHtml(song.singer || 'Family') + '</div>';
+          const badge = document.createElement('span');
+          badge.className = 'action-sub';
+          badge.textContent = idx === 0 ? 'Press Sing Next →' : 'Queued';
+          row.appendChild(left);
+          row.appendChild(badge);
+          kList.appendChild(row);
+        });
+      }
+    }
 
     const openGroceries = groceries.filter(g => !g.done).length;
     const doneGroceries = groceries.length - openGroceries;
@@ -5590,6 +5828,8 @@
       gameFsRows.push([document.getElementById('btnHenyoPopQueue'), document.getElementById('btnHenyoQuick'), document.getElementById('btnHenyoWon'), document.getElementById('btnHenyoReset')]);
     } else if (activeGameTab === 'ulam') {
       gameFsRows.push([document.getElementById('btnUlamSpin')]);
+    } else if (activeGameTab === 'karaoke') {
+      gameFsRows.push([document.getElementById('btnKaraokePlayNext'), document.getElementById('btnKaraokeClear')]);
     } else if (activeGameTab === 'trivia') {
       gameFsRows.push(Array.from(document.querySelectorAll('#triviaSetBar .fam-subbtn')));
       const st = latestGameState && latestGameState.trivia ? latestGameState.trivia.status : 'idle';
@@ -5606,7 +5846,7 @@
   function openGameFullscreen(g) {
     activeGameTab = g || 'henyo';
     gameFsOpen = true;
-    const titles = { henyo: 'Pinoy Henyo Studio', ulam: 'Ma, Anong Ulam? Roulette', trivia: 'Family Trivia Clash (Auto-Score)' };
+    const titles = { henyo: 'Pinoy Henyo Studio', ulam: 'Ma, Anong Ulam? Roulette', trivia: 'Family Trivia Clash (Auto-Score)', karaoke: 'Family Karaoke Studio (YouTube TV)' };
     document.getElementById('gfsTitle').textContent = titles[activeGameTab] || 'Living-Room Games';
     document.querySelectorAll('#gameFsOverlay .game-pane').forEach(p => p.classList.toggle('active', p.id === ('gamePane-' + activeGameTab)));
     document.getElementById('gameFsOverlay').classList.add('open');
@@ -5632,6 +5872,54 @@
   });
   document.getElementById('btnExitGameFs').addEventListener('click', () => { playUiTick('back'); closeGameFullscreen(); });
   document.getElementById('btnTriviaSurprise').addEventListener('click', pickRandomUnplayedSet);
+  document.getElementById('btnKaraokePlayNext').addEventListener('click', () => {
+    if (!window.HomeOSBridge || !HomeOSBridge.karaokeAction) return;
+    playUiTick('open');
+    HomeOSBridge.karaokeAction(JSON.stringify({ action: 'play_next' }));
+    refreshBoard();
+  });
+  document.getElementById('btnKaraokeClear').addEventListener('click', () => {
+    if (!window.HomeOSBridge || !HomeOSBridge.karaokeAction) return;
+    playUiTick('back');
+    HomeOSBridge.karaokeAction(JSON.stringify({ action: 'clear' }));
+    refreshBoard();
+  });
+
+  function applyAmbientWidgetMode(mode) {
+    const ov = document.getElementById('ambientOverlay');
+    if (!ov) return;
+    const m = (mode === 'clock' || mode === 'vinyl') ? mode : 'frame';
+    ov.dataset.wmode = m;
+    ov.classList.remove('mode-clock', 'mode-frame', 'mode-vinyl');
+    ov.classList.add('mode-' + m);
+  }
+
+  // v7.0 Morning Briefing Modal & Idle CPU Pause
+  let morningOpen = false;
+  window.openMorningBriefing = function () {
+    morningOpen = true;
+    const now = new Date();
+    document.getElementById('morningTime').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    document.getElementById('mWxVal').textContent = document.getElementById('wxTemp') ? document.getElementById('wxTemp').textContent : '--°C';
+    document.getElementById('mWxSub').textContent = (document.getElementById('wxCond') ? document.getElementById('wxCond').textContent : '') + ' · ' + (document.getElementById('wxRainNow') ? document.getElementById('wxRainNow').textContent : '');
+    const fxEl = document.getElementById('fxText');
+    document.getElementById('mFxVal').textContent = fxEl ? fxEl.textContent.replace('USD ', '') : '₱--';
+    document.getElementById('mCdSub').textContent = nextCountdownText || 'No countdowns pinned';
+    const unpaid = (latestBoardData && Array.isArray(latestBoardData.bills)) ? latestBoardData.bills.filter(b => !b.paid).length : 0;
+    document.getElementById('mBillsVal').textContent = unpaid + ' unpaid';
+    document.getElementById('mBillsSub').textContent = unpaid > 0 ? 'Check Family → Bills' : 'All bills paid!';
+    document.getElementById('morningModal').classList.add('open');
+    playUiTick('open');
+  };
+  function closeMorningBriefing() {
+    morningOpen = false;
+    document.getElementById('morningModal').classList.remove('open');
+    playUiTick('back');
+  }
+
+  window.onHomePause = function () {
+    document.body.classList.add('tv-paused');
+  };
 
   // --- STUDIO GAME AUDIO EFFECTS (TICKS, URGENT COUNTDOWN, BUZZER, FANFARE) ---
   function playGameSfx(kind) {
@@ -7195,6 +7483,7 @@
   window.refreshHome = loadAppsAndStats;
   // Instant 0ms resume: updates only lightweight telemetry/clock without wiping or rebuilding app shelves!
   window.onHomeResume = function () {
+    document.body.classList.remove('tv-paused');
     updateClock();
     applyDavaoDayNight();
     if (window.HomeOSBridge && HomeOSBridge.getQuickStats) {
@@ -7544,9 +7833,23 @@
   function triggerSpeedTest() {
     if (!window.HomeOSBridge) return;
     document.getElementById('speedBtnSub').textContent = 'Testing...';
-    document.getElementById('sysSpeedVal').textContent = 'Speed Test: Downloading 5 MB...';
-    HomeOSBridge.runSpeedTest();
+    document.getElementById('sysSpeedVal').textContent = 'Speed Test: Measuring Ping & 4 MB...';
+    if (HomeOSBridge.runFullSpeedTest) HomeOSBridge.runFullSpeedTest();
+    else HomeOSBridge.runSpeedTest();
   }
+
+  window.onFullSpeedTestResult = function (r) {
+    if (!r) return;
+    if (r.ok) {
+      document.getElementById('speedBtnSub').textContent = r.downMbps + ' Mbps';
+      document.getElementById('sysPingVal').textContent = r.pingMs + ' ms';
+      document.getElementById('sysSpeedVal').textContent = r.downMbps + ' Mbps · ' + (r.quality || 'Ready');
+      document.getElementById('sysPingSub').textContent = 'Ping ' + r.pingMs + 'ms · Jitter ' + r.jitterMs + 'ms (Cloudflare)';
+    } else {
+      document.getElementById('speedBtnSub').textContent = 'Retry';
+      document.getElementById('sysSpeedVal').textContent = 'Speed Test: Unreachable';
+    }
+  };
 
   window.onSpeedTestResult = function (r) {
     if (!r) return;
@@ -7683,8 +7986,21 @@
     clearTimeout(navBusyTimer);
     navBusyTimer = setTimeout(() => document.body.classList.remove('nav-busy'), 500);
     if (blackoutOpen) { e.preventDefault(); window.setBlackoutSleep(false); return; }
+    if (morningOpen) { e.preventDefault(); closeMorningBriefing(); return; }
     if (timerAlarmOpen) { e.preventDefault(); closeTimerAlarm(); return; }
-    if (ambientOpen) { e.preventDefault(); closeAmbient(); return; }
+    if (ambientOpen) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const modes = ['frame', 'clock', 'vinyl'];
+        const cur = document.getElementById('ambientOverlay').dataset.wmode || 'frame';
+        const next = modes[(modes.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : 2)) % modes.length];
+        applyAmbientWidgetMode(next);
+        if (window.HomeOSBridge && HomeOSBridge.setAmbientWidget) HomeOSBridge.setAmbientWidget(next);
+        showToast('Ambient Mode: ' + (next === 'clock' ? 'Minimal Clock' : next === 'vinyl' ? 'Vinyl Record' : 'Family Frame'));
+        return;
+      }
+      e.preventDefault(); closeAmbient(); return;
+    }
     if (confirmOpen) {
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); confirmFocusIdx = (confirmFocusIdx + 1) % 2; playUiTick('move'); renderFocus(); }
       else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmBtns[confirmFocusIdx].click(); }
@@ -7810,6 +8126,7 @@
 
   window.handleBack = function () {
     playUiTick('back');
+    if (morningOpen) { closeMorningBriefing(); return "handled"; }
     if (pbrOpen) { closePbrWinnerStage(); return "handled"; }
     if (gameFsOpen) { closeGameFullscreen(); return "handled"; }
     if (confirmOpen) { closeConfirmDialog(); return "handled"; }
