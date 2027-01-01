@@ -38,6 +38,10 @@ public class HomeStore {
     private static final String KEY_HALL_OF_FAME = "hall_of_fame";
     private static final String KEY_ACTIVE_PHOTO = "active_ambient_photo";
     private static final String KEY_PHOTO_CYCLE = "ambient_photo_cycle";
+    private static final String KEY_KARAOKE = "karaoke_queue";
+    private static final String KEY_AUTOMATIONS = "daily_automations";
+    private static final String KEY_AMBIENT_WIDGET = "ambient_widget_mode";
+    private static final String KEY_PARENT_PIN = "parent_pin";
 
     private static final int MAX_GROCERIES = 40;
     private static final int MAX_NOTES = 12;
@@ -227,6 +231,13 @@ public class HomeStore {
             o.put("groceries", loadArray(KEY_GROCERIES));
             o.put("notes", loadArray(KEY_NOTES));
             o.put("countdowns", loadArray(KEY_COUNTDOWNS));
+            o.put("watchlist", loadArray(KEY_WATCHLIST));
+            o.put("bills", loadArray(KEY_BILLS));
+            o.put("pinnedLinks", loadArray(KEY_PINNED_LINKS));
+            o.put("karaoke", loadArray(KEY_KARAOKE));
+            o.put("automations", getAutomationsObject());
+            o.put("ambientWidget", getAmbientWidgetMode());
+            o.put("hallOfFame", new JSONObject(prefs.getString(KEY_HALL_OF_FAME, "{}")));
             o.put("deviceNames", getDeviceNamesObject());
             o.put("accent", getAccent());
         } catch (Exception ignored) {}
@@ -240,6 +251,13 @@ public class HomeStore {
             if (o.has("groceries")) ed.putString(KEY_GROCERIES, o.getJSONArray("groceries").toString());
             if (o.has("notes")) ed.putString(KEY_NOTES, o.getJSONArray("notes").toString());
             if (o.has("countdowns")) ed.putString(KEY_COUNTDOWNS, o.getJSONArray("countdowns").toString());
+            if (o.has("watchlist")) ed.putString(KEY_WATCHLIST, o.getJSONArray("watchlist").toString());
+            if (o.has("bills")) ed.putString(KEY_BILLS, o.getJSONArray("bills").toString());
+            if (o.has("pinnedLinks")) ed.putString(KEY_PINNED_LINKS, o.getJSONArray("pinnedLinks").toString());
+            if (o.has("karaoke")) ed.putString(KEY_KARAOKE, o.getJSONArray("karaoke").toString());
+            if (o.has("automations")) ed.putString(KEY_AUTOMATIONS, o.getJSONObject("automations").toString());
+            if (o.has("ambientWidget")) ed.putString(KEY_AMBIENT_WIDGET, clean(o.optString("ambientWidget", "frame"), 16));
+            if (o.has("hallOfFame")) ed.putString(KEY_HALL_OF_FAME, o.getJSONObject("hallOfFame").toString());
             if (o.has("deviceNames")) ed.putString(KEY_DEVICE_NAMES, o.getJSONObject("deviceNames").toString());
             if (o.has("accent")) ed.putString(KEY_ACCENT, o.optString("accent", "emerald"));
             ed.apply();
@@ -260,6 +278,10 @@ public class HomeStore {
             root.put("photos", listPhotosArray());
             root.put("activePhotoId", getActivePhotoId());
             root.put("photoAutoCycle", isPhotoAutoCycle());
+            root.put("ambientWidget", getAmbientWidgetMode());
+            root.put("karaoke", loadArray(KEY_KARAOKE));
+            root.put("automations", getAutomationsObject());
+            root.put("hasParentPin", !getParentPin().isEmpty());
             root.put("castHistory", loadArray(KEY_CAST_HISTORY));
             root.put("pinnedLinks", loadArray(KEY_PINNED_LINKS));
             root.put("watchlist", loadArray(KEY_WATCHLIST));
@@ -1188,5 +1210,133 @@ public class HomeStore {
             for (int i = 0; i < list.size() && i < 15; i++) out.put(list.get(i));
         } catch (Exception ignored) {}
         return out;
+    }
+
+    // --- FAMILY KARAOKE QUEUE ---
+
+    public synchronized JSONArray addKaraokeSong(String title, String singer) {
+        String t = clean(title, 90);
+        String s = clean(singer, 24);
+        if (s.isEmpty()) s = "Family";
+        if (t.isEmpty()) return loadArray(KEY_KARAOKE);
+        try {
+            JSONArray arr = loadArray(KEY_KARAOKE);
+            JSONObject item = new JSONObject();
+            item.put("id", "k_" + System.currentTimeMillis() + "_" + (int) (Math.random() * 900));
+            item.put("title", t);
+            item.put("singer", s);
+            item.put("ts", System.currentTimeMillis());
+            arr.put(item);
+            // Keep max 30 songs in queue
+            JSONArray trimmed = new JSONArray();
+            int start = Math.max(0, arr.length() - 30);
+            for (int i = start; i < arr.length(); i++) trimmed.put(arr.get(i));
+            saveArray(KEY_KARAOKE, trimmed);
+            return trimmed;
+        } catch (Exception e) {
+            return loadArray(KEY_KARAOKE);
+        }
+    }
+
+    public synchronized JSONObject popKaraokeSong() {
+        try {
+            JSONArray arr = loadArray(KEY_KARAOKE);
+            if (arr.length() == 0) return null;
+            JSONObject first = arr.getJSONObject(0);
+            JSONArray next = new JSONArray();
+            for (int i = 1; i < arr.length(); i++) next.put(arr.get(i));
+            saveArray(KEY_KARAOKE, next);
+            return first;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public synchronized boolean deleteKaraokeSong(String id) {
+        if (id == null || id.isEmpty()) return false;
+        try {
+            JSONArray arr = loadArray(KEY_KARAOKE);
+            JSONArray next = new JSONArray();
+            boolean removed = false;
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                if (id.equals(o.optString("id"))) { removed = true; continue; }
+                next.put(o);
+            }
+            if (removed) saveArray(KEY_KARAOKE, next);
+            return removed;
+        } catch (Exception e) { return false; }
+    }
+
+    public synchronized void clearKaraokeQueue() {
+        saveArray(KEY_KARAOKE, new JSONArray());
+    }
+
+    // --- DAILY AUTOMATIONS (MORNING BRIEFING & NIGHT CINEMA DIM) ---
+
+    public synchronized JSONObject getAutomationsObject() {
+        JSONObject def = new JSONObject();
+        try {
+            JSONObject saved = new JSONObject(prefs.getString(KEY_AUTOMATIONS, "{}"));
+            def.put("morningEnabled", saved.optBoolean("morningEnabled", true));
+            def.put("morningTime", clean(saved.optString("morningTime", "07:00"), 5));
+            def.put("nightEnabled", saved.optBoolean("nightEnabled", false));
+            def.put("nightTime", clean(saved.optString("nightTime", "23:30"), 5));
+            def.put("quakeAlerts", saved.optBoolean("quakeAlerts", true));
+        } catch (Exception ignored) {}
+        return def;
+    }
+
+    public synchronized JSONObject saveAutomations(JSONObject req) {
+        try {
+            JSONObject cur = getAutomationsObject();
+            if (req.has("morningEnabled")) cur.put("morningEnabled", req.optBoolean("morningEnabled"));
+            if (req.has("morningTime")) {
+                String mt = clean(req.optString("morningTime", "07:00"), 5);
+                if (mt.matches("\\d{2}:\\d{2}")) cur.put("morningTime", mt);
+            }
+            if (req.has("nightEnabled")) cur.put("nightEnabled", req.optBoolean("nightEnabled"));
+            if (req.has("nightTime")) {
+                String nt = clean(req.optString("nightTime", "23:30"), 5);
+                if (nt.matches("\\d{2}:\\d{2}")) cur.put("nightTime", nt);
+            }
+            if (req.has("quakeAlerts")) cur.put("quakeAlerts", req.optBoolean("quakeAlerts"));
+            prefs.edit().putString(KEY_AUTOMATIONS, cur.toString()).apply();
+            return cur;
+        } catch (Exception e) {
+            return getAutomationsObject();
+        }
+    }
+
+    // --- AMBIENT WALL WIDGET MODE (clock | frame | vinyl) ---
+
+    public synchronized String getAmbientWidgetMode() {
+        String m = prefs.getString(KEY_AMBIENT_WIDGET, "frame");
+        if (!"clock".equals(m) && !"frame".equals(m) && !"vinyl".equals(m)) return "frame";
+        return m;
+    }
+
+    public synchronized String setAmbientWidgetMode(String mode) {
+        String m = clean(mode, 12).toLowerCase();
+        if (!"clock".equals(m) && !"frame".equals(m) && !"vinyl".equals(m)) m = "frame";
+        prefs.edit().putString(KEY_AMBIENT_WIDGET, m).apply();
+        return m;
+    }
+
+    // --- OPTIONAL 4-DIGIT PARENT PIN ---
+
+    public synchronized String getParentPin() {
+        return prefs.getString(KEY_PARENT_PIN, "");
+    }
+
+    public synchronized boolean setParentPin(String pin) {
+        String p = clean(pin, 6);
+        if (p.isEmpty()) {
+            prefs.edit().remove(KEY_PARENT_PIN).apply();
+            return true;
+        }
+        if (!p.matches("\\d{4}")) return false;
+        prefs.edit().putString(KEY_PARENT_PIN, p).apply();
+        return true;
     }
 }
