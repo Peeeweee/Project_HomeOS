@@ -62,13 +62,20 @@ public class HomeOSDaemonService extends Service {
         void onTimerAlarm(String label);
         void onMorningBriefing();
         void onRemoteNavKey(String key);
+        void onOpenKaraokeStudio();
     }
 
     private static volatile HomeOSDaemonService instance;
     private static volatile UiListener uiListener;
 
     public static HomeOSDaemonService getInstance() { return instance; }
-    public static void setUiListener(UiListener l) { uiListener = l; }
+    public static void setUiListener(UiListener l) {
+        uiListener = l;
+        HomeOSDaemonService svc = instance;
+        if (svc != null && svc.mainHandler != null) {
+            svc.mainHandler.post(svc::syncFloatingTimerOverlay);
+        }
+    }
 
     private Handler mainHandler;
     private HomeStore store;
@@ -85,6 +92,19 @@ public class HomeOSDaemonService extends Service {
     private Runnable hideOverlayRunnable;
     private Runnable sleepTimerRunnable;
     private long sleepTimerEndMs = 0;
+    private volatile boolean isBlackoutSleeping = false;
+
+    // System-wide Floating OLED Timer Pill (visible over YouTube / Crunchyroll / Netflix / ANY app!)
+    private View timerOverlayView;
+    private TextView timerOverlayText;
+    private Runnable timerOverlayTicker;
+    private volatile String cachedDavaoWx = "Davao";
+
+    // Karaoke Auto-Return to Karaoke Studio when YouTube TV song finishes!
+    private volatile boolean karaokeSessionActive = false;
+    private volatile boolean karaokeSeenPlaying = false;
+    private volatile long karaokeStartedAtMs = 0L;
+    private Runnable karaokeReturnTask;
 
     // System-wide Ambient Photo Overlay over Crunchyroll / YouTube / Spotify / Netflix
     private View ambientPhotoOverlayView;
@@ -227,6 +247,15 @@ public class HomeOSDaemonService extends Service {
             @Override public String onParentalAction(JSONObject data) {
                 return handleParentalAction(data);
             }
+            @Override public String onCheckOta() {
+                return checkOtaReleaseSync();
+            }
+            @Override public String onInstallOta(JSONObject data) {
+                return installOtaApkSync(data);
+            }
+            @Override public String onSmartCommand(String text) {
+                return handleSmartCommand(text);
+            }
         });
         homeServer.start();
         startAutomationAndNetMonitor();
@@ -263,6 +292,7 @@ public class HomeOSDaemonService extends Service {
                 mainHandler.post(() -> l.onMediaChanged(unified));
             }
             handleAmbientAutoMediaState(unified);
+            checkKaraokeSongFinished(unified);
         });
     }
 
@@ -284,6 +314,7 @@ public class HomeOSDaemonService extends Service {
         if (watchMonitor != null) watchMonitor.stop();
         if (spotifySync != null) spotifySync.stop();
         removeOverlay();
+        removeFloatingTimerOverlay();
         removeAmbientPhotoOverlay();
         instance = null;
         super.onDestroy();
@@ -329,6 +360,14 @@ public class HomeOSDaemonService extends Service {
     public void notifyBoardChanged() {
         UiListener l = uiListener;
         if (l != null) mainHandler.post(l::onBoardChanged);
+        if (homeServer != null && store != null) {
+            new Thread(() -> {
+                try {
+                    String json = store.getBoardJson(HomeServer.getLocalIpAddress(), HomeServer.PORT);
+                    homeServer.broadcastSse("board", json);
+                } catch (Exception ignored) {}
+            }, "HomeOS-SsePush").start();
+        }
     }
 
     public void scanLan() {
@@ -344,8 +383,17 @@ public class HomeOSDaemonService extends Service {
     public void handlePower(String action) {
         mainHandler.post(() -> {
             if ("wake".equals(action)) {
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                boolean alreadyAwake = pm != null && pm.isInteractive();
+                // CRITICAL GUARD: If TV screen is ALREADY on and NOT in blackout sleep,
+                // never hijack the foreground app (YouTube/Netflix/Crunchyroll) on a redundant
+                // Alexa/SinricPro "On" sync!
+                if (alreadyAwake && !isBlackoutSleeping) {
+                    android.util.Log.i("HomeOSDaemon", "Ignored redundant wake — TV is already awake");
+                    return;
+                }
+                isBlackoutSleeping = false;
                 try {
-                    PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                     if (pm != null) {
                         PowerManager.WakeLock wl = pm.newWakeLock(
                             PowerManager.FULL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE,
@@ -358,12 +406,14 @@ public class HomeOSDaemonService extends Service {
                 if (l != null) l.onSleepMode(false);
                 triggerAlert("TV Awakened", "Remote");
             } else if ("sleep".equals(action)) {
+                isBlackoutSleeping = true;
                 bringHomeOSToFront();
                 mainHandler.postDelayed(() -> {
                     UiListener l = uiListener;
                     if (l != null) l.onSleepMode(true);
                 }, 250);
             } else if ("home".equals(action)) {
+                isBlackoutSleeping = false;
                 bringHomeOSToFront();
             }
         });
@@ -875,7 +925,10 @@ public class HomeOSDaemonService extends Service {
         UiListener l = uiListener;
         if (l != null) {
             mainHandler.post(() -> l.onAlert("Timer started: " + finalLabel + " (" + durTxt + ")", "Timer"));
+        } else {
+            mainHandler.post(() -> showSystemOverlayBanner("Timer Started: " + finalLabel + " (" + durTxt + ")", "HOMEOS TIMER"));
         }
+        mainHandler.post(this::syncFloatingTimerOverlay);
         return getNamedTimersJson();
     }
 
@@ -887,6 +940,7 @@ public class HomeOSDaemonService extends Service {
             }
         }
         notifyTimersChanged();
+        mainHandler.post(this::syncFloatingTimerOverlay);
         return getNamedTimersJson();
     }
 
@@ -894,6 +948,141 @@ public class HomeOSDaemonService extends Service {
         String json = getNamedTimersJson();
         UiListener l = uiListener;
         if (l != null) mainHandler.post(() -> l.onTimersChanged(json));
+        if (mainHandler != null) mainHandler.post(this::syncFloatingTimerOverlay);
+    }
+
+    /**
+     * System-wide click-through OLED Floating Timer Pill that stays visible
+     * over YouTube, Crunchyroll, Netflix, Spotify, or ANY foreground app!
+     */
+    private void syncFloatingTimerOverlay() {
+        // Hide system overlay when no timers are active OR when HomeOS itself is in front
+        if (namedTimers.isEmpty() || uiListener != null) {
+            removeFloatingTimerOverlay();
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !android.provider.Settings.canDrawOverlays(this)) {
+            return;
+        }
+        if (timerOverlayView == null) {
+            try {
+                WindowManager wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
+                if (wm == null) return;
+                float dens = getResources().getDisplayMetrics().density;
+                LinearLayout pill = new LinearLayout(this);
+                pill.setOrientation(LinearLayout.HORIZONTAL);
+                pill.setGravity(Gravity.CENTER_VERTICAL);
+                int padH = Math.round(16 * dens);
+                int padV = Math.round(9 * dens);
+                pill.setPadding(padH, padV, padH, padV);
+
+                GradientDrawable bg = new GradientDrawable();
+                bg.setColor(0xEB080B11);
+                bg.setCornerRadius(999 * dens);
+                bg.setStroke(Math.max(1, Math.round(1.2f * dens)), 0x9910B981);
+                pill.setBackground(bg);
+
+                TextView tv = new TextView(this);
+                tv.setTextColor(0xFFF8FAFC);
+                tv.setTextSize(14);
+                tv.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+                pill.addView(tv);
+
+                int type = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                    : WindowManager.LayoutParams.TYPE_PHONE;
+                WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    type,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                    PixelFormat.TRANSLUCENT
+                );
+                lp.gravity = Gravity.TOP | Gravity.END;
+                lp.x = Math.round(36 * dens);
+                lp.y = Math.round(26 * dens);
+
+                wm.addView(pill, lp);
+                timerOverlayView = pill;
+                timerOverlayText = tv;
+            } catch (Exception ignored) {
+                return;
+            }
+        }
+        if (timerOverlayTicker == null) {
+            timerOverlayTicker = new Runnable() {
+                @Override public void run() {
+                    if (namedTimers.isEmpty() || uiListener != null || timerOverlayText == null) {
+                        removeFloatingTimerOverlay();
+                        return;
+                    }
+                    NamedTimer soonest = null;
+                    for (NamedTimer nt : namedTimers.values()) {
+                        if (soonest == null || nt.endMs < soonest.endMs) soonest = nt;
+                    }
+                    if (soonest == null) {
+                        removeFloatingTimerOverlay();
+                        return;
+                    }
+                    long remSec = Math.max(0, (soonest.endMs - System.currentTimeMillis() + 999L) / 1000L);
+                    long mm = remSec / 60;
+                    long ss = remSec % 60;
+                    String clock = String.format(java.util.Locale.US, "%02d:%02d", mm, ss);
+                    String extra = namedTimers.size() > 1 ? (" +" + (namedTimers.size() - 1)) : "";
+                    timerOverlayText.setText("● " + soonest.label + " · " + clock + extra);
+                    timerOverlayText.setTextColor(remSec <= 10 ? 0xFFFCD34D : 0xFFF8FAFC);
+                    mainHandler.postDelayed(this, 1000L);
+                }
+            };
+            mainHandler.post(timerOverlayTicker);
+        }
+    }
+
+    private void removeFloatingTimerOverlay() {
+        if (timerOverlayTicker != null) {
+            mainHandler.removeCallbacks(timerOverlayTicker);
+            timerOverlayTicker = null;
+        }
+        if (timerOverlayView != null) {
+            try {
+                WindowManager wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
+                if (wm != null) wm.removeView(timerOverlayView);
+            } catch (Exception ignored) {}
+            timerOverlayView = null;
+            timerOverlayText = null;
+        }
+    }
+
+    private String buildLiveAmbientHudLine() {
+        String clk = new java.text.SimpleDateFormat("h:mm a", java.util.Locale.US).format(new java.util.Date());
+        String wx = (cachedDavaoWx != null && !cachedDavaoWx.isEmpty()) ? cachedDavaoWx : "Davao";
+        return clk + "\n" + wx;
+    }
+
+    private void refreshDavaoWeatherAsync() {
+        new Thread(() -> {
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
+                    "https://api.open-meteo.com/v1/forecast?latitude=7.0731&longitude=125.6128&current=temperature_2m,weather_code&timezone=Asia%2FManila"
+                ).openConnection();
+                c.setConnectTimeout(4500);
+                c.setReadTimeout(4500);
+                try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream()))) {
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                    JSONObject cur = new JSONObject(sb.toString()).optJSONObject("current");
+                    if (cur != null) {
+                        int temp = (int) Math.round(cur.optDouble("temperature_2m", 28));
+                        cachedDavaoWx = "Davao · " + temp + "°C";
+                    }
+                } finally {
+                    c.disconnect();
+                }
+            } catch (Exception ignored) {}
+        }, "HomeOS-Wx").start();
     }
 
     /** Distinctive 3-burst ascending bell alarm melody over STREAM_MUSIC so it is audible across the room */
@@ -1359,11 +1548,12 @@ public class HomeOSDaemonService extends Service {
             }
             if (ambientPhotoLabelView != null) {
                 if (isFull) {
-                    String clk = new java.text.SimpleDateFormat("h:mm a", java.util.Locale.US).format(new java.util.Date());
-                    ambientPhotoLabelView.setText(clk);
+                    ambientPhotoLabelView.setGravity(Gravity.END);
+                    ambientPhotoLabelView.setText(buildLiveAmbientHudLine());
                     updateAmbientOverlayNowPlayingCard(null);
                 } else {
-                    ambientPhotoLabelView.setText("HomeOS · " + (idx + 1) + "/" + photos.length());
+                    String clk = new java.text.SimpleDateFormat("h:mm a", java.util.Locale.US).format(new java.util.Date());
+                    ambientPhotoLabelView.setText(clk);
                 }
             }
         } catch (Exception ignored) {}
@@ -1474,7 +1664,8 @@ public class HomeOSDaemonService extends Service {
                 String title = song.optString("title", "");
                 String singer = song.optString("singer", "Family");
                 triggerAlert("Now Singing: " + title + " — " + singer, "Karaoke");
-                mainHandler.post(() -> appManager.openTrailerInNativeApp(title + " karaoke"));
+                armKaraokeAutoReturn();
+                mainHandler.post(() -> appManager.searchYouTubeTv(title + " karaoke"));
                 return new JSONObject().put("ok", true).put("playing", song).toString();
             } else if ("play_one".equals(act)) {
                 String title = req.optString("title", "").trim();
@@ -1484,7 +1675,8 @@ public class HomeOSDaemonService extends Service {
                 notifyBoardChanged();
                 if (title.isEmpty()) return "{\"ok\":false}";
                 triggerAlert("Now Singing: " + title + " — " + singer, "Karaoke");
-                mainHandler.post(() -> appManager.openTrailerInNativeApp(title + " karaoke"));
+                armKaraokeAutoReturn();
+                mainHandler.post(() -> appManager.searchYouTubeTv(title + " karaoke"));
                 return "{\"ok\":true}";
             } else if ("delete".equals(act)) {
                 boolean ok = store.deleteKaraokeSong(req.optString("id", ""));
@@ -1530,11 +1722,11 @@ public class HomeOSDaemonService extends Service {
                 return handleVolume("mute");
             } else if ("search_yt".equals(key) && !text.isEmpty()) {
                 triggerAlert("Searching YouTube: " + text, "Phone Keyboard");
-                mainHandler.post(() -> appManager.openTrailerInNativeApp(text));
+                mainHandler.post(() -> appManager.searchYouTubeTv(text));
                 return "{\"ok\":true}";
             } else if ("search_karaoke".equals(key) && !text.isEmpty()) {
                 triggerAlert("Karaoke: " + text, "Phone Keyboard");
-                mainHandler.post(() -> appManager.openTrailerInNativeApp(text + " karaoke"));
+                mainHandler.post(() -> appManager.searchYouTubeTv(text + " karaoke"));
                 return "{\"ok\":true}";
             }
         } catch (Exception ignored) {}
@@ -1659,9 +1851,12 @@ public class HomeOSDaemonService extends Service {
     }
 
     private void startAutomationAndNetMonitor() {
+        refreshDavaoWeatherAsync();
         Runnable tick = new Runnable() {
+            int wxTick = 0;
             @Override public void run() {
                 try {
+                    if (++wxTick >= 15) { wxTick = 0; refreshDavaoWeatherAsync(); }
                     // 1. Check scheduled Morning Briefing & Night Cinema Auto-Dim
                     JSONObject au = store.getAutomationsObject();
                     java.util.Calendar cal = java.util.Calendar.getInstance();
@@ -1694,5 +1889,327 @@ public class HomeOSDaemonService extends Service {
             }
         };
         mainHandler.postDelayed(tick, 15000);
+    }
+
+    // --- A3: ONE-TAP OTA SELF-UPDATER (GITHUB RELEASES + DROPPED APK INSTALLER) ---
+
+    public String checkOtaReleaseSync() {
+        JSONObject out = new JSONObject();
+        try {
+            String curVer = "7.0.0";
+            try {
+                curVer = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception ignored) {}
+            out.put("ok", true);
+            out.put("currentVersion", curVer);
+
+            // List any .apk files already uploaded to Dropzone
+            JSONArray apks = new JSONArray();
+            java.io.File dir = ApkContentProvider.getDropzoneDir(this);
+            java.io.File[] files = dir.listFiles();
+            if (files != null) {
+                for (java.io.File f : files) {
+                    if (f.isFile() && f.getName().toLowerCase(java.util.Locale.US).endsWith(".apk")) {
+                        apks.put(new JSONObject().put("name", f.getName()).put("sizeKb", Math.max(1, f.length() / 1024L)));
+                    }
+                }
+            }
+            out.put("droppedApks", apks);
+
+            // Check GitHub Releases API (zero API key!)
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(
+                    "https://api.github.com/repos/Peeeweee/Project_HomeOS/releases/latest"
+                ).openConnection();
+                c.setConnectTimeout(5000);
+                c.setReadTimeout(5000);
+                c.setRequestProperty("Accept", "application/vnd.github+json");
+                c.setRequestProperty("User-Agent", "HomeOS-TV/" + curVer);
+                if (c.getResponseCode() == 200) {
+                    try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream()))) {
+                        StringBuilder sb = new StringBuilder();
+                        String line;
+                        while ((line = br.readLine()) != null) sb.append(line);
+                        JSONObject rel = new JSONObject(sb.toString());
+                        String tag = rel.optString("tag_name", "").replaceFirst("^[vV]", "");
+                        String apkUrl = "";
+                        JSONArray assets = rel.optJSONArray("assets");
+                        if (assets != null) {
+                            for (int i = 0; i < assets.length(); i++) {
+                                JSONObject a = assets.optJSONObject(i);
+                                if (a != null && a.optString("name", "").toLowerCase(java.util.Locale.US).endsWith(".apk")) {
+                                    apkUrl = a.optString("browser_download_url", "");
+                                    break;
+                                }
+                            }
+                        }
+                        out.put("latestVersion", tag);
+                        out.put("downloadUrl", apkUrl);
+                        out.put("hasUpdate", !tag.isEmpty() && !tag.equals(curVer) && !apkUrl.isEmpty());
+                        out.put("notes", rel.optString("name", ""));
+                    }
+                } else {
+                    out.put("latestVersion", curVer);
+                    out.put("hasUpdate", false);
+                }
+                c.disconnect();
+            } catch (Exception e) {
+                out.put("latestVersion", curVer);
+                out.put("hasUpdate", false);
+            }
+        } catch (Exception ignored) {}
+        return out.toString();
+    }
+
+    public String installOtaApkSync(JSONObject req) {
+        if (req == null) return "{\"ok\":false,\"error\":\"empty\"}";
+        try {
+            String fileName = req.optString("fileName", "").trim();
+            String url = req.optString("url", "").trim();
+            java.io.File dir = ApkContentProvider.getDropzoneDir(this);
+
+            if (fileName.isEmpty() && !url.isEmpty() && url.startsWith("https://")) {
+                fileName = "HomeOS-OTA-Update.apk";
+                java.io.File dest = new java.io.File(dir, fileName);
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(25000);
+                c.setInstanceFollowRedirects(true);
+                try (InputStream is = c.getInputStream(); java.io.FileOutputStream fos = new java.io.FileOutputStream(dest)) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = is.read(buf)) > 0) fos.write(buf, 0, n);
+                } finally {
+                    c.disconnect();
+                }
+            }
+
+            if (fileName.isEmpty() || !fileName.toLowerCase(java.util.Locale.US).endsWith(".apk")) {
+                return "{\"ok\":false,\"error\":\"invalid_apk\"}";
+            }
+            java.io.File target = new java.io.File(dir, fileName);
+            if (!target.exists()) return "{\"ok\":false,\"error\":\"not_found\"}";
+
+            final android.net.Uri apkUri = ApkContentProvider.uriForFileName(fileName);
+            final String fLabel = fileName;
+            mainHandler.post(() -> {
+                try {
+                    Intent install = new Intent(Intent.ACTION_VIEW);
+                    install.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                    install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(install);
+                    triggerAlert("Installing " + fLabel + " — press OK on TV", "OTA Updater");
+                } catch (Exception e) {
+                    triggerAlert("Install prompt failed: " + e.getMessage(), "OTA Updater");
+                }
+            });
+            return "{\"ok\":true,\"fileName\":\"" + fileName + "\"}";
+        } catch (Exception e) {
+            return "{\"ok\":false,\"error\":\"" + (e.getMessage() != null ? e.getMessage().replace("\"", "'") : "failed") + "\"}";
+        }
+    }
+
+    // --- B5: SMART VOICE & NATURAL-LANGUAGE COMMAND BAR ---
+
+    public String handleSmartCommand(String rawText) {
+        if (rawText == null || rawText.trim().isEmpty()) {
+            return "{\"ok\":false,\"reply\":\"Type or say a command\"}";
+        }
+        String text = rawText.trim();
+        String lower = text.toLowerCase(java.util.Locale.US);
+        try {
+            // 1. Living-Room Timers ("timer 15m rice", "set timer 30 seconds", "timer 5 min")
+            if (lower.contains("timer")) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)\\s*(s|sec|secs|second|seconds|m|min|mins|minute|minutes|h|hr|hour|hours)?").matcher(lower);
+                if (m.find()) {
+                    int n = Integer.parseInt(m.group(1));
+                    String unit = m.group(2) != null ? m.group(2) : "m";
+                    int secs = unit.startsWith("s") ? n : (unit.startsWith("h") ? n * 3600 : n * 60);
+                    String lbl = text.replaceAll("(?i)\\b(set|start|a|for|timer|min|mins|minute|minutes|sec|secs|second|seconds|hr|hour|hours|m|s|h)\\b", "")
+                        .replaceAll("\\b\\d+\\b", "").trim();
+                    if (lbl.isEmpty()) lbl = "Voice Timer";
+                    addNamedTimerSeconds(lbl, secs);
+                    return new JSONObject().put("ok", true).put("reply", "Timer started: " + lbl).toString();
+                }
+            }
+
+            // 2. Karaoke ("sing multo", "karaoke ere")
+            if (lower.startsWith("sing ") || lower.startsWith("karaoke ")) {
+                String song = text.replaceFirst("(?i)^(sing|karaoke)\\s+", "").trim();
+                if (!song.isEmpty()) {
+                    store.addKaraokeSong(song, "Voice");
+                    notifyBoardChanged();
+                    triggerAlert("Karaoke: " + song, "Voice");
+                    armKaraokeAutoReturn();
+                    mainHandler.post(() -> appManager.searchYouTubeTv(song + " karaoke"));
+                    return new JSONObject().put("ok", true).put("reply", "Opening karaoke: " + song).toString();
+                }
+            }
+
+            // 3. Volume ("volume 40", "volume up", "volume down", "mute", "unmute")
+            if (lower.contains("mute") || lower.contains("volume")) {
+                if (lower.contains("unmute")) {
+                    handleVolume("mute:false");
+                    return "{\"ok\":true,\"reply\":\"TV Unmuted\"}";
+                } else if (lower.contains("mute")) {
+                    handleVolume("mute");
+                    return "{\"ok\":true,\"reply\":\"TV Muted\"}";
+                } else if (lower.contains("up") || lower.contains("louder")) {
+                    handleVolume("up");
+                    return "{\"ok\":true,\"reply\":\"Volume Up\"}";
+                } else if (lower.contains("down") || lower.contains("quieter")) {
+                    handleVolume("down");
+                    return "{\"ok\":true,\"reply\":\"Volume Down\"}";
+                } else {
+                    java.util.regex.Matcher vm = java.util.regex.Pattern.compile("(\\d{1,3})").matcher(lower);
+                    if (vm.find()) {
+                        int v = Math.max(0, Math.min(100, Integer.parseInt(vm.group(1))));
+                        handleVolume("set:" + v);
+                        return "{\"ok\":true,\"reply\":\"Volume set to " + v + "%\"}";
+                    }
+                }
+            }
+
+            // 4. Announcements ("announce dinner is ready", "say ...")
+            if (lower.startsWith("announce ") || lower.startsWith("say ") || lower.startsWith("alert ")) {
+                String msg = text.replaceFirst("(?i)^(announce|say|alert)\\s+", "").trim();
+                if (!msg.isEmpty()) {
+                    triggerAlert(msg, "Voice");
+                    return new JSONObject().put("ok", true).put("reply", "Sent alert: " + msg).toString();
+                }
+            }
+
+            // 5. System & Ambient shortcuts
+            if (lower.equals("ambient") || lower.contains("ambient wall")) {
+                bringHomeOSToFront();
+                mainHandler.postDelayed(() -> { UiListener l = uiListener; if (l != null) l.onOpenAmbient(); }, 250);
+                return "{\"ok\":true,\"reply\":\"Opening Ambient Wall\"}";
+            }
+            if (lower.equals("home") || lower.contains("go home")) {
+                handlePower("home");
+                return "{\"ok\":true,\"reply\":\"Returned to HomeOS\"}";
+            }
+            if (lower.equals("sleep") || lower.contains("blackout") || lower.contains("turn off screen")) {
+                handlePower("sleep");
+                return "{\"ok\":true,\"reply\":\"TV Blackout Sleep active\"}";
+            }
+            if (lower.contains("boost") || lower.contains("clean ram")) {
+                new Thread(() -> {
+                    String r = boostMemorySync();
+                    try {
+                        JSONObject o = new JSONObject(r);
+                        triggerAlert("TV Boosted · " + o.optInt("freeRamMb", 0) + " MB free", "Voice");
+                    } catch (Exception ignored) {}
+                }).start();
+                return "{\"ok\":true,\"reply\":\"Boosting TV RAM...\"}";
+            }
+            if (lower.contains("morning briefing") || lower.equals("briefing")) {
+                triggerMorningBriefing();
+                return "{\"ok\":true,\"reply\":\"Showing Morning Briefing\"}";
+            }
+
+            // 6. Native TV Apps ("open netflix", "open crunchyroll", etc.)
+            String[][] apps = new String[][]{
+                {"netflix", "com.netflix.ninja", "Netflix"},
+                {"youtube music", "com.google.android.youtube.tvmusic", "YouTube Music"},
+                {"youtube kids", "com.google.android.youtube.tvkids", "YouTube Kids"},
+                {"youtube", "com.google.android.youtube.tv", "YouTube"},
+                {"crunchyroll", "com.crunchyroll.crunchyroid", "Crunchyroll"},
+                {"spotify", "com.spotify.tv.android", "Spotify"},
+                {"disney", "com.disneyplus.ph", "Disney+"},
+                {"prime", "com.amazon.amazonvideo.livingroom", "Prime Video"},
+                {"wetv", "com.tencent.qqlivei18n", "WeTV"},
+                {"iqiyi", "com.iqiyi.i18n.tv", "iQIYI"},
+                {"apple tv", "com.apple.atve.androidtv.appletv", "Apple TV"},
+                {"hbo", "com.wbd.stream", "Max"},
+                {"max", "com.wbd.stream", "Max"},
+                {"brave", "com.bravetv.apple", "Brave TV"}
+            };
+            if (lower.startsWith("open ") || lower.startsWith("launch ") || lower.startsWith("play ")) {
+                for (String[] a : apps) {
+                    if (lower.contains(a[0])) {
+                        final String pkg = a[1];
+                        mainHandler.post(() -> appManager.launchApp(pkg));
+                        return "{\"ok\":true,\"reply\":\"Opening " + a[2] + "\"}";
+                    }
+                }
+            }
+
+            // 7. Search YouTube ("search ...", "watch ...", "trailer ...")
+            if (lower.startsWith("search ") || lower.startsWith("watch ") || lower.contains("trailer")) {
+                String q = text.replaceFirst("(?i)^(search|watch)\\s+", "").trim();
+                if (!q.isEmpty()) {
+                    mainHandler.post(() -> appManager.searchYouTubeTv(q));
+                    return new JSONObject().put("ok", true).put("reply", "Searching YouTube TV: " + q).toString();
+                }
+            }
+
+            // 8. Smart URL or Brave Search fallback
+            mainHandler.post(() -> appManager.openUrlOnTv(text));
+            return new JSONObject().put("ok", true).put("reply", "Opened on TV: " + text).toString();
+        } catch (Exception e) {
+            return "{\"ok\":false,\"reply\":\"Could not run command\"}";
+        }
+    }
+
+    private void armKaraokeAutoReturn() {
+        karaokeSessionActive = true;
+        karaokeSeenPlaying = false;
+        karaokeStartedAtMs = System.currentTimeMillis();
+        if (karaokeReturnTask != null) {
+            mainHandler.removeCallbacks(karaokeReturnTask);
+            karaokeReturnTask = null;
+        }
+    }
+
+    private void checkKaraokeSongFinished(String unifiedJson) {
+        if (!karaokeSessionActive) return;
+        // Auto-expire guard after 12 minutes so normal TV watching later isn't affected
+        if (System.currentTimeMillis() - karaokeStartedAtMs > 12 * 60 * 1000L) {
+            karaokeSessionActive = false;
+            return;
+        }
+        try {
+            JSONObject np = new JSONObject(unifiedJson);
+            String pkg = np.optString("package", "").toLowerCase(java.util.Locale.US);
+            boolean isYt = pkg.contains("youtube") || np.optString("appName", "").toLowerCase(java.util.Locale.US).contains("youtube");
+            boolean playing = np.optBoolean("playing", false);
+            long pos = np.optLong("positionMs", 0L);
+            long dur = np.optLong("durationMs", 0L);
+
+            if (isYt && playing) {
+                karaokeSeenPlaying = true;
+                if (karaokeReturnTask != null) {
+                    mainHandler.removeCallbacks(karaokeReturnTask);
+                    karaokeReturnTask = null;
+                }
+                // Near the very end of the karaoke video (last 3 seconds of a >=25s track)
+                if (dur >= 25000L && pos >= dur - 3500L) {
+                    scheduleReturnToKaraokeMenu(3200L);
+                }
+            } else if (karaokeSeenPlaying && (!playing || !np.optBoolean("active", false))) {
+                // Song stopped or ended after playing — wait 5s then return smoothly to Karaoke Studio!
+                if (System.currentTimeMillis() - karaokeStartedAtMs >= 15000L && karaokeReturnTask == null) {
+                    scheduleReturnToKaraokeMenu(5000L);
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void scheduleReturnToKaraokeMenu(long delayMs) {
+        if (karaokeReturnTask != null) mainHandler.removeCallbacks(karaokeReturnTask);
+        karaokeReturnTask = () -> {
+            if (!karaokeSessionActive) return;
+            karaokeSessionActive = false;
+            karaokeSeenPlaying = false;
+            karaokeReturnTask = null;
+            bringHomeOSToFront();
+            mainHandler.postDelayed(() -> {
+                UiListener l = uiListener;
+                if (l != null) l.onOpenKaraokeStudio();
+                triggerAlert("Song finished! Pick or sing the next track", "Karaoke");
+            }, 450);
+        };
+        mainHandler.postDelayed(karaokeReturnTask, delayMs);
     }
 }
