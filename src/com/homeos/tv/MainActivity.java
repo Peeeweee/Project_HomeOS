@@ -197,6 +197,11 @@ public class MainActivity extends Activity implements HomeOSDaemonService.UiList
     }
 
     @Override
+    public void onOpenKaraokeStudio() {
+        if (webView != null) webView.evaluateJavascript("if(window.openKaraokeStudioFromNative) window.openKaraokeStudioFromNative();", null);
+    }
+
+    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         int code = event.getKeyCode();
         int action = event.getAction();
