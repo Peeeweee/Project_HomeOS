@@ -66,6 +66,7 @@ public class SinricProClient {
     private Thread workerThread;
     private Thread pingThread;
     private volatile long serverTimeOffsetSec = 0;
+    private volatile String lastReplyToken = "";
 
     public SinricProClient(Handler handler) {
         this.handler = handler;
@@ -363,6 +364,19 @@ public class SinricProClient {
             String replyToken = payload.optString("replyToken", "");
             String clientId = payload.optString("clientId", "alexa-skill");
             String instanceId = payload.optString("instanceId", "");
+            long createdAtSec = payload.optLong("createdAt", 0L);
+            if (!replyToken.isEmpty() && replyToken.equals(lastReplyToken)) {
+                Log.i(TAG, "Ignoring duplicate Sinric replyToken=" + replyToken);
+                return;
+            }
+            if (createdAtSec > 1000000000L) {
+                long nowSrvSec = (System.currentTimeMillis() / 1000L) + serverTimeOffsetSec;
+                if (Math.abs(nowSrvSec - createdAtSec) > 45L) {
+                    Log.i(TAG, "Ignoring stale Sinric command (" + action + ", age=" + (nowSrvSec - createdAtSec) + "s)");
+                    return;
+                }
+            }
+            if (!replyToken.isEmpty()) lastReplyToken = replyToken;
             JSONObject value = payload.optJSONObject("value");
             if (value == null) value = new JSONObject();
 
