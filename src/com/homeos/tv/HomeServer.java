@@ -66,12 +66,24 @@ public class HomeServer {
         String runSpeedTestSync();
         String getScreenTimeJson();
         String onParentalAction(JSONObject data);
+        String onCheckOta();
+        String onInstallOta(JSONObject data);
+        String onSmartCommand(String text);
     }
+
+    private static class SseClient {
+        final Socket socket;
+        final OutputStream out;
+        SseClient(Socket s, OutputStream o) { this.socket = s; this.out = o; }
+    }
+    private final java.util.concurrent.CopyOnWriteArrayList<SseClient> sseClients = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private Thread ssePingThread;
 
     private final Context context;
     private final HomeStore store;
     private final TvActions actions;
     private final byte[] remoteHtmlBytes;
+    private final byte[] wyrSetsJsBytes;
     private final byte[] faviconSvgBytes;
     private final byte[] faviconIcoBytes;
     private final byte[] appleTouchIconBytes;
@@ -86,6 +98,7 @@ public class HomeServer {
         this.store = store;
         this.actions = actions;
         this.remoteHtmlBytes = loadAssetBytes("family_remote.html");
+        this.wyrSetsJsBytes = loadAssetBytes("wyr_sets.js");
         this.faviconSvgBytes = loadAssetBytes("favicon.svg");
         this.faviconIcoBytes = loadAssetBytes("favicon.ico");
         this.appleTouchIconBytes = loadAssetBytes("apple-touch-icon.png");
@@ -137,6 +150,36 @@ public class HomeServer {
         acceptThread.setDaemon(true);
         acceptThread.start();
         startTrendingAutoRefresh();
+        ssePingThread = new Thread(() -> {
+            while (running) {
+                try { Thread.sleep(25000); } catch (InterruptedException e) { break; }
+                broadcastRawSse(": ping\n\n");
+            }
+        }, "HomeOS-SsePing");
+        ssePingThread.setDaemon(true);
+        ssePingThread.start();
+    }
+
+    public void broadcastSse(String eventName, String jsonData) {
+        if (sseClients.isEmpty() || jsonData == null) return;
+        String safe = jsonData.replace("\r", "").replace("\n", "");
+        broadcastRawSse("event: " + eventName + "\ndata: " + safe + "\n\n");
+    }
+
+    private void broadcastRawSse(String frame) {
+        if (sseClients.isEmpty()) return;
+        byte[] bytes = frame.getBytes(StandardCharsets.UTF_8);
+        for (SseClient c : sseClients) {
+            try {
+                synchronized (c.out) {
+                    c.out.write(bytes);
+                    c.out.flush();
+                }
+            } catch (Exception e) {
+                sseClients.remove(c);
+                try { c.socket.close(); } catch (Exception ignored) {}
+            }
+        }
     }
 
     private java.util.concurrent.ScheduledExecutorService trendScheduler;
@@ -237,6 +280,11 @@ public class HomeServer {
                     socket.close();
                     return;
                 }
+                if ("/wyr_sets.js".equals(path)) {
+                    sendResponse(out, 200, "application/javascript; charset=utf-8", wyrSetsJsBytes);
+                    socket.close();
+                    return;
+                }
                 if ("/favicon.svg".equals(path)) {
                     sendResponse(out, 200, "image/svg+xml", faviconSvgBytes);
                     socket.close();
@@ -315,6 +363,34 @@ public class HomeServer {
                 if ("/api/speedtest".equals(path)) {
                     try { socket.setSoTimeout(15000); } catch (Exception ignored) {}
                     String json = actions != null ? actions.runSpeedTestSync() : "{\"ok\":false}";
+                    sendResponse(out, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
+                    socket.close();
+                    return;
+                }
+                if ("/api/events".equals(path)) {
+                    try {
+                        socket.setSoTimeout(0);
+                        String hdr = "HTTP/1.1 200 OK\r\n"
+                            + "Content-Type: text/event-stream; charset=utf-8\r\n"
+                            + "Cache-Control: no-cache\r\n"
+                            + "Connection: keep-alive\r\n"
+                            + "Access-Control-Allow-Origin: *\r\n\r\n"
+                            + "retry: 2500\n\n";
+                        out.write(hdr.getBytes(StandardCharsets.UTF_8));
+                        out.flush();
+                        while (sseClients.size() >= 20) {
+                            SseClient old = sseClients.remove(0);
+                            try { old.socket.close(); } catch (Exception ignored) {}
+                        }
+                        sseClients.add(new SseClient(socket, out));
+                    } catch (Exception e) {
+                        try { socket.close(); } catch (Exception ignored) {}
+                    }
+                    return; // Keep socket open for live SSE pushes without holding a pool thread!
+                }
+                if ("/api/ota/check".equals(path)) {
+                    try { socket.setSoTimeout(12000); } catch (Exception ignored) {}
+                    String json = actions != null ? actions.onCheckOta() : "{\"ok\":false}";
                     sendResponse(out, 200, "application/json; charset=utf-8", json.getBytes(StandardCharsets.UTF_8));
                     socket.close();
                     return;
@@ -678,6 +754,19 @@ public class HomeServer {
                     case "/api/parental": {
                         String pJson = actions != null ? actions.onParentalAction(req) : "{\"ok\":false}";
                         sendResponse(out, 200, "application/json; charset=utf-8", pJson.getBytes(StandardCharsets.UTF_8));
+                        socket.close();
+                        return;
+                    }
+                    case "/api/ota/install": {
+                        try { socket.setSoTimeout(30000); } catch (Exception ignored) {}
+                        String oJson = actions != null ? actions.onInstallOta(req) : "{\"ok\":false}";
+                        sendResponse(out, 200, "application/json; charset=utf-8", oJson.getBytes(StandardCharsets.UTF_8));
+                        socket.close();
+                        return;
+                    }
+                    case "/api/command": {
+                        String cmdJson = actions != null ? actions.onSmartCommand(req.optString("text", "")) : "{\"ok\":false}";
+                        sendResponse(out, 200, "application/json; charset=utf-8", cmdJson.getBytes(StandardCharsets.UTF_8));
                         socket.close();
                         return;
                     }
