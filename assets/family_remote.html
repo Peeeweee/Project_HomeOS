@@ -991,11 +991,40 @@
   <section id="sec-play" class="section active">
     <div>
       <div class="sub-label">Living-Room Games (Live 15-Player Controller)</div>
-      <div class="chip-row" style="margin-bottom:12px;">
-        <button type="button" class="chip active" data-pg="henyo" onclick="switchPhoneGame('henyo')">1 · Pinoy Henyo</button>
-        <button type="button" class="chip" data-pg="ulam" onclick="switchPhoneGame('ulam')">2 · Ma, Anong Ulam?</button>
-        <button type="button" class="chip" data-pg="trivia" onclick="switchPhoneGame('trivia')">3 · Trivia A/B/C/D</button>
-        <button type="button" class="chip" data-pg="karaoke" onclick="switchPhoneGame('karaoke')">4 · Karaoke KTV</button>
+      <style>
+        .pg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 12px; }
+        @media (max-width: 390px) { .pg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .pg-grid .chip {
+          width: 100%; justify-content: center; text-align: center;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+          padding: 9px 8px; font-size: 12px; font-weight: 700;
+        }
+        .imp-secret-card {
+          padding: 18px 16px; border-radius: 16px; text-align: center;
+          background: #0D121C; border: 1px solid rgba(255,255,255,0.12);
+        }
+        .imp-secret-card.is-imp { background: rgba(127,29,29,0.28); border-color: rgba(239,68,68,0.55); }
+        .wyr-btn {
+          width: 100%; padding: 16px 14px; border-radius: 14px; text-align: left;
+          background: #0E131D; border: 1px solid rgba(255,255,255,0.12);
+          color: #F8FAFC; font-size: 14px; font-weight: 750; line-height: 1.3; cursor: pointer;
+        }
+        .wyr-btn.picked { border-color: var(--accent); background: rgba(16,185,129,0.14); }
+        .voice-bar { display: flex; gap: 7px; align-items: center; }
+        .voice-mic {
+          width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px;
+          background: #121824; border: 1px solid rgba(255,255,255,0.14); color: #F8FAFC;
+          display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .voice-mic.listening { background: rgba(239,68,68,0.22); border-color: #EF4444; color: #FCA5A5; }
+      </style>
+      <div class="pg-grid">
+        <button type="button" class="chip active" data-pg="henyo" onclick="switchPhoneGame('henyo')">1 · Henyo</button>
+        <button type="button" class="chip" data-pg="ulam" onclick="switchPhoneGame('ulam')">2 · Ulam</button>
+        <button type="button" class="chip" data-pg="trivia" onclick="switchPhoneGame('trivia')">3 · Trivia</button>
+        <button type="button" class="chip" data-pg="karaoke" onclick="switchPhoneGame('karaoke')">4 · Karaoke</button>
+        <button type="button" class="chip" data-pg="impostor" onclick="switchPhoneGame('impostor')">5 · Impostor</button>
+        <button type="button" class="chip" data-pg="wyr" onclick="switchPhoneGame('wyr')">6 · Rather</button>
       </div>
 
       <!-- Phone Game 1: Pinoy Henyo -->
@@ -1097,6 +1126,43 @@
           <button type="button" class="ktv-tile" onclick="quickKaraoke('Bohemian Rhapsody - Queen')"><div style="min-width:0;"><div class="ktv-t">Bohemian Rhapsody</div><div class="ktv-a">Queen</div></div><span class="ktv-plus">+ Add</span></button>
           <button type="button" class="ktv-tile" onclick="quickKaraoke('APT - Rose & Bruno Mars')"><div style="min-width:0;"><div class="ktv-t">APT.</div><div class="ktv-a">Rosé &amp; Bruno Mars</div></div><span class="ktv-plus">+ Add</span></button>
         </div>
+      </div>
+
+      <!-- Phone Game 5: Living-Room Impostor (Secret Role Card + Suspect Voting) -->
+      <div id="pg-impostor" class="list" style="gap:10px;display:none;">
+        <div id="impSecretCard" class="imp-secret-card">
+          <div id="impRoleKicker" style="font-size:11px;font-weight:750;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;">LIVING-ROOM IMPOSTOR</div>
+          <div id="impRoleMain" style="font-size:22px;font-weight:800;color:#FFF;margin-top:6px;">Tap Join Round Below</div>
+          <div id="impRoleSub" style="font-size:12.5px;color:#94A3B8;margin-top:4px;">Your secret location (or Impostor alert) stays private on your phone.</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btnPhImpJoin" class="btn-primary" style="flex:1;" onclick="joinImpostorFromPhone()">Join Round</button>
+          <button type="button" id="btnPhImpHide" class="btn-sec" onclick="toggleImpostorPrivacy()">Hide Card</button>
+        </div>
+        <div id="impVoteSection" style="display:none;flex-direction:column;gap:7px;">
+          <div class="sub-label" style="margin:2px 0 0;">Vote Who You Suspect</div>
+          <div id="impVoteGrid" class="chip-row"></div>
+        </div>
+      </div>
+
+      <!-- Phone Game 6: Family Would You Rather (5 Sets × 50 Dilemmas = 250 Total) -->
+      <div id="pg-wyr" class="list" style="gap:10px;display:none;">
+        <div class="chip-row" id="phWyrSetBar">
+          <button type="button" class="chip active" data-wset="pinoy" onclick="setWyrSetFromPhone('pinoy')">01 · Pinoy</button>
+          <button type="button" class="chip" data-wset="money" onclick="setWyrSetFromPhone('money')">02 · Money</button>
+          <button type="button" class="chip" data-wset="powers" onclick="setWyrSetFromPhone('powers')">03 · Powers</button>
+          <button type="button" class="chip" data-wset="chaos" onclick="setWyrSetFromPhone('chaos')">04 · Chaos</button>
+          <button type="button" class="chip" data-wset="wild" onclick="setWyrSetFromPhone('wild')">05 · Wild</button>
+        </div>
+        <div id="phWyrStatus" class="row-meta" style="font-size:12.5px;color:#CBD5E1;">Pick Option A or B — votes stay secret until TV reveals!</div>
+        <button type="button" id="btnPhWyrA" class="wyr-btn" onclick="voteWyrFromPhone('A')">
+          <div style="font-size:10.5px;letter-spacing:0.1em;color:var(--accent);margin-bottom:4px;">OPTION A</div>
+          <div id="phWyrTextA">--</div>
+        </button>
+        <button type="button" id="btnPhWyrB" class="wyr-btn" onclick="voteWyrFromPhone('B')">
+          <div style="font-size:10.5px;letter-spacing:0.1em;color:#38BDF8;margin-bottom:4px;">OPTION B</div>
+          <div id="phWyrTextB">--</div>
+        </button>
       </div>
     </div>
   </section>
@@ -1288,10 +1354,10 @@
     </div>
 
     <div>
-      <div class="sub-label">Show Any Link on TV (Maps, Websites, YouTube)</div>
+      <div class="sub-label">Smart Cast Link or Search (Native TV Apps · Brave Search)</div>
       <form id="urlForm" class="composer">
-        <input id="urlInput" type="text" placeholder="Paste Google Maps, site, or share link..." autocomplete="off" />
-        <button type="submit" class="btn-primary">Show</button>
+        <input id="urlInput" type="text" placeholder="Paste YouTube, Netflix, Spotify, Maps link — or type to search..." autocomplete="off" />
+        <button type="submit" class="btn-primary">Open</button>
       </form>
       <div id="castPad" class="cast-pad">
         <span>TV Touch Trackpad</span>
@@ -1313,6 +1379,24 @@
       <div id="pinnedLinksList" class="chip-row"></div>
       <div class="sub-label" style="margin-top:10px;margin-bottom:6px;">Recent Cast History</div>
       <div id="castHistoryList" class="list"></div>
+    </div>
+
+    <div>
+      <div class="sub-label">Smart Voice &amp; Command Bar (No Alexa Needed)</div>
+      <form class="voice-bar" onsubmit="runSmartCommandForm(event)">
+        <button type="button" id="btnVoiceMic" class="voice-mic" onclick="startVoiceDictation()" title="Voice Command">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <input id="smartCmdInput" type="text" placeholder='Say or type: "open youtube", "timer 10m rice", "sing ere"...' maxlength="120" autocomplete="off" style="flex:1;" />
+        <button type="submit" class="btn-primary" style="white-space:nowrap;">Go</button>
+      </form>
+      <div class="chip-row" style="margin-top:8px;">
+        <button type="button" class="chip" onclick="runSmartCommand('open youtube')">open youtube</button>
+        <button type="button" class="chip" onclick="runSmartCommand('timer 10m')">timer 10m</button>
+        <button type="button" class="chip" onclick="runSmartCommand('volume 35')">volume 35</button>
+        <button type="button" class="chip" onclick="runSmartCommand('ambient')">ambient</button>
+      </div>
+      <div id="smartCmdReply" class="row-meta" style="margin-top:6px;">Works with Chrome mic or your iPhone keyboard dictation mic.</div>
     </div>
 
     <div>
@@ -1609,6 +1693,17 @@
     </div>
 
     <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="sub-label" style="margin:0;">HomeOS OTA Self-Updater (No Laptop / ADB)</div>
+        <button type="button" id="btnCheckOta" class="btn-sec" style="height:28px;font-size:11.5px;padding:0 10px;" onclick="checkOtaUpdate()">Check Updates</button>
+      </div>
+      <div id="otaStatusBox" style="padding:11px 13px;border-radius:12px;background:#0C1018;border:1px solid rgba(255,255,255,0.09);font-size:13px;color:#CBD5E1;margin-bottom:8px;">
+        Current: HomeOS v7.0.0 · Tap Check Updates or drop an .apk in Media → Dropzone.
+      </div>
+      <div id="otaApkList" class="list" style="gap:6px;"></div>
+    </div>
+
+    <div>
       <div class="sub-label">Config Backup &amp; Restore</div>
       <div class="composer">
         <button class="btn-sec" style="flex:1;" onclick="downloadBackup()">Download Backup</button>
@@ -1630,6 +1725,7 @@
 
   <div id="syncStatus" class="sync-bar">Connected to TV</div>
 
+<script src="/wyr_sets.js"></script>
 <script>
   const ACCENT_PALETTE = {
     emerald: { hex: '#10B981', soft: 'rgba(16,185,129,0.16)', bg: '#080B0A', glow: '#122820' },
@@ -2082,10 +2178,11 @@
   function switchPhoneGame(g) {
     activePhoneGame = g;
     document.querySelectorAll('[data-pg]').forEach(c => c.classList.toggle('active', c.dataset.pg === g));
-    ['henyo', 'ulam', 'trivia', 'karaoke'].forEach(k => {
+    ['henyo', 'ulam', 'trivia', 'karaoke', 'impostor', 'wyr'].forEach(k => {
       const el = document.getElementById('pg-' + k);
       if (el) el.style.display = (k === g) ? 'flex' : 'none';
     });
+    if (g === 'impostor') joinImpostorFromPhone();
     if (g === 'trivia') {
       sendPhoneGame({ game: 'trivia', action: 'join', player: getPlayerName() });
     }
@@ -3789,6 +3886,263 @@
       setStatus(hasParentPin ? 'Parent PIN enabled!' : 'Parent PIN removed');
     } catch (e) {}
   }
+
+  // --- A2: INSTANT REAL-TIME SSE STREAM (<20ms LIVE SYNC) ---
+  let sseConn = null;
+  function startSseStream() {
+    if (!window.EventSource) return;
+    try {
+      if (sseConn) sseConn.close();
+      sseConn = new EventSource('/api/events');
+      sseConn.onopen = () => {
+        const b = document.getElementById('liveBadge');
+        if (b) b.innerHTML = '<span class="live-badge-dot"></span>Instant';
+      };
+      sseConn.addEventListener('board', (ev) => {
+        try {
+          const d = JSON.parse(ev.data);
+          renderBoard(d);
+          if (d && d.game && typeof renderPhoneGameState === 'function') renderPhoneGameState(d.game);
+        } catch (e) {}
+      });
+      sseConn.onerror = () => {
+        const b = document.getElementById('liveBadge');
+        if (b) b.innerHTML = '<span class="live-badge-dot"></span>Live';
+      };
+    } catch (e) {}
+  }
+  startSseStream();
+
+  // --- A3: ONE-TAP OTA SELF-UPDATER ---
+  async function checkOtaUpdate() {
+    const btn = document.getElementById('btnCheckOta');
+    const box = document.getElementById('otaStatusBox');
+    const list = document.getElementById('otaApkList');
+    if (btn) btn.disabled = true;
+    if (box) box.textContent = 'Checking GitHub Releases & TV Dropzone...';
+    try {
+      const r = await fetch('/api/ota/check?_t=' + Date.now(), { cache: 'no-store' }).then(x => x.json());
+      if (r && r.ok) {
+        let html = 'Installed: <b style="color:#FFF;">v' + esc(r.currentVersion || '7.0.0') + '</b>';
+        if (r.hasUpdate && r.downloadUrl) {
+          html += ' · <span style="color:var(--accent);font-weight:750;">New v' + esc(r.latestVersion) + ' available!</span>';
+          html += '<div style="margin-top:8px;"><button type="button" class="btn-primary" style="width:100%;height:38px;" onclick="installOtaUrl(' + JSON.stringify(r.downloadUrl) + ')">Download &amp; Install v' + esc(r.latestVersion) + ' on TV</button></div>';
+        } else {
+          html += ' · <span style="color:var(--muted);">Up to date</span>';
+        }
+        box.innerHTML = html;
+        if (list) {
+          list.innerHTML = '';
+          (r.droppedApks || []).forEach(a => {
+            const row = document.createElement('div');
+            row.className = 'row';
+            row.innerHTML = '<div class="row-main"><div class="row-title">' + esc(a.name) + '</div><div class="row-meta">' + (a.sizeKb || 0) + ' KB · Ready in Dropzone</div></div>';
+            const ib = document.createElement('button');
+            ib.type = 'button'; ib.className = 'btn-primary'; ib.style.cssText = 'height:32px;padding:0 12px;font-size:12px;';
+            ib.textContent = 'Install';
+            ib.onclick = () => installDroppedApk(a.name);
+            row.appendChild(ib);
+            list.appendChild(row);
+          });
+        }
+      } else {
+        box.textContent = 'Could not check updates right now.';
+      }
+    } catch (e) {
+      if (box) box.textContent = 'OTA check unavailable.';
+    }
+    if (btn) btn.disabled = false;
+  }
+
+  async function installDroppedApk(fileName) {
+    setStatus('Launching installer on TV for ' + fileName + '...');
+    try {
+      const r = await api('/api/ota/install', { fileName });
+      setStatus(r && r.ok ? 'Check TV screen to confirm Install!' : 'Install failed: ' + (r && r.error || 'unknown'));
+    } catch (e) { setStatus('Could not trigger TV installer'); }
+  }
+
+  async function installOtaUrl(url) {
+    setStatus('Downloading APK to TV...');
+    try {
+      const r = await api('/api/ota/install', { url });
+      setStatus(r && r.ok ? 'Downloaded! Confirm Install on TV.' : 'Download failed');
+    } catch (e) { setStatus('OTA download failed'); }
+  }
+
+  // --- B5: SMART VOICE & COMMAND BAR ---
+  async function runSmartCommand(text) {
+    const q = String(text || '').trim();
+    if (!q) return;
+    const rep = document.getElementById('smartCmdReply');
+    if (rep) rep.textContent = 'Running: "' + q + '"...';
+    try {
+      const r = await api('/api/command', { text: q });
+      const msg = (r && r.reply) ? r.reply : 'Done';
+      if (rep) rep.textContent = msg;
+      setStatus(msg);
+    } catch (e) {
+      if (rep) rep.textContent = 'Could not reach TV';
+    }
+  }
+  function runSmartCommandForm(e) {
+    e.preventDefault();
+    const inp = document.getElementById('smartCmdInput');
+    const q = inp.value.trim();
+    if (!q) return;
+    inp.value = '';
+    runSmartCommand(q);
+  }
+  function startVoiceDictation() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = document.getElementById('btnVoiceMic');
+    const inp = document.getElementById('smartCmdInput');
+    const rep = document.getElementById('smartCmdReply');
+    if (!SR) {
+      if (inp) inp.focus();
+      if (rep) rep.textContent = 'Tap your keyboard mic (🎙️) to dictate a command, then tap Go!';
+      return;
+    }
+    try {
+      const rec = new SR();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      if (btn) btn.classList.add('listening');
+      if (rep) rep.textContent = 'Listening... speak your TV command now';
+      rec.onresult = (ev) => {
+        const said = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+        if (inp) inp.value = said;
+        if (said) runSmartCommand(said);
+      };
+      rec.onerror = () => {
+        if (inp) inp.focus();
+        if (rep) rep.textContent = 'Browser mic blocked on HTTP — tap your keyboard mic (🎙️) instead!';
+      };
+      rec.onend = () => { if (btn) btn.classList.remove('listening'); };
+      rec.start();
+    } catch (e) {
+      if (inp) inp.focus();
+    }
+  }
+
+  // --- B7: IMPOSTOR & 5-SET WOULD YOU RATHER PHONE CONTROLLER (250 DILEMMAS) ---
+  function setWyrSetFromPhone(sid) {
+    sendPhoneGame({ game: 'wyr', action: 'set', setId: sid });
+    setStatus('Switched Would You Rather set!');
+  }
+
+  let impCardHidden = false;
+  function toggleImpostorPrivacy() {
+    impCardHidden = !impCardHidden;
+    const b = document.getElementById('btnPhImpHide');
+    if (b) b.textContent = impCardHidden ? 'Show Card' : 'Hide Card';
+    if (window._lastGameSnap) renderImpostorAndWyrPhone(window._lastGameSnap);
+  }
+  function joinImpostorFromPhone() {
+    sendPhoneGame({ game: 'impostor', action: 'join', player: getPlayerName() });
+  }
+  function voteImpostorSuspect(suspect) {
+    sendPhoneGame({ game: 'impostor', action: 'vote', player: getPlayerName(), suspect });
+    setStatus('Voted suspect: ' + suspect);
+  }
+  function voteWyrFromPhone(pick) {
+    sendPhoneGame({ game: 'wyr', action: 'vote', player: getPlayerName(), pick });
+    setStatus('Locked in Option ' + pick + '!');
+  }
+
+  function renderImpostorAndWyrPhone(g) {
+    window._lastGameSnap = g;
+    if (!g) return;
+    const me = getPlayerName();
+    // 1. Impostor Secret Card
+    const imp = g.impostor || {};
+    const card = document.getElementById('impSecretCard');
+    const rk = document.getElementById('impRoleKicker');
+    const rm = document.getElementById('impRoleMain');
+    const rs = document.getElementById('impRoleSub');
+    const vSec = document.getElementById('impVoteSection');
+    const vGrid = document.getElementById('impVoteGrid');
+    const pNames = Object.keys(imp.players || {});
+    const myVote = (imp.votes || {})[me] || '';
+    if (card && rm) {
+      card.classList.remove('is-imp');
+      if (imp.status === 'playing') {
+        const amImp = imp.impostor === me;
+        if (impCardHidden) {
+          rk.textContent = 'CARD HIDDEN (PRIVACY MODE)';
+          rm.textContent = '••••••••';
+          rs.textContent = 'Tap Show Card when nobody is peeking.';
+        } else if (amImp) {
+          card.classList.add('is-imp');
+          rk.textContent = 'SECRET ROLE · ROUND ' + (imp.round || 1);
+          rm.textContent = 'YOU ARE THE IMPOSTOR';
+          rs.textContent = 'Blend in! Listen to the questions and figure out the location.';
+        } else if ((imp.players || {})[me]) {
+          rk.textContent = 'SECRET LOCATION · ROUND ' + (imp.round || 1);
+          rm.textContent = imp.location || '--';
+          rs.textContent = 'Ask subtle questions to catch the Impostor without giving this away!';
+        } else {
+          rk.textContent = 'ROUND IN PROGRESS';
+          rm.textContent = 'Spectating';
+          rs.textContent = 'Join before the next round starts.';
+        }
+        if (vSec && vGrid) {
+          vSec.style.display = (imp.players || {})[me] ? 'flex' : 'none';
+          vGrid.innerHTML = '';
+          pNames.filter(n => n !== me).forEach(n => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chip' + (myVote === n ? ' active' : '');
+            b.textContent = n + (myVote === n ? ' ✓' : '');
+            b.onclick = () => voteImpostorSuspect(n);
+            vGrid.appendChild(b);
+          });
+        }
+      } else if (imp.status === 'revealed') {
+        rk.textContent = 'ROUND REVEALED';
+        rm.textContent = 'Impostor: ' + (imp.impostor || '--');
+        rs.textContent = 'Secret Location was ' + (imp.location || '--');
+        if (vSec) vSec.style.display = 'none';
+      } else {
+        rk.textContent = 'LOBBY · ' + pNames.length + ' PLAYERS JOINED';
+        rm.textContent = (imp.players || {})[me] ? 'You\'re In! Waiting for TV...' : 'Tap Join Round Below';
+        rs.textContent = 'Start the round on the TV once everyone has joined.';
+        if (vSec) vSec.style.display = 'none';
+      }
+    }
+
+    // 2. Would You Rather (5 Sets × 50 Dilemmas = 250 Total!)
+    const wyr = g.wyr || {};
+    const allWyr = window.HOMEOS_WYR_SETS || { pinoy: { name: '01 · Pinoy', qs: [['Option A', 'Option B']] } };
+    const wSid = allWyr[wyr.setId] ? wyr.setId : 'pinoy';
+    document.querySelectorAll('#phWyrSetBar [data-wset]').forEach(b => b.classList.toggle('active', b.dataset.wset === wSid));
+    const deck = (allWyr[wSid] && allWyr[wSid].qs) ? allWyr[wSid].qs : [['Option A', 'Option B']];
+    const qIdx = (wyr.qIdx || 0) % Math.max(1, deck.length);
+    const pair = deck[qIdx] || deck[0];
+    const myWyr = (wyr.votes || {})[me] || '';
+    const tA = document.getElementById('phWyrTextA');
+    const tB = document.getElementById('phWyrTextB');
+    const bA = document.getElementById('btnPhWyrA');
+    const bB = document.getElementById('btnPhWyrB');
+    const st = document.getElementById('phWyrStatus');
+    if (tA) tA.textContent = pair[0];
+    if (tB) tB.textContent = pair[1];
+    if (bA) bA.classList.toggle('picked', myWyr === 'A');
+    if (bB) bB.classList.toggle('picked', myWyr === 'B');
+    if (st) {
+      const cnt = Object.keys(wyr.votes || {}).length;
+      st.textContent = wyr.status === 'revealed'
+        ? 'Split revealed on TV! Tap Next Dilemma on TV to continue.'
+        : (myWyr ? ('You picked Option ' + myWyr + ' · ' + cnt + ' total votes') : (allWyr[wSid].name + ' · #' + (qIdx + 1) + '/' + deck.length + ' (' + cnt + ' voted)'));
+    }
+  }
+
+  const _origRenderPhoneGameB7 = renderPhoneGameState;
+  renderPhoneGameState = function (st) {
+    _origRenderPhoneGameB7(st);
+    renderImpostorAndWyrPhone(st);
+  };
 </script>
 </body>
 </html>
