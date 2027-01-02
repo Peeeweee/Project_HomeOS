@@ -230,12 +230,14 @@ public class AppManagerBridge {
         }
     }
 
-    /** Opens a movie/anime trailer directly inside the TV's native YouTube TV app (no browser clicks!) */
-    public boolean openTrailerInNativeApp(String title) {
-        if (title == null || title.trim().isEmpty()) return false;
-        String q = title.trim() + " official trailer";
+    /**
+     * Searches directly inside the native YouTube TV app (used by Karaoke & Phone Keyboard).
+     */
+    public boolean searchYouTubeTv(String queryText) {
+        if (queryText == null || queryText.trim().isEmpty()) return false;
+        String q = queryText.trim();
         PackageManager pm = context.getPackageManager();
-        // 1. Native YouTube TV ACTION_SEARCH intent (jumps straight into YouTube TV search results!)
+        // 1. Native YouTube TV ACTION_SEARCH intent
         try {
             Intent ytSearch = new Intent(Intent.ACTION_SEARCH);
             ytSearch.setPackage("com.google.android.youtube.tv");
@@ -246,7 +248,7 @@ public class AppManagerBridge {
                 return true;
             }
         } catch (Exception ignored) {}
-        // 2. Native YouTube TV ACTION_VIEW deep link
+        // 2. Native YouTube TV ACTION_VIEW search deep link
         try {
             String enc = java.net.URLEncoder.encode(q, "UTF-8");
             Intent ytView = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + enc));
@@ -257,7 +259,7 @@ public class AppManagerBridge {
                 return true;
             }
         } catch (Exception ignored) {}
-        // 3. Fallback to HomeOS Cast Viewer if YouTube TV is unavailable
+        // 3. Fallback to Brave Search in HomeOS Adaptive Cast Viewer
         try {
             String enc = java.net.URLEncoder.encode(q, "UTF-8");
             return openUrlOnTv("https://www.youtube.com/results?search_query=" + enc);
@@ -265,14 +267,56 @@ public class AppManagerBridge {
         return false;
     }
 
+    /**
+     * Opens a movie/series/anime trailer directly inside the TV's native YouTube TV app.
+     */
+    public boolean openTrailerInNativeApp(String title) {
+        if (title == null || title.trim().isEmpty()) return false;
+        return searchYouTubeTv(title.trim() + " official trailer");
+    }
+
+    /**
+     * Smart TV Link Router:
+     * 1. Detects links belonging to REAL installed native TV apps (YouTube TV, Netflix,
+     *    Spotify, Disney+, Crunchyroll, Prime Video, Max/HBO, iQIYI, WeTV, Apple TV)
+     *    and deep-links straight into the native app!
+     * 2. Converts plain search phrases into ad-free Brave Search (search.brave.com).
+     * 3. Opens non-native links & Brave Search in HomeOS Adaptive Cast Viewer
+     *    (auto 9:16 Portrait Theatre for TikTok/FB/Reels, 16:9 TV-reactive Cinema for sites).
+     */
     public boolean openUrlOnTv(String rawUrl) {
         if (rawUrl == null || rawUrl.trim().isEmpty()) return false;
-        String url = extractUrl(rawUrl.trim());
+        String trimmed = rawUrl.trim();
+        String url = extractUrl(trimmed);
         if (url.isEmpty()) return false;
-        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+
+        boolean looksLikeUrl = url.startsWith("http://") || url.startsWith("https://")
+            || (!url.contains(" ") && url.contains("."));
+        if (!looksLikeUrl) {
+            try {
+                url = "https://search.brave.com/search?q=" + java.net.URLEncoder.encode(trimmed, "UTF-8");
+            } catch (Exception e) {
+                return false;
+            }
+        } else if (!url.startsWith("http://") && !url.startsWith("https://")) {
             url = "https://" + url;
         }
-        // Primary: Open inside HomeOS Adaptive Cast Viewer (9:16 Portrait Theatre for TikTok/Reels/FB, 16:9 Cinema for Maps/Sites)
+
+        Uri uri = Uri.parse(url);
+        String host = uri.getHost() != null ? uri.getHost().toLowerCase(java.util.Locale.US) : "";
+        PackageManager pm = context.getPackageManager();
+
+        // 1. Try REAL installed native TV apps first!
+        String[] nativePkgs = resolveNativeAppPackagesForHost(host, url.toLowerCase(java.util.Locale.US));
+        if (nativePkgs != null) {
+            for (String pkg : nativePkgs) {
+                if (tryDeepLinkPackage(pm, pkg, uri)) {
+                    return true;
+                }
+            }
+        }
+
+        // 2. Non-native links & Brave Search -> HomeOS TV-Reactive Adaptive Cast Viewer
         try {
             Intent cast = new Intent(context, CastWebActivity.class);
             cast.putExtra(CastWebActivity.EXTRA_URL, url);
@@ -281,55 +325,68 @@ public class AppManagerBridge {
             return true;
         } catch (Exception ignored) {}
 
-        PackageManager pm = context.getPackageManager();
-        Uri uri = Uri.parse(url);
-
-        // Priority browser packages (targeting a specific package skips Android's "Open with" chooser)
+        // 3. Fallback to installed TV browsers
         String[] preferredBrowsers = new String[] {
-            "com.bravetv.apple",
-            "com.tcl.browser",           // BrowseHere (TCL Android TV full browser with cursor + Maps)
+            "com.tcl.browser",
             "com.android.chrome",
             "com.brave.browser",
             "org.chromium.webview_shell"
         };
         for (String pkg : preferredBrowsers) {
-            try {
-                Intent i = new Intent(Intent.ACTION_VIEW, uri);
-                i.setPackage(pkg);
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                if (i.resolveActivity(pm) != null) {
-                    context.startActivity(i);
-                    return true;
-                }
-            } catch (Exception ignored) {}
+            if (tryDeepLinkPackage(pm, pkg, uri)) return true;
         }
+        return false;
+    }
 
-        // Last-resort: resolve first non-stub browser explicitly so no "Open with" dialog ever appears
+    private String[] resolveNativeAppPackagesForHost(String host, String lowerUrl) {
+        if (host.isEmpty()) return null;
+        if (host.equals("music.youtube.com")) {
+            return new String[] { "com.google.android.youtube.tvmusic", "com.google.android.youtube.tv" };
+        }
+        if (host.endsWith("youtube.com") || host.equals("youtu.be") || host.endsWith(".youtu.be")) {
+            return new String[] { "com.google.android.youtube.tv" };
+        }
+        if (host.endsWith("netflix.com")) {
+            return new String[] { "com.netflix.ninja" };
+        }
+        if (host.endsWith("spotify.com") || host.equals("spoti.fi")) {
+            return new String[] { "com.spotify.tv.android" };
+        }
+        if (host.endsWith("disneyplus.com") || host.endsWith("hotstar.com")) {
+            return new String[] { "com.disneyplus.ph" };
+        }
+        if (host.endsWith("crunchyroll.com")) {
+            return new String[] { "com.crunchyroll.crunchyroid" };
+        }
+        if (host.endsWith("primevideo.com") || (host.endsWith("amazon.com") && lowerUrl.contains("/video"))) {
+            return new String[] { "com.amazon.amazonvideo.livingroom" };
+        }
+        if (host.endsWith("max.com") || host.endsWith("hbomax.com") || host.endsWith("hbogoasia.com")) {
+            return new String[] { "com.wbd.stream", "com.hbo.asia.androidtv" };
+        }
+        if (host.equals("iq.com") || host.endsWith(".iq.com") || host.endsWith("iqiyi.com")) {
+            return new String[] { "com.iqiyi.i18n.tv" };
+        }
+        if (host.endsWith("wetv.vip")) {
+            return new String[] { "com.tencent.qqlivei18n" };
+        }
+        if (host.equals("tv.apple.com")) {
+            return new String[] { "com.apple.atve.androidtv.appletv" };
+        }
+        return null;
+    }
+
+    private boolean tryDeepLinkPackage(PackageManager pm, String pkg, Uri uri) {
         try {
-            Intent query = new Intent(Intent.ACTION_VIEW, uri);
-            List<ResolveInfo> handlers = pm.queryIntentActivities(query, 0);
-            if (handlers != null) {
-                for (ResolveInfo ri : handlers) {
-                    if (ri.activityInfo == null) continue;
-                    String pkg = ri.activityInfo.packageName;
-                    if (pkg == null || pkg.contains("frameworkpackagestubs")) continue;
-                    Intent direct = new Intent(Intent.ACTION_VIEW, uri);
-                    direct.setClassName(pkg, ri.activityInfo.name);
-                    direct.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    context.startActivity(direct);
-                    return true;
-                }
+            Intent i = new Intent(Intent.ACTION_VIEW, uri);
+            i.setPackage(pkg);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            if (i.resolveActivity(pm) != null) {
+                context.startActivity(i);
+                return true;
             }
         } catch (Exception ignored) {}
-
-        try {
-            Intent fallback = new Intent(Intent.ACTION_VIEW, uri);
-            fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(fallback);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        return false;
     }
 
     /** Extracts an http(s) URL even when pasted from a Share sheet like "SM Lanang https://maps.app.goo.gl/..." */
