@@ -789,10 +789,27 @@ public class HomeStore {
             trivia.put("scores", new JSONObject());
             trivia.put("players", new JSONObject());
 
-            gameState.put("activeGame", "henyo"); // henyo | ulam | trivia
+            JSONObject impostor = new JSONObject();
+            impostor.put("status", "idle"); // idle | playing | revealed
+            impostor.put("players", new JSONObject());
+            impostor.put("impostor", "");
+            impostor.put("location", "");
+            impostor.put("endsAt", 0L);
+            impostor.put("votes", new JSONObject());
+            impostor.put("round", 0);
+
+            JSONObject wyr = new JSONObject();
+            wyr.put("status", "voting"); // voting | revealed
+            wyr.put("setId", "pinoy");   // pinoy | money | powers | chaos | wild
+            wyr.put("qIdx", 0);
+            wyr.put("votes", new JSONObject());
+
+            gameState.put("activeGame", "henyo"); // henyo | ulam | trivia | impostor | wyr
             gameState.put("henyo", henyo);
             gameState.put("ulam", ulam);
             gameState.put("trivia", trivia);
+            gameState.put("impostor", impostor);
+            gameState.put("wyr", wyr);
             gameState.put("ts", System.currentTimeMillis());
         } catch (Exception ignored) {}
     }
@@ -1080,6 +1097,94 @@ public class HomeStore {
                     tr.put("lastCorrectIdx", -1);
                     tr.put("lastCorrectPlayers", new JSONArray());
                     tr.put("fastestPlayer", new JSONObject());
+                }
+            } else if ("impostor".equals(game)) {
+                gameState.put("activeGame", "impostor");
+                if (!gameState.has("impostor")) initDefaultGameState();
+                JSONObject imp = gameState.getJSONObject("impostor");
+                if (!imp.has("players")) imp.put("players", new JSONObject());
+                if (!imp.has("votes")) imp.put("votes", new JSONObject());
+                JSONObject players = imp.getJSONObject("players");
+                JSONObject votes = imp.getJSONObject("votes");
+
+                if ("join".equals(act)) {
+                    String p = clean(req.optString("player", ""), 22);
+                    if (!p.isEmpty()) players.put(p, System.currentTimeMillis());
+                } else if ("start".equals(act)) {
+                    java.util.List<String> plist = new java.util.ArrayList<>();
+                    Iterator<String> pk = players.keys();
+                    while (pk.hasNext()) plist.add(pk.next());
+                    if (plist.size() >= 2) {
+                        String[] locs = new String[]{
+                            "SM Lanang Premier", "Jollibee", "Samal Island", "Jeepney",
+                            "Roxas Night Market", "Hospital", "Davao Airport", "School Canteen",
+                            "Beach Resort", "Palengke (Wet Market)", "Cinema", "Karaoke Bar",
+                            "Church", "Mall Food Court", "Gym", "Bakery / Panaderia",
+                            "Barber Shop", "Airplane", "Supermarket", "Coffee Shop",
+                            "Library", "Barangay Hall", "Cruise Ship", "Water Park"
+                        };
+                        java.util.Random rnd = new java.util.Random();
+                        imp.put("impostor", plist.get(rnd.nextInt(plist.size())));
+                        imp.put("location", locs[rnd.nextInt(locs.length)]);
+                        imp.put("status", "playing");
+                        imp.put("endsAt", System.currentTimeMillis() + (4 * 60 * 1000L));
+                        imp.put("votes", new JSONObject());
+                        imp.put("round", imp.optInt("round", 0) + 1);
+                    }
+                } else if ("vote".equals(act)) {
+                    String voter = clean(req.optString("player", ""), 22);
+                    String suspect = clean(req.optString("suspect", ""), 22);
+                    if ("playing".equals(imp.optString("status")) && !voter.isEmpty() && !suspect.isEmpty()) {
+                        votes.put(voter, suspect);
+                        if (players.length() >= 2 && votes.length() >= players.length()) {
+                            imp.put("status", "revealed");
+                        }
+                    }
+                } else if ("reveal".equals(act)) {
+                    imp.put("status", "revealed");
+                } else if ("reset".equals(act)) {
+                    imp.put("status", "idle");
+                    imp.put("impostor", "");
+                    imp.put("location", "");
+                    imp.put("endsAt", 0L);
+                    imp.put("votes", new JSONObject());
+                } else if ("clear".equals(act)) {
+                    imp.put("status", "idle");
+                    imp.put("players", new JSONObject());
+                    imp.put("impostor", "");
+                    imp.put("location", "");
+                    imp.put("endsAt", 0L);
+                    imp.put("votes", new JSONObject());
+                }
+            } else if ("wyr".equals(game)) {
+                gameState.put("activeGame", "wyr");
+                if (!gameState.has("wyr")) initDefaultGameState();
+                JSONObject wyr = gameState.getJSONObject("wyr");
+                if (!wyr.has("votes")) wyr.put("votes", new JSONObject());
+                JSONObject votes = wyr.getJSONObject("votes");
+
+                if ("set".equals(act)) {
+                    String sid = clean(req.optString("setId", "pinoy"), 16).toLowerCase();
+                    if (!sid.matches("[a-z0-9_-]{1,16}")) sid = "pinoy";
+                    wyr.put("setId", sid);
+                    wyr.put("qIdx", 0);
+                    wyr.put("status", "voting");
+                    wyr.put("votes", new JSONObject());
+                } else if ("vote".equals(act)) {
+                    String voter = clean(req.optString("player", ""), 22);
+                    String pick = "B".equalsIgnoreCase(req.optString("pick", "A")) ? "B" : "A";
+                    if (!voter.isEmpty() && "voting".equals(wyr.optString("status", "voting"))) {
+                        votes.put(voter, pick);
+                    }
+                } else if ("reveal".equals(act)) {
+                    wyr.put("status", "revealed");
+                } else if ("next".equals(act)) {
+                    wyr.put("qIdx", (wyr.optInt("qIdx", 0) + 1) % 50);
+                    wyr.put("status", "voting");
+                    wyr.put("votes", new JSONObject());
+                } else if ("reset".equals(act)) {
+                    wyr.put("status", "voting");
+                    wyr.put("votes", new JSONObject());
                 }
             }
             gameState.put("ts", System.currentTimeMillis());
