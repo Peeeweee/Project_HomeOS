@@ -114,7 +114,7 @@
     justify-content: center;
     margin-bottom: 22px;
   }
-  .ambient.open.mode-vinyl:not(.music-on) .amb-vinyl-stage { display: flex; }
+  .ambient.open.mode-vinyl:not(.music-stage) .amb-vinyl-stage { display: flex; }
   .amb-vinyl-label {
     width: 112px;
     height: 112px;
@@ -140,11 +140,37 @@
     border: 2px solid rgba(255,255,255,0.3);
     margin-top: 4px;
   }
+  .ambient.open.mode-vinyl.music-stage .amb-m-art,
   .ambient.open.mode-vinyl.music-on .amb-m-art {
     border-radius: 50% !important;
     border: 26px solid #090B10 !important;
     box-shadow: 0 0 0 2px rgba(255,255,255,0.14), inset 0 0 0 6px rgba(255,255,255,0.06), 0 26px 70px rgba(0,0,0,0.9) !important;
     animation: vinylSpin 14s linear infinite;
+  }
+  .amb-corner-clock {
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    text-align: right !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 2px !important;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78) !important;
+  }
+  .amb-cc-time {
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    color: rgba(248, 250, 252, 0.94);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+  .amb-cc-sub {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: rgba(203, 213, 225, 0.76);
   }
 
   /* v7.0 Morning Briefing OLED Modal */
@@ -2915,11 +2941,12 @@
     flex-shrink: 0;
   }
 
-  /* GAME LAUNCHER CARDS INSIDE FAMILY -> GAMES TAB (4-COLUMN SINGLE ROW, ZERO OVERLAP) */
+  /* GAME LAUNCHER CARDS INSIDE FAMILY -> GAMES TAB (TV-NATIVE 3x2 GRID, ZERO CLIPPING) */
   .game-launcher-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 8px;
     flex: 1;
     min-height: 0;
     align-items: stretch;
@@ -2927,8 +2954,8 @@
   .game-launch-card {
     background: rgba(11,14,21,0.92);
     border: 1px solid rgba(255,255,255,0.09);
-    border-radius: 16px;
-    padding: 16px 18px;
+    border-radius: 12px;
+    padding: 9px 13px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -2939,13 +2966,46 @@
   .game-launch-card.focused {
     background: #151C2B;
     border-color: rgba(255,255,255,0.88);
-    transform: translateY(-4px);
-    box-shadow: 0 18px 34px rgba(0,0,0,0.68);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.68);
   }
-  .glc-num { font-size: 10px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-  .glc-title { font-size: 19px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; margin-top: 5px; line-height: 1.15; }
-  .glc-desc { font-size: 11.8px; color: var(--muted); line-height: 1.4; margin-top: 7px; }
-  .glc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 10.8px; color: #CBD5E1; font-weight: 650; }
+  .glc-num { font-size: 9px; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); line-height: 1.1; }
+  .glc-title { font-size: 16px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; margin-top: 2px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .glc-desc { font-size: 10.8px; color: var(--muted); line-height: 1.3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .glc-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 5px; font-size: 10px; color: #CBD5E1; font-weight: 650; flex-shrink: 0; }
+
+  /* B7: TV-REACTIVE LIVING-ROOM IMPOSTOR & 5-SET WOULD YOU RATHER STUDIOS */
+  .imp-stage {
+    flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: stretch;
+  }
+  .imp-card {
+    background: #0B0F17; border: 1px solid rgba(255,255,255,0.10); border-radius: 18px;
+    padding: 20px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 0; overflow: hidden;
+  }
+  .imp-timer { font-size: clamp(48px, 6.2vw, 82px); font-weight: 800; letter-spacing: -0.04em; color: #FFFFFF; font-variant-numeric: tabular-nums; line-height: 1; }
+  .imp-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; margin-top: 8px; overflow-y: auto; }
+  .imp-pill {
+    padding: 8px 12px; border-radius: 10px; background: #141A26; border: 1px solid rgba(255,255,255,0.11);
+    color: #F8FAFC; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .imp-pill.voted { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.10); color: #A7F3D0; }
+  .imp-pill.impostor-reveal { background: rgba(239,68,68,0.22); border-color: #EF4444; color: #FCA5A5; }
+  .imp-qr-row { display: flex; align-items: center; gap: 14px; }
+  .imp-qr-box { width: 104px; height: 104px; border-radius: 12px; background: #FFF; padding: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .imp-qr-box svg { width: 100%; height: 100%; }
+  .wyr-split {
+    flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch;
+  }
+  .wyr-card {
+    background: #0C1018; border: 1px solid rgba(255,255,255,0.10); border-radius: 18px;
+    padding: 22px 26px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 0; overflow: hidden;
+  }
+  .wyr-card.win { border-color: var(--accent); background: rgba(16,185,129,0.08); }
+  .wyr-badge { font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; color: var(--accent); text-transform: uppercase; }
+  .wyr-txt { font-size: clamp(20px, 2.3vw, 28px); font-weight: 800; color: #FFFFFF; line-height: 1.24; letter-spacing: -0.02em; }
+  .wyr-bar-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .wyr-bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.5s ease; }
+  .wyr-voters { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
 
   /* FULL-SCREEN LIVING-ROOM GAME STUDIO OVERLAY (100% VIEWPORT, ZERO CRAMPED BARS) */
   .game-fs {
@@ -3780,6 +3840,22 @@
               </div>
               <div class="glc-foot"><span id="karaokeCardCount">0 songs queued</span><span style="color:var(--accent);">Press OK →</span></div>
             </div>
+            <div class="game-launch-card" data-launch-game="impostor">
+              <div>
+                <div class="glc-num">05 · SOCIAL DEDUCTION</div>
+                <div class="glc-title">Living-Room Impostor</div>
+                <div class="glc-desc">Every phone gets a secret Davao/Pinoy location except 1 random Impostor. Discuss in 4 min &amp; vote them out!</div>
+              </div>
+              <div class="glc-foot"><span>3–15 Players · Secret Cards</span><span style="color:var(--accent);">Press OK →</span></div>
+            </div>
+            <div class="game-launch-card" data-launch-game="wyr">
+              <div>
+                <div class="glc-num">06 · HOT TAKES VOTE</div>
+                <div class="glc-title">Would You Rather</div>
+                <div class="glc-desc">5 curated sets (250 dilemmas) — vote secretly on phones &amp; reveal live split!</div>
+              </div>
+              <div class="glc-foot"><span>5 Sets · 250 Dilemmas</span><span style="color:var(--accent);">Press OK →</span></div>
+            </div>
           </div>
 
           <!-- PRESTIGE & ROYALTY HALL OF FAME VAULT -->
@@ -3907,6 +3983,7 @@
           <div class="sys-actions">
             <div class="sec-label" style="margin-bottom:2px;">Quick Actions</div>
             <div id="btnAlexaManual" class="action-tile" data-sys="alexa-manual"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" fill="var(--accent)" fill-opacity="0.18"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>Alexa Manual</span><span id="alexaManualSub" class="action-sub">23 cmds</span></div>
+            <div id="btnVoiceManual" class="action-tile" data-sys="voice-manual"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#38BDF8" fill-opacity="0.16"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>Voice Manual</span><span class="action-sub">Phone cmds</span></div>
             <div id="btnSpeed" class="action-tile" data-sys="speed"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12l4-4M21 12a9 9 0 1 0-18 0" fill="currentColor" fill-opacity="0.1"/></svg>Speed Test</span><span id="speedBtnSub" class="action-sub">Mbps</span></div>
             <div id="btnBoost" class="action-tile" data-sys="boost"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="currentColor" fill-opacity="0.14"/></svg>Boost RAM</span><span id="boostLabel" class="action-sub"></span></div>
             <div id="btnAmbient" class="action-tile" data-sys="ambient"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="j-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor" fill-opacity="0.12"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Ambient Wall</span><span id="photoCountSub" class="action-sub"></span></div>
@@ -4010,6 +4087,75 @@
       <div class="manual-foot">
         <span>▲ ▼ Scroll Manual · BACK or OK Close</span>
         <span>Full file saved in Project_HomeOSTV/ALEXA_MANUAL.md</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature #5: Built-in Smart Voice & Command Bar Manual (No Alexa Needed) -->
+  <div id="voiceManualOverlay" class="manual-overlay">
+    <div class="manual-card">
+      <div class="manual-head">
+        <div>
+          <div class="manual-title">HomeOS Smart Voice &amp; Command Manual</div>
+          <div class="sec-hint" style="margin-top:2px;">Control your TV by voice or text from any phone/laptop on :3850 — zero Alexa needed!</div>
+        </div>
+        <span class="manual-badge">Instant · :3850</span>
+      </div>
+      <div id="voiceManualBody" class="manual-body">
+        <div>
+          <div class="manual-sec-title">1. How to Use From Any Phone or Laptop</div>
+          <div class="manual-list">
+            <div class="manual-step">Open <b>http://192.168.100.4:3850</b> → tap the <b>Remote</b> tab → use the <b>Smart Voice &amp; Command Bar</b> at the top.</div>
+            <div class="manual-step">On <b>Android / Laptop Chrome</b>, tap the <b>Mic icon</b> to speak directly. On <b>iPhone Safari</b>, tap the input box and use your iPhone keyboard's built-in dictation mic (🎙️), then tap <b>Go</b>.</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="manual-sec-title">2. Launch Installed Native TV Apps</div>
+          <div class="manual-list">
+            <div class="manual-item"><span class="manual-item-k">open netflix</span><span>Opens native Netflix TV</span><span class="manual-item-v">com.netflix.ninja</span></div>
+            <div class="manual-item"><span class="manual-item-k">open youtube</span><span>Opens native YouTube TV</span><span class="manual-item-v">youtube.tv</span></div>
+            <div class="manual-item"><span class="manual-item-k">open crunchyroll</span><span>Opens native Crunchyroll</span><span class="manual-item-v">crunchyroid</span></div>
+            <div class="manual-item"><span class="manual-item-k">open spotify</span><span>Opens native Spotify TV</span><span class="manual-item-v">spotify.tv</span></div>
+            <div class="manual-item"><span class="manual-item-k">open disney / prime</span><span>Opens Disney+ or Prime Video</span><span class="manual-item-v">Native TV</span></div>
+            <div class="manual-item"><span class="manual-item-k">open wetv / iqiyi / max</span><span>Opens WeTV, iQIYI, Max, Apple TV, Brave</span><span class="manual-item-v">Native TV</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="manual-sec-title">3. Living-Room Timers &amp; Karaoke KTV</div>
+          <div class="manual-list">
+            <div class="manual-item"><span class="manual-item-k">timer 15m rice</span><span>Starts named timer + floating pill over ANY app</span><span class="manual-item-v">Minutes / Secs</span></div>
+            <div class="manual-item"><span class="manual-item-k">timer 30s</span><span>Quick 30-second countdown + alarm chime</span><span class="manual-item-v">Auto-Alarm</span></div>
+            <div class="manual-item"><span class="manual-item-k">sing multo</span><span>Queues &amp; launches karaoke in YouTube TV</span><span class="manual-item-v">Auto-Return</span></div>
+            <div class="manual-item"><span class="manual-item-k">karaoke ere</span><span>Searches "ere karaoke" on YouTube TV</span><span class="manual-item-v">Auto-Return</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="manual-sec-title">4. Volume, YouTube Search &amp; Family Alerts</div>
+          <div class="manual-list">
+            <div class="manual-item"><span class="manual-item-k">volume 35</span><span>Sets exact TV speaker volume (0–100%)</span><span class="manual-item-v">0–100%</span></div>
+            <div class="manual-item"><span class="manual-item-k">volume up / down / mute</span><span>Steps volume or toggles Mute</span><span class="manual-item-v">Volume HUD</span></div>
+            <div class="manual-item"><span class="manual-item-k">search dune trailer</span><span>Searches directly inside native YouTube TV</span><span class="manual-item-v">YouTube TV</span></div>
+            <div class="manual-item"><span class="manual-item-k">announce dinner is ready</span><span>Pops TV-wide Family Alert over any app</span><span class="manual-item-v">Floating Toast</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="manual-sec-title">5. System Modes &amp; Smart Web Fallback</div>
+          <div class="manual-list">
+            <div class="manual-item"><span class="manual-item-k">ambient</span><span>Opens HomeOS Ambient Wall</span><span class="manual-item-v">Frame / Clock / Vinyl</span></div>
+            <div class="manual-item"><span class="manual-item-k">morning briefing</span><span>Shows Davao weather, FX &amp; unpaid bills card</span><span class="manual-item-v">OLED Card</span></div>
+            <div class="manual-item"><span class="manual-item-k">boost</span><span>Frees background TV RAM &amp; shows MB freed</span><span class="manual-item-v">2 GB Optimizer</span></div>
+            <div class="manual-item"><span class="manual-item-k">home / sleep</span><span>Returns to HomeOS or enters Blackout Sleep</span><span class="manual-item-v">Power</span></div>
+            <div class="manual-item"><span class="manual-item-k">Any link or question</span><span>Native app deep-link OR ad-free Brave Search</span><span class="manual-item-v">Smart Router</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="manual-foot">
+        <span>▲ ▼ Scroll Manual · BACK or OK Close</span>
+        <span>Open :3850 → Remote → Smart Voice &amp; Command Bar</span>
       </div>
     </div>
   </div>
@@ -4287,6 +4433,87 @@
           <div class="empty-state">No songs queued yet. Open :3850 on your phone → Play → Family Karaoke to add songs in 1 tap!</div>
         </div>
       </div>
+
+      <!-- FULL-SCREEN GAME 5: TV-REACTIVE LIVING-ROOM IMPOSTOR (DAVAO & PINOY EDITION) -->
+      <div id="gamePane-impostor" class="game-pane">
+        <div class="henyo-bar-track" style="margin-bottom:4px;"><div id="impTimeBar" class="henyo-bar-fill" style="width:100%;"></div></div>
+        <div class="imp-stage">
+          <div class="imp-card">
+            <div class="imp-qr-row">
+              <div id="impQrBox" class="imp-qr-box"></div>
+              <div style="min-width:0;">
+                <div id="impKicker" class="bill-stat-k" style="color:var(--accent);">LIVING-ROOM IMPOSTOR · SCAN OR OPEN :3850</div>
+                <div id="impHeadline" style="font-size:clamp(22px, 2.4vw, 32px);font-weight:800;color:#FFF;margin-top:4px;letter-spacing:-0.02em;line-height:1.15;">Waiting for Players to Join</div>
+                <div id="impSub" style="font-size:13px;color:#94A3B8;margin-top:4px;">Secret locations stay private on your phones — never shown on TV!</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;">
+              <div id="impTimer" class="imp-timer">04:00</div>
+              <div style="text-align:right;">
+                <div id="impVoteProgLbl" class="bill-stat-k" style="color:var(--accent);">VOTES LOCKED: 0 / 0</div>
+                <div id="impRoundLbl" style="font-size:13px;color:#CBD5E1;margin-top:2px;">Round Ready</div>
+              </div>
+            </div>
+            <div class="game-actions">
+              <div id="btnImpStart" class="g-btn primary">Start Round (Deal Secret Roles)</div>
+              <div id="btnImpReveal" class="g-btn">Reveal Impostor</div>
+              <div id="btnImpReset" class="g-btn">New Lobby</div>
+            </div>
+          </div>
+          <div class="imp-card">
+            <div style="display:flex;flex-direction:column;min-height:0;flex:1;">
+              <div id="impPlayerCount" class="bill-stat-k">PLAYERS IN ROOM (0)</div>
+              <div id="impPlayersList" class="imp-players"></div>
+            </div>
+            <div id="impRevealBox" style="padding:14px 16px;border-radius:14px;background:#111622;border:1px solid rgba(255,255,255,0.08);font-size:13.5px;color:#CBD5E1;flex-shrink:0;">
+              When everyone joins, press <b>Start Round</b>. Ask each other clever questions without giving away the location!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FULL-SCREEN GAME 6: FAMILY WOULD YOU RATHER (5 SETS × 50 DILEMMAS = 250 TOTAL) -->
+      <div id="gamePane-wyr" class="game-pane">
+        <div id="wyrSetBar" class="trivia-sets"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <div>
+            <div id="wyrKicker" class="bill-stat-k" style="color:var(--accent);">01 · PINOY &amp; FOOD · DILEMMA 1 / 50</div>
+            <div id="wyrStatusSub" style="font-size:13.5px;color:#94A3B8;margin-top:2px;">Vote secretly on :3850 → Play → 6 · Rather — 0 votes locked in</div>
+          </div>
+          <div class="game-actions">
+            <div id="btnWyrReveal" class="g-btn primary">Reveal Split</div>
+            <div id="btnWyrNext" class="g-btn">Next Dilemma</div>
+          </div>
+        </div>
+        <div class="wyr-split">
+          <div id="wyrCardA" class="wyr-card">
+            <div>
+              <div class="wyr-badge">OPTION A</div>
+              <div id="wyrTextA" class="wyr-txt" style="margin-top:12px;">--</div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;color:#FFF;margin-bottom:6px;">
+                <span id="wyrPctA">--%</span><span id="wyrCntA" style="font-size:13px;color:#94A3B8;">0 votes</span>
+              </div>
+              <div class="wyr-bar-track"><div id="wyrBarA" class="wyr-bar-fill"></div></div>
+              <div id="wyrVotersA" class="wyr-voters" style="margin-top:10px;"></div>
+            </div>
+          </div>
+          <div id="wyrCardB" class="wyr-card">
+            <div>
+              <div class="wyr-badge" style="color:#38BDF8;">OPTION B</div>
+              <div id="wyrTextB" class="wyr-txt" style="margin-top:12px;">--</div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;color:#FFF;margin-bottom:6px;">
+                <span id="wyrPctB">--%</span><span id="wyrCntB" style="font-size:13px;color:#94A3B8;">0 votes</span>
+              </div>
+              <div class="wyr-bar-track"><div id="wyrBarB" class="wyr-bar-fill" style="background:#38BDF8;"></div></div>
+              <div id="wyrVotersB" class="wyr-voters" style="margin-top:10px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -4440,6 +4667,7 @@
   </div>
 
 <script src="trivia_sets.js"></script>
+<script src="wyr_sets.js"></script>
 <script>
   const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
   const favSection = document.getElementById('favSection');
@@ -4642,6 +4870,21 @@
   function closeAlexaManual() {
     manualOpen = false;
     document.getElementById('manualOverlay').classList.remove('open');
+    renderFocus();
+  }
+
+  let voiceManualOpen = false;
+  function openVoiceManual() {
+    voiceManualOpen = true;
+    const body = document.getElementById('voiceManualBody');
+    if (body) body.scrollTop = 0;
+    document.getElementById('voiceManualOverlay').classList.add('open');
+    playUiTick('open');
+  }
+  function closeVoiceManual() {
+    voiceManualOpen = false;
+    document.getElementById('voiceManualOverlay').classList.remove('open');
+    playUiTick('back');
     renderFocus();
   }
 
@@ -4987,11 +5230,22 @@
   advanceHomeBackdrop();
   setInterval(advanceHomeBackdrop, 35000);
 
+  function renderAmbientCornerHud(mc) {
+    if (!mc) return;
+    const clk = (document.getElementById('clockText') && document.getElementById('clockText').textContent) || '';
+    const wxEl = document.getElementById('weatherText');
+    const wx = (wxEl && wxEl.textContent && !wxEl.textContent.includes('--')) ? wxEl.textContent.trim() : 'Davao';
+    const tp = document.getElementById('timerHudPill');
+    const tStr = (tp && tp.classList.contains('show') && tp.textContent) ? (' · ' + tp.textContent.trim()) : '';
+    mc.innerHTML = '<span class="amb-cc-time">' + escapeHtml(clk.trim()) + '</span>'
+      + '<span class="amb-cc-sub">' + escapeHtml(wx + tStr) + '</span>';
+  }
+
   function updateAmbientMusicStage() {
     const ov = document.getElementById('ambientOverlay');
     if (!ov) return;
     const mc = document.getElementById('ambMClock');
-    if (mc) mc.textContent = document.getElementById('clockText').textContent;
+    renderAmbientCornerHud(mc);
 
     if (npState && npState.active && npState.title) {
       ov.classList.add('music-stage');
@@ -5113,98 +5367,116 @@
     return '<svg class="wx-d-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" fill="currentColor" fill-opacity="0.14"/></svg>';
   }
 
+  function applyDavaoWeatherData(d) {
+    if (!d) return;
+    if (d.current) {
+      if (typeof d.current.temperature_2m === 'number') {
+        const t = Math.round(d.current.temperature_2m) + '°C';
+        document.getElementById('weatherText').textContent = 'Davao · ' + t;
+        document.getElementById('wxTemp').textContent = t;
+      }
+      if (typeof d.current.apparent_temperature === 'number') {
+        const fl = document.getElementById('wxFeels');
+        if (fl) fl.textContent = 'Feels ' + Math.round(d.current.apparent_temperature) + '°C';
+      }
+      if (typeof d.current.weather_code === 'number') {
+        const w = decodeWmoWeather(d.current.weather_code);
+        const ce = document.getElementById('wxCond');
+        if (ce) ce.textContent = w.label;
+      }
+      if (typeof d.current.wind_speed_10m === 'number') {
+        document.getElementById('wxWind').textContent = Math.round(d.current.wind_speed_10m) + ' km/h';
+      }
+      if (typeof d.current.relative_humidity_2m === 'number') {
+        document.getElementById('wxHum').textContent = Math.round(d.current.relative_humidity_2m) + '%';
+      }
+      if (typeof d.current.surface_pressure === 'number') {
+        const pr = document.getElementById('wxPress');
+        if (pr) pr.textContent = Math.round(d.current.surface_pressure) + ' hPa';
+      }
+    }
+    if (d.hourly && Array.isArray(d.hourly.precipitation_probability)) {
+      const probs = d.hourly.precipitation_probability.slice(0, 6).filter(v => typeof v === 'number');
+      if (probs.length > 0) {
+        const maxP = Math.max.apply(null, probs);
+        document.getElementById('rain6hVal').textContent = maxP + '%';
+        const rn = document.getElementById('wxRainNow');
+        if (rn) rn.textContent = '6h Rain ' + maxP + '%';
+      }
+    }
+    if (d.daily && Array.isArray(d.daily.time)) {
+      if (Array.isArray(d.daily.uv_index_max) && typeof d.daily.uv_index_max[0] === 'number') {
+        const uv = Math.round(d.daily.uv_index_max[0]);
+        const uvEl = document.getElementById('wxUv');
+        if (uvEl) uvEl.textContent = 'UV ' + uv + (uv >= 8 ? ' High' : (uv >= 5 ? ' Mod' : ' Low'));
+      }
+      const row = document.getElementById('wxForecastRow');
+      if (row) {
+        row.innerHTML = '';
+        const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const monNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        forecastDaysCache = [];
+        for (let i = 0; i < Math.min(5, d.daily.time.length); i++) {
+          const dt = new Date(d.daily.time[i] + 'T12:00:00');
+          const label = i === 0 ? 'Today' : dayNames[dt.getDay()];
+          const dateTag = monNames[dt.getMonth()] + ' ' + dt.getDate();
+          const hi = Math.round(d.daily.temperature_2m_max[i] || 0);
+          const lo = Math.round(d.daily.temperature_2m_min[i] || 0);
+          const rp = Math.round(d.daily.precipitation_probability_max[i] || 0);
+          const w = decodeWmoWeather(d.daily.weather_code[i] || 0);
+          forecastDaysCache.push({ idx: i, label, dateTag, hi, lo, rp, cond: w.label });
+          const card = document.createElement('div');
+          card.className = 'wx-day' + (i === radarDayIdx ? ' active-day' : '');
+          card.dataset.dayIdx = String(i);
+          card.innerHTML = '<div class="wx-d-name">' + label + '</div>'
+            + '<div class="wx-d-date">' + dateTag + '</div>'
+            + wxIconSvg(w.icon)
+            + '<div class="wx-d-temp">' + hi + '° <span>' + lo + '°</span></div>'
+            + '<div class="wx-d-rain">' + rp + '%</div>';
+          card.addEventListener('click', () => {
+            stopRadarPlayback();
+            selectRadarForecastDay(i);
+          });
+          row.appendChild(card);
+        }
+        if (tabBtns[activeTabIdx] && tabBtns[activeTabIdx].dataset.tab === 'radar') {
+          buildNavRowsForActiveTab();
+          renderFocus();
+        }
+      }
+    }
+  }
+
+  // A4: Instant 0ms offline boot cache hydration for Davao weather & USD->PHP
+  try {
+    const cachedWx = JSON.parse(localStorage.getItem('homeos_wx_cache') || 'null');
+    if (cachedWx) applyDavaoWeatherData(cachedWx);
+    const cachedFx = localStorage.getItem('homeos_fx_cache');
+    if (cachedFx) document.getElementById('fxVal').textContent = cachedFx;
+  } catch (e) {}
+
   function fetchDavaoWeather() {
     fetch('https://api.open-meteo.com/v1/forecast?latitude=7.1907&longitude=125.4553&timezone=Asia%2FManila&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,surface_pressure&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&forecast_days=5')
       .then(r => r.json())
       .then(d => {
         if (d && d.current) {
-          if (typeof d.current.temperature_2m === 'number') {
-            const t = Math.round(d.current.temperature_2m) + '°C';
-            document.getElementById('weatherText').textContent = 'Davao · ' + t;
-            document.getElementById('wxTemp').textContent = t;
-          }
-          if (typeof d.current.apparent_temperature === 'number') {
-            const fl = document.getElementById('wxFeels');
-            if (fl) fl.textContent = 'Feels ' + Math.round(d.current.apparent_temperature) + '°C';
-          }
-          if (typeof d.current.weather_code === 'number') {
-            const w = decodeWmoWeather(d.current.weather_code);
-            const ce = document.getElementById('wxCond');
-            if (ce) ce.textContent = w.label;
-          }
-          if (typeof d.current.wind_speed_10m === 'number') {
-            document.getElementById('wxWind').textContent = Math.round(d.current.wind_speed_10m) + ' km/h';
-          }
-          if (typeof d.current.relative_humidity_2m === 'number') {
-            document.getElementById('wxHum').textContent = Math.round(d.current.relative_humidity_2m) + '%';
-          }
-          if (typeof d.current.surface_pressure === 'number') {
-            const pr = document.getElementById('wxPress');
-            if (pr) pr.textContent = Math.round(d.current.surface_pressure) + ' hPa';
-          }
-        }
-        if (d && d.hourly && Array.isArray(d.hourly.precipitation_probability)) {
-          const probs = d.hourly.precipitation_probability.slice(0, 6).filter(v => typeof v === 'number');
-          if (probs.length > 0) {
-            const maxP = Math.max.apply(null, probs);
-            document.getElementById('rain6hVal').textContent = maxP + '%';
-            const rn = document.getElementById('wxRainNow');
-            if (rn) rn.textContent = '6h Rain ' + maxP + '%';
-          }
-        }
-        if (d && d.daily && Array.isArray(d.daily.time)) {
-          if (Array.isArray(d.daily.uv_index_max) && typeof d.daily.uv_index_max[0] === 'number') {
-            const uv = Math.round(d.daily.uv_index_max[0]);
-            const uvEl = document.getElementById('wxUv');
-            if (uvEl) uvEl.textContent = 'UV ' + uv + (uv >= 8 ? ' High' : (uv >= 5 ? ' Mod' : ' Low'));
-          }
-          const row = document.getElementById('wxForecastRow');
-          if (row) {
-            row.innerHTML = '';
-            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-            const monNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            forecastDaysCache = [];
-            for (let i = 0; i < Math.min(5, d.daily.time.length); i++) {
-              const dt = new Date(d.daily.time[i] + 'T12:00:00');
-              const label = i === 0 ? 'Today' : dayNames[dt.getDay()];
-              const dateTag = monNames[dt.getMonth()] + ' ' + dt.getDate();
-              const hi = Math.round(d.daily.temperature_2m_max[i] || 0);
-              const lo = Math.round(d.daily.temperature_2m_min[i] || 0);
-              const rp = Math.round(d.daily.precipitation_probability_max[i] || 0);
-              const w = decodeWmoWeather(d.daily.weather_code[i] || 0);
-              forecastDaysCache.push({ idx: i, label, dateTag, hi, lo, rp, cond: w.label });
-              const card = document.createElement('div');
-              card.className = 'wx-day' + (i === radarDayIdx ? ' active-day' : '');
-              card.dataset.dayIdx = String(i);
-              card.innerHTML = '<div class="wx-d-name">' + label + '</div>'
-                + '<div class="wx-d-date">' + dateTag + '</div>'
-                + wxIconSvg(w.icon)
-                + '<div class="wx-d-temp">' + hi + '° <span>' + lo + '°</span></div>'
-                + '<div class="wx-d-rain">' + rp + '%</div>';
-              card.addEventListener('click', () => {
-                stopRadarPlayback();
-                selectRadarForecastDay(i);
-              });
-              row.appendChild(card);
-            }
-            if (tabBtns[activeTabIdx] && tabBtns[activeTabIdx].dataset.tab === 'radar') {
-              buildNavRowsForActiveTab();
-              renderFocus();
-            }
-          }
+          try { localStorage.setItem('homeos_wx_cache', JSON.stringify(d)); } catch (e) {}
+          applyDavaoWeatherData(d);
         }
       })
       .catch(() => {});
   }
   fetchDavaoWeather();
-  setInterval(fetchDavaoWeather, 900000);
+  setInterval(() => { if (!document.body.classList.contains('tv-paused')) fetchDavaoWeather(); }, 900000);
 
   function fetchUsdPhp() {
     fetch('https://open.er-api.com/v6/latest/USD')
       .then(r => r.json())
       .then(d => {
         if (d && d.rates && typeof d.rates.PHP === 'number') {
-          document.getElementById('fxVal').textContent = '₱' + d.rates.PHP.toFixed(2);
+          const val = '₱' + d.rates.PHP.toFixed(2);
+          document.getElementById('fxVal').textContent = val;
+          try { localStorage.setItem('homeos_fx_cache', val); } catch (e) {}
         }
       })
       .catch(() => {});
@@ -5830,6 +6102,12 @@
       gameFsRows.push([document.getElementById('btnUlamSpin')]);
     } else if (activeGameTab === 'karaoke') {
       gameFsRows.push([document.getElementById('btnKaraokePlayNext'), document.getElementById('btnKaraokeClear')]);
+    } else if (activeGameTab === 'impostor') {
+      gameFsRows.push([document.getElementById('btnImpStart'), document.getElementById('btnImpReveal'), document.getElementById('btnImpReset')]);
+    } else if (activeGameTab === 'wyr') {
+      const wBtns = Array.from(document.querySelectorAll('#wyrSetBar .fam-subbtn'));
+      if (wBtns.length > 0) gameFsRows.push(wBtns);
+      gameFsRows.push([document.getElementById('btnWyrReveal'), document.getElementById('btnWyrNext')]);
     } else if (activeGameTab === 'trivia') {
       gameFsRows.push(Array.from(document.querySelectorAll('#triviaSetBar .fam-subbtn')));
       const st = latestGameState && latestGameState.trivia ? latestGameState.trivia.status : 'idle';
@@ -5846,7 +6124,7 @@
   function openGameFullscreen(g) {
     activeGameTab = g || 'henyo';
     gameFsOpen = true;
-    const titles = { henyo: 'Pinoy Henyo Studio', ulam: 'Ma, Anong Ulam? Roulette', trivia: 'Family Trivia Clash (Auto-Score)', karaoke: 'Family Karaoke Studio (YouTube TV)' };
+    const titles = { henyo: 'Pinoy Henyo Studio', ulam: 'Ma, Anong Ulam? Roulette', trivia: 'Family Trivia Clash (Auto-Score)', karaoke: 'Family Karaoke Studio (YouTube TV)', impostor: 'Living-Room Impostor (Davao Edition)', wyr: 'Family Would You Rather' };
     document.getElementById('gfsTitle').textContent = titles[activeGameTab] || 'Living-Room Games';
     document.querySelectorAll('#gameFsOverlay .game-pane').forEach(p => p.classList.toggle('active', p.id === ('gamePane-' + activeGameTab)));
     document.getElementById('gameFsOverlay').classList.add('open');
@@ -5884,6 +6162,157 @@
     HomeOSBridge.karaokeAction(JSON.stringify({ action: 'clear' }));
     refreshBoard();
   });
+
+  // Auto-return hook called by HomeOSDaemonService when YouTube TV finishes a Karaoke song!
+  window.openKaraokeStudioFromNative = function () {
+    switchTab(1); // Family tab
+    setFamilySubTab('games');
+    openGameFullscreen('karaoke');
+    refreshBoard();
+  };
+
+  // B7: 5-Set Would You Rather (250 Dilemmas loaded from wyr_sets.js) + TV-Reactive Impostor
+  const WYR_SETS = window.HOMEOS_WYR_SETS || {
+    pinoy: { name: '01 · Pinoy & Food', qs: [['Never eat rice again', 'Never eat adobo again']] }
+  };
+
+  function buildWyrSetBar(activeId) {
+    const bar = document.getElementById('wyrSetBar');
+    if (!bar) return;
+    if (bar.children.length === 0) {
+      Object.keys(WYR_SETS).forEach(sid => {
+        const b = document.createElement('div');
+        b.className = 'fam-subbtn';
+        b.dataset.wset = sid;
+        b.textContent = WYR_SETS[sid].name;
+        b.addEventListener('click', () => {
+          playUiTick('select');
+          sendTvGameAction({ game: 'wyr', action: 'set', setId: sid });
+        });
+        bar.appendChild(b);
+      });
+    }
+    Array.from(bar.children).forEach(b => b.classList.toggle('active', b.dataset.wset === activeId));
+  }
+
+  document.getElementById('btnImpStart').addEventListener('click', () => { playUiTick('open'); sendTvGameAction({ game: 'impostor', action: 'start' }); });
+  document.getElementById('btnImpReveal').addEventListener('click', () => { playFanfareChime(); sendTvGameAction({ game: 'impostor', action: 'reveal' }); });
+  document.getElementById('btnImpReset').addEventListener('click', () => { playUiTick('back'); sendTvGameAction({ game: 'impostor', action: 'clear' }); });
+  document.getElementById('btnWyrReveal').addEventListener('click', () => { playFanfareChime(); sendTvGameAction({ game: 'wyr', action: 'reveal' }); });
+  document.getElementById('btnWyrNext').addEventListener('click', () => { playUiTick('select'); sendTvGameAction({ game: 'wyr', action: 'next' }); });
+
+  function updateImpostorClock() {
+    const imp = latestGameState && latestGameState.impostor;
+    const el = document.getElementById('impTimer');
+    const bar = document.getElementById('impTimeBar');
+    if (!el) return;
+    if (!imp || imp.status !== 'playing' || !imp.endsAt) {
+      el.textContent = imp && imp.status === 'revealed' ? 'DONE' : '04:00';
+      el.style.color = '#FFFFFF';
+      if (bar) bar.style.width = imp && imp.status === 'revealed' ? '0%' : '100%';
+      return;
+    }
+    const msLeft = Math.max(0, imp.endsAt - Date.now());
+    const sec = Math.ceil(msLeft / 1000);
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    el.textContent = mm + ':' + ss;
+    el.style.color = sec <= 15 ? '#F59E0B' : '#FFFFFF';
+    if (bar) bar.style.width = Math.max(0, Math.min(100, (msLeft / 240000) * 100)).toFixed(1) + '%';
+  }
+
+  function renderImpostorAndWyr(game) {
+    if (!game) return;
+    const imp = game.impostor || {};
+    const pObj = imp.players || {};
+    const vObj = imp.votes || {};
+    const pNames = Object.keys(pObj);
+    const qrBox = document.getElementById('impQrBox');
+    if (qrBox && !qrBox.dataset.rendered && typeof makeQrSvg === 'function' && latestBoardData && latestBoardData.url) {
+      qrBox.innerHTML = makeQrSvg(latestBoardData.url);
+      qrBox.dataset.rendered = '1';
+    }
+    const cntEl = document.getElementById('impPlayerCount');
+    if (cntEl) cntEl.textContent = 'PLAYERS IN ROOM (' + pNames.length + ')';
+    const vpEl = document.getElementById('impVoteProgLbl');
+    if (vpEl) vpEl.textContent = 'VOTES LOCKED: ' + Object.keys(vObj).length + ' / ' + pNames.length;
+    const rlEl = document.getElementById('impRoundLbl');
+    if (rlEl) rlEl.textContent = imp.round > 0 ? ('Round #' + imp.round) : 'Lobby Ready';
+    const pList = document.getElementById('impPlayersList');
+    if (pList) {
+      pList.innerHTML = '';
+      if (pNames.length === 0) {
+        pList.innerHTML = '<div class="sec-hint" style="grid-column:1/-1;">Scan the QR code or open :3850 → Play → 5 · Impostor!</div>';
+      } else {
+        pNames.forEach(n => {
+          const sp = document.createElement('div');
+          const isImp = imp.status === 'revealed' && n === imp.impostor;
+          const voted = !!vObj[n];
+          sp.className = 'imp-pill' + (isImp ? ' impostor-reveal' : (voted && imp.status === 'playing' ? ' voted' : ''));
+          sp.innerHTML = '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(n) + '</span>'
+            + '<span style="font-size:10.5px;flex-shrink:0;">' + (isImp ? 'IMPOSTOR' : (voted && imp.status === 'playing' ? 'Voted ✓' : '')) + '</span>';
+          pList.appendChild(sp);
+        });
+      }
+    }
+    const hl = document.getElementById('impHeadline');
+    const sub = document.getElementById('impSub');
+    const revBox = document.getElementById('impRevealBox');
+    if (imp.status === 'playing') {
+      if (hl) hl.textContent = 'Find the Impostor!';
+      if (sub) sub.textContent = 'Discuss for 4 minutes & tap Vote Suspect on your phone (location stays hidden on TV)';
+      if (revBox) revBox.innerHTML = 'Ask one clever question per player. When everyone votes on their phone, the Impostor is automatically revealed!';
+    } else if (imp.status === 'revealed') {
+      const tally = {};
+      Object.values(vObj).forEach(s => { tally[s] = (tally[s] || 0) + 1; });
+      const topEntry = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+      const crewWon = topEntry && topEntry[0] === imp.impostor;
+      if (hl) hl.textContent = (crewWon ? 'Crew Wins! ' : 'Impostor Wins! ') + 'It was ' + (imp.impostor || '--');
+      if (sub) sub.textContent = 'Secret Location: ' + (imp.location || '--');
+      const tallyStr = Object.entries(tally).sort((a, b) => b[1] - a[1]).map(([k, v]) => escapeHtml(k) + ' (' + v + ')').join(' · ') || 'No votes cast';
+      if (revBox) revBox.innerHTML = '<div style="font-size:15px;font-weight:800;color:#FFF;margin-bottom:4px;">Secret Location: ' + escapeHtml(imp.location || '--') + '</div><div>Vote Tally: ' + tallyStr + '</div>';
+    } else {
+      if (hl) hl.textContent = pNames.length >= 2 ? (pNames.length + ' Players Ready!') : 'Waiting for Players';
+      if (sub) sub.textContent = 'Open :3850 → Play → 5 · Impostor to join the room.';
+      if (revBox) revBox.innerHTML = 'Press <b>Start Round</b> once everyone joins. Every phone gets the secret location except 1 random Impostor!';
+    }
+    updateImpostorClock();
+
+    // Would You Rather (5 Sets × 50 Dilemmas = 250 Total!)
+    const wyr = game.wyr || {};
+    const wSid = WYR_SETS[wyr.setId] ? wyr.setId : 'pinoy';
+    buildWyrSetBar(wSid);
+    const setObj = WYR_SETS[wSid];
+    const deck = setObj.qs || [];
+    const qIdx = (wyr.qIdx || 0) % Math.max(1, deck.length);
+    const pair = deck[qIdx] || ['Option A', 'Option B'];
+    const votes = wyr.votes || {};
+    const vA = [], vB = [];
+    Object.entries(votes).forEach(([who, pick]) => { if (pick === 'B') vB.push(who); else vA.push(who); });
+    const tot = vA.length + vB.length;
+    const revealed = wyr.status === 'revealed';
+    const pA = tot > 0 ? Math.round((vA.length / tot) * 100) : 0;
+    const pB = tot > 0 ? (100 - pA) : 0;
+    const wk = document.getElementById('wyrKicker');
+    if (wk) wk.textContent = setObj.name.toUpperCase() + ' · DILEMMA ' + (qIdx + 1) + ' / ' + deck.length;
+    const ws = document.getElementById('wyrStatusSub');
+    if (ws) ws.textContent = revealed ? ('Split revealed! ' + tot + ' total vote' + (tot === 1 ? '' : 's')) : ('Vote secretly on :3850 → Play → 6 · Rather · ' + tot + ' vote' + (tot === 1 ? '' : 's') + ' locked in');
+    const tA = document.getElementById('wyrTextA'); if (tA) tA.textContent = pair[0];
+    const tB = document.getElementById('wyrTextB'); if (tB) tB.textContent = pair[1];
+    document.getElementById('wyrPctA').textContent = revealed ? (pA + '%') : 'Hidden';
+    document.getElementById('wyrPctB').textContent = revealed ? (pB + '%') : 'Hidden';
+    document.getElementById('wyrCntA').textContent = revealed ? (vA.length + ' vote' + (vA.length === 1 ? '' : 's')) : '';
+    document.getElementById('wyrCntB').textContent = revealed ? (vB.length + ' vote' + (vB.length === 1 ? '' : 's')) : '';
+    document.getElementById('wyrBarA').style.width = revealed ? (pA + '%') : '0%';
+    document.getElementById('wyrBarB').style.width = revealed ? (pB + '%') : '0%';
+    document.getElementById('wyrCardA').classList.toggle('win', revealed && vA.length >= vB.length && tot > 0);
+    document.getElementById('wyrCardB').classList.toggle('win', revealed && vB.length > vA.length);
+    const vaEl = document.getElementById('wyrVotersA');
+    const vbEl = document.getElementById('wyrVotersB');
+    if (vaEl) vaEl.innerHTML = revealed ? vA.map(n => '<span class="imp-pill" style="padding:4px 10px;font-size:11.5px;">' + escapeHtml(n) + '</span>').join('') : '';
+    if (vbEl) vbEl.innerHTML = revealed ? vB.map(n => '<span class="imp-pill" style="padding:4px 10px;font-size:11.5px;">' + escapeHtml(n) + '</span>').join('') : '';
+    if (gameFsOpen && activeGameTab === 'wyr') { rebuildGameFsRows(); renderFocus(); }
+  }
 
   function applyAmbientWidgetMode(mode) {
     const ov = document.getElementById('ambientOverlay');
@@ -6543,6 +6972,7 @@
   function renderFamilyGameState(g) {
     latestGameState = g;
     if (!g) return;
+    renderImpostorAndWyr(g);
     // 1. Pinoy Henyo (Giant Word Board)
     const h = g.henyo || {};
     const qArr = Array.isArray(h.queue) ? h.queue : [];
@@ -6844,6 +7274,7 @@
     if (!gameFsOpen) return;
     if (activeGameTab === 'trivia') updateTriviaClock();
     else if (activeGameTab === 'henyo') updateHenyoClock();
+    else if (activeGameTab === 'impostor') updateImpostorClock();
   }, 120);
 
   document.getElementById('btnHenyoPopQueue').addEventListener('click', () => {
@@ -7130,7 +7561,8 @@
         if (cards.length > 0) gridRows.push(cards);
       } else if (activeFamSub === 'games') {
         const cards = Array.from(document.querySelectorAll('#famView-games .game-launch-card'));
-        if (cards.length > 0) gridRows.push(cards);
+        if (cards.length > 0) gridRows.push(cards.slice(0, 3));
+        if (cards.length > 3) gridRows.push(cards.slice(3, 6));
       }
     } else if (tabName === 'radar') {
       // Row 0: Left radar controls + Right Davao weather cards on ONE horizontal row (press Right to jump straight to Davao Temp!)
@@ -7731,7 +8163,7 @@
     items.slice(0, 10).forEach((it, idx) => {
       const card = document.createElement('div');
       card.className = 'tv-trend-card';
-      card.innerHTML = '<span class="tv-trend-rank">#' + (it.rank || (idx + 1)) + '</span><img class="tv-trend-img" loading="eager" alt="" /><div class="tv-trend-meta"><div class="tv-trend-title"></div><div class="tv-trend-sub"></div></div>';
+      card.innerHTML = '<span class="tv-trend-rank">#' + (it.rank || (idx + 1)) + '</span><img class="tv-trend-img" loading="lazy" decoding="async" alt="" /><div class="tv-trend-meta"><div class="tv-trend-title"></div><div class="tv-trend-sub"></div></div>';
       card.querySelector('.tv-trend-img').src = it.img || '';
       card.querySelector('.tv-trend-title').textContent = it.title || '';
       card.querySelector('.tv-trend-sub').textContent = it.sub || it.kind || '';
@@ -7770,11 +8202,11 @@
     btn.addEventListener('click', () => loadTvTrendingShelf(btn.dataset.tr, false));
   });
   loadTvTrendingShelf('movies', false);
-  setInterval(() => loadTvTrendingShelf(currentTvTrendKind, true), 5 * 60000);
+  setInterval(() => { if (!document.body.classList.contains('tv-paused')) loadTvTrendingShelf(currentTvTrendKind, true); }, 5 * 60000);
 
   window.refreshNowPlaying();
-  setInterval(renderNowPlayingProgress, 1000);
-  setInterval(window.refreshNowPlaying, 8000);
+  setInterval(() => { if (!document.body.classList.contains('tv-paused') && npState.active) renderNowPlayingProgress(); }, 1000);
+  setInterval(() => { if (!document.body.classList.contains('tv-paused')) window.refreshNowPlaying(); }, 8000);
 
   let systemAutoRan = false;
   let telemetryTimer = null;
@@ -7954,6 +8386,10 @@
       openAlexaManual();
       return;
     }
+    if (act === 'voice-manual') {
+      openVoiceManual();
+      return;
+    }
     if (!window.HomeOSBridge) return;
     if (act === 'speed') {
       triggerSpeedTest();
@@ -8019,6 +8455,13 @@
       if (e.key === 'ArrowDown') { e.preventDefault(); if (body) body.scrollBy({ top: 110, behavior: 'smooth' }); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); if (body) body.scrollBy({ top: -110, behavior: 'smooth' }); }
       else if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); closeAlexaManual(); }
+      return;
+    }
+    if (voiceManualOpen) {
+      const body = document.getElementById('voiceManualBody');
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (body) body.scrollBy({ top: 110, behavior: 'smooth' }); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (body) body.scrollBy({ top: -110, behavior: 'smooth' }); }
+      else if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); closeVoiceManual(); }
       return;
     }
     if (pbrOpen) {
@@ -8159,6 +8602,7 @@
     if (sourceOpen) { closeSourceOverlay(); return "handled"; }
     if (ccOpen) { closeControlCenter(); return "handled"; }
     if (manualOpen) { closeAlexaManual(); return "handled"; }
+    if (voiceManualOpen) { closeVoiceManual(); return "handled"; }
     if (modalOpen) { closeAppMenu(); return "handled"; }
     if (!inTabBar) { inTabBar = true; renderFocus(); return "handled"; }
     return "exit";
